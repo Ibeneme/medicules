@@ -51,6 +51,9 @@ export const ROUTE_RULES: Rule[] = [
   /* ── always open to a signed-in member ── */
   r(/^\/dashboard\/?$/, null),
   r(new RegExp(`${D}notifications(?:/|$)`), null),
+  // Module PIN security + audit logs: server-gated behind settings.manage (module-pin/settings PUT,
+  // staff set/bulk/reset, audit-logs/*) — must be matched BEFORE the generic /settings catch-all below.
+  r(new RegExp(`${D}settings/security(?:/|$)`), "settings.manage"),
   r(new RegExp(`${D}settings(?:/|$)`), null), // own profile; facility-level controls are gated inside
   r(new RegExp(`${D}workspace/?$`), null),
   r(new RegExp(`${D}workspace/create/?$`), null),
@@ -67,6 +70,7 @@ export const ROUTE_RULES: Rule[] = [
   r(new RegExp(`${D}billing/(?:reports|payments|audit)(?:/|$)`), "billing.reports", FINANCIAL_REPORT_ROLES), // finance roles only (role list + permission, like the server)
   r(new RegExp(`${D}billing/gateway(?:/|$)`), "billing.gateway"), // Paystack keys
   r(new RegExp(`${D}billing/pos(?:/|$)`), "billing.write"), // new cart
+  r(new RegExp(`${D}billing/templates(?:/|$)`), "billing.view"), // CARTS-AND-TEMPLATES: create/edit gated inside (billing.manage)
   r(new RegExp(`${D}billing(?:/|$)`), "billing.view"), // overview, invoices, catalog, discounts, settings
 
   /* ── AI ── */
@@ -109,14 +113,6 @@ export const ROUTE_RULES: Rule[] = [
     r(new RegExp(`${D}theater/rooms/[^/]+/edit`), "theater.manage"),
   ]),
 
-  /* ── blood bank ── */
-  ...moduleRules("blood-bank", "blood_bank", [
-    r(new RegExp(`${D}blood-bank/setup`), "blood_bank.manage"),
-    r(new RegExp(`${D}blood-bank/reports`), "blood_bank.reports"),
-    r(new RegExp(`${D}blood-bank/(?:expiry/discard-expired|inventory/[^/]+/discard)`), "blood_bank.manage"),
-    r(new RegExp(`${D}blood-bank/(?:components/process/[^/]+|inventory/[^/]+/storage|storage/[^/]+/(?:edit|quarantine|log)|transfusions/[^/]+/vitals)`), "blood_bank.write"),
-  ]),
-
   /* ── telemedicine ── */
   ...moduleRules("telemedicine", "telemedicine", [
     r(new RegExp(`${D}telemedicine/setup`), "telemedicine.manage"),
@@ -128,12 +124,14 @@ export const ROUTE_RULES: Rule[] = [
     r(new RegExp(`${D}labs/setup`), "labs.manage"),
     r(new RegExp(`${D}labs/catalog/new`), "labs.manage"),
     r(new RegExp(`${D}labs/catalog/[^/]+/edit`), "labs.manage"),
+    r(new RegExp(`${D}labs/cart(?:/|$)`), "labs.write"), // CARTS-AND-TEMPLATES
   ]),
 
   /* ── radiology ── */
   ...moduleRules("radiology", "radiology", [
     r(new RegExp(`${D}radiology/create(?:/|$)`), "radiology.write"),
     r(new RegExp(`${D}radiology/viewer/dictation`), "radiology.write"),
+    r(new RegExp(`${D}radiology/cart(?:/|$)`), "radiology.write"), // CARTS-AND-TEMPLATES
   ]),
 
   /* ── pharmacy ── */
@@ -142,6 +140,7 @@ export const ROUTE_RULES: Rule[] = [
     r(new RegExp(`${D}pharmacy/(?:reports|controlled)`), "pharmacy.reports"),
     r(new RegExp(`${D}pharmacy/prescriptions/(?:new|select)`), "pharmacy.prescribe"),
     r(new RegExp(`${D}pharmacy/(?:dispense|counselling)(?:/|$)`), "pharmacy.dispense"),
+    r(new RegExp(`${D}pharmacy/cart(?:/|$)`), "pharmacy.dispense"), // CARTS-AND-TEMPLATES: checkout dispenses, same authority as dispense
   ]),
 
   /* ── tasks / handover / staff ── */
@@ -195,7 +194,6 @@ export const LANDING_CANDIDATES = [
   "/dashboard/emergency",
   "/dashboard/maternal",
   "/dashboard/theater",
-  "/dashboard/blood-bank",
   "/dashboard/billing",
   "/dashboard/telemedicine",
   "/dashboard/tasks",

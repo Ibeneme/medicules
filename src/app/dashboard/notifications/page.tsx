@@ -47,7 +47,6 @@ const MODULES: { id: NotificationModule | "all"; label: string }[] = [
   { id: "wards", label: "Wards" },
   { id: "maternity", label: "Maternity" },
   { id: "theater", label: "Theater" },
-  { id: "blood_bank", label: "Blood Bank" },
   { id: "tasks", label: "Tasks" },
   { id: "telemedicine", label: "Telemedicine" },
   { id: "company", label: "Company" },

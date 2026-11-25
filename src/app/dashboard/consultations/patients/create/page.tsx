@@ -16,6 +16,8 @@ import {
   Wind,
   Heart,
   AlertCircle,
+  Clock,
+  CheckCircle2,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import {
@@ -24,7 +26,9 @@ import {
   fetchPatientVitals,
   fetchDepartments,
   addBatchConsultations,
+  addPatientVital,
 } from "@/api/slices";
+import { getErrorMessage } from "@/api/services";
 import { useTheme } from "@/contexts/theme-context";
 import { PRIMARY_COLOR, getUI } from "@/constants/colors";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
@@ -56,6 +60,8 @@ const DEFAULT_FORM: PatientConsultationFormState = {
   files: [],
   selectedTests: [],
 };
+
+const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
 
 /* -------------------------------------------------------------------------- */
 /*  Helpers & ranges                                                          */
@@ -92,6 +98,327 @@ const reasonsOf = (v: any): string[] => {
   return [];
 };
 
+const getRecordedAgeMs = (recordedAt?: string | Date | null): number | null => {
+  if (!recordedAt) return null;
+  const ts = new Date(recordedAt).getTime();
+  if (Number.isNaN(ts)) return null;
+  return Math.max(0, Date.now() - ts);
+};
+
+const isVitalsOlderThan3Hours = (
+  recordedAt?: string | Date | null,
+): boolean => {
+  const ageMs = getRecordedAgeMs(recordedAt);
+  if (ageMs == null) return true;
+  return ageMs > THREE_HOURS_MS;
+};
+
+const formatAgeDuration = (ageMs: number): string => {
+  const totalMinutes = Math.floor(ageMs / (60 * 1000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours <= 0) return `${minutes}m ago`;
+  if (minutes === 0) return `${hours}h ago`;
+  return `${hours}h ${minutes}m ago`;
+};
+
+interface VitalInputState {
+  temperature: string;
+  bloodOxygenSaturation: string;
+  pulseRate: string;
+  bloodPressureSystolic: string;
+  bloodPressureDiastolic: string;
+}
+
+const EMPTY_VITALS: VitalInputState = {
+  temperature: "",
+  bloodOxygenSaturation: "",
+  pulseRate: "",
+  bloodPressureSystolic: "",
+  bloodPressureDiastolic: "",
+};
+
+function RecordVitalsModal({
+  open,
+  patientId,
+  patientName,
+  patientMrn,
+  facilityId,
+  ui,
+  onClose,
+  onSaved,
+}: {
+  open: boolean;
+  patientId: string;
+  patientName: string;
+  patientMrn?: string;
+  facilityId: string;
+  ui: {
+    text: string;
+    card: string;
+    inner: string;
+    border: string;
+  };
+  onClose: () => void;
+  onSaved: () => Promise<void> | void;
+}) {
+  const dispatch = useAppDispatch();
+  const [form, setForm] = useState<VitalInputState>(EMPTY_VITALS);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setForm(EMPTY_VITALS);
+      setErrorMsg(null);
+      setSubmitting(false);
+    }
+  }, [open, patientId]);
+
+  if (!open || !patientId) return null;
+
+  const updateField = (field: keyof VitalInputState, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errorMsg) setErrorMsg(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!facilityId || !patientId) return;
+
+    const payload: Record<string, number> = {};
+    if (form.temperature.trim() !== "") {
+      payload.temperatureC = Number(form.temperature);
+    }
+    if (form.bloodOxygenSaturation.trim() !== "") {
+      payload.spo2 = Number(form.bloodOxygenSaturation);
+    }
+    if (form.pulseRate.trim() !== "") {
+      payload.pulse = Number(form.pulseRate);
+    }
+    if (form.bloodPressureSystolic.trim() !== "") {
+      payload.bpSystolic = Number(form.bloodPressureSystolic);
+    }
+    if (form.bloodPressureDiastolic.trim() !== "") {
+      payload.bpDiastolic = Number(form.bloodPressureDiastolic);
+    }
+
+    if (Object.keys(payload).length === 0) {
+      setErrorMsg("Enter at least one vital reading before saving.");
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg(null);
+    try {
+      await dispatch(
+        addPatientVital({
+          facilityId,
+          patientId,
+          payload,
+        }),
+      ).unwrap();
+      await onSaved();
+      onClose();
+    } catch (err) {
+      setErrorMsg(getErrorMessage(err, "Could not save patient vitals."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputStyle = {
+    backgroundColor: ui.inner,
+    borderColor: ui.border,
+    color: ui.text,
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="record-vitals-modal-title"
+    >
+      <div
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border p-5 sm:p-6 space-y-5 shadow-xl"
+        style={{
+          backgroundColor: ui.card,
+          borderColor: ui.border,
+          color: ui.text,
+        }}
+      >
+        <div
+          className="flex items-start justify-between gap-3 border-b pb-4"
+          style={{ borderColor: ui.border }}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-2xl shrink-0"
+              style={{ backgroundColor: ui.inner, color: PRIMARY_COLOR }}
+            >
+              <Activity size={20} />
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="record-vitals-modal-title"
+                className="text-base sm:text-lg font-bold truncate"
+              >
+                Record New Vitals
+              </h2>
+              <p className="text-xs opacity-65 truncate">
+                Patient:{" "}
+                <span className="font-semibold opacity-100">{patientName}</span>
+                {patientMrn ? ` · MRN ${patientMrn}` : ""}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80 shrink-0"
+            style={{ backgroundColor: ui.inner, borderColor: ui.border }}
+            aria-label="Close record vitals modal"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {errorMsg && (
+            <div
+              className="rounded-2xl border px-3.5 py-2.5 text-xs font-medium"
+              style={{
+                backgroundColor: "rgba(220, 38, 38, 0.1)",
+                borderColor: "rgba(220, 38, 38, 0.35)",
+                color: "#dc2626",
+              }}
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium opacity-80">
+              <Thermometer size={14} className="text-orange-500" />
+              Temperature (°C)
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={form.temperature}
+              onChange={(e) => updateField("temperature", e.target.value)}
+              placeholder="e.g. 36.6"
+              className="w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm outline-none"
+              style={inputStyle}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium opacity-80">
+              <Wind size={14} className="text-blue-500" />
+              Blood Oxygen Saturation (%)
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={form.bloodOxygenSaturation}
+              onChange={(e) =>
+                updateField("bloodOxygenSaturation", e.target.value)
+              }
+              placeholder="e.g. 98"
+              className="w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm outline-none"
+              style={inputStyle}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium opacity-80">
+              <Heart size={14} className="text-pink-500" />
+              Pulse Rate (bpm)
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={form.pulseRate}
+              onChange={(e) => updateField("pulseRate", e.target.value)}
+              placeholder="e.g. 75"
+              className="w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm outline-none"
+              style={inputStyle}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium opacity-80">
+                <Activity size={14} className="text-emerald-500" />
+                Systolic (mmHg)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={form.bloodPressureSystolic}
+                onChange={(e) =>
+                  updateField("bloodPressureSystolic", e.target.value)
+                }
+                placeholder="e.g. 120"
+                className="w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm outline-none"
+                style={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium opacity-80">
+                <Activity size={14} className="text-emerald-500" />
+                Diastolic (mmHg)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={form.bloodPressureDiastolic}
+                onChange={(e) =>
+                  updateField("bloodPressureDiastolic", e.target.value)
+                }
+                placeholder="e.g. 80"
+                className="w-full rounded-2xl border px-4 py-2.5 text-xs sm:text-sm outline-none"
+                style={inputStyle}
+              />
+            </div>
+          </div>
+
+          <div
+            className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-4 border-t"
+            style={{ borderColor: ui.border }}
+          >
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-full px-5 py-2.5 text-xs font-semibold border transition hover:opacity-80"
+              style={{ backgroundColor: ui.inner, borderColor: ui.border }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-white transition hover:opacity-90 disabled:opacity-40"
+              style={{ backgroundColor: PRIMARY_COLOR }}
+            >
+              <CheckCircle2 size={14} />
+              <span>
+                {submitting ? "Saving Vitals..." : "Save & Update Vitals"}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function CreateBatchConsultationPage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -125,7 +452,7 @@ export default function CreateBatchConsultationPage() {
     });
   }, [dispatch, facilityId]);
 
-  // Auto-select first available department if none selected (Fixed property 'id' TS error by typing dept as any)
+  // Auto-select first available department if none selected
   useEffect(() => {
     if (departments && departments.length > 0 && !selectedDepartmentId) {
       const firstDeptId =
@@ -183,6 +510,16 @@ export default function CreateBatchConsultationPage() {
     );
   }, [dispatch, facilityId, activeTabId]);
 
+  const refreshActivePatientVitals = async () => {
+    if (!facilityId || !activeTabId) return;
+    await dispatch(
+      fetchPatientVitals({ facilityId, patientId: activeTabId, limit: 1 }),
+    );
+  };
+
+  // Vitals modal state for active patient
+  const [vitalsModalOpen, setVitalsModalOpen] = useState(false);
+
   // Per-patient form state mapping: { [patientId]: PatientConsultationFormState }
   const [patientForms, setPatientForms] = useState<
     Record<string, PatientConsultationFormState>
@@ -215,7 +552,6 @@ export default function CreateBatchConsultationPage() {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          // Blob URLs do not persist across reloads; ensure files start with empty/clean file records
           loadedForms[id] = {
             ...parsed,
             files: [],
@@ -255,7 +591,7 @@ export default function CreateBatchConsultationPage() {
     (p) => p._id === activeTabId,
   );
 
-  // Save draft with confirmation modal (Fixed async return type mismatch)
+  // Save draft with confirmation modal
   const promptSaveDraft = () => {
     if (!activeTabId) return;
     setConfirm({
@@ -267,7 +603,6 @@ export default function CreateBatchConsultationPage() {
       tone: "primary",
       onConfirm: async () => {
         const formToSave = patientForms[activeTabId] || DEFAULT_FORM;
-        // Strip raw file objects / blob URLs from storage serialization
         const sanitizedForm = {
           ...formToSave,
           files: [],
@@ -281,7 +616,7 @@ export default function CreateBatchConsultationPage() {
     });
   };
 
-  // Remove draft with confirmation modal (Fixed async return type mismatch)
+  // Remove draft with confirmation modal
   const promptRemoveDraft = () => {
     if (!activeTabId) return;
     setConfirm({
@@ -302,7 +637,7 @@ export default function CreateBatchConsultationPage() {
     });
   };
 
-  // Close a tab = remove that patient from the batch (Fixed async return type mismatch)
+  // Close a tab = remove that patient from the batch
   const promptCloseTab = (patientId: string) => {
     const p = selectedPatientsList.find((x) => x._id === patientId);
     const name = p ? `${p.firstName} ${p.lastName}` : "this patient";
@@ -355,7 +690,6 @@ export default function CreateBatchConsultationPage() {
       const consultationsPayload = selectedPatientIds.map((patientId) => {
         const form = patientForms[patientId] || DEFAULT_FORM;
 
-        // Map selected test IDs into recommended tests payload format
         const recommendedTests = (form.selectedTests || []).map((testId) => {
           const catalogItem = labCatalog.find(
             (c: any) => String(c._id || c.id) === String(testId),
@@ -420,7 +754,35 @@ export default function CreateBatchConsultationPage() {
       isOut("bpDiastolic", latestVitalRecord.bpDiastolic)
     : false;
 
+  const vitalsAgeMs = latestVitalRecord
+    ? getRecordedAgeMs(latestVitalRecord.recordedAt)
+    : null;
+  const vitalsExpired = latestVitalRecord
+    ? isVitalsOlderThan3Hours(latestVitalRecord.recordedAt)
+    : false;
+
   const hasDepartments = departments && departments.length > 0;
+  const activePatientFullName = activePatientObj
+    ? `${activePatientObj.firstName || ""} ${activePatientObj.lastName || ""}`.trim() ||
+      "Patient"
+    : "Patient";
+
+  const warningBoxStyle = {
+    backgroundColor: isDark
+      ? "rgba(245, 158, 11, 0.12)"
+      : "rgba(220, 38, 38, 0.08)",
+    borderColor: isDark
+      ? "rgba(245, 158, 11, 0.35)"
+      : "rgba(220, 38, 38, 0.35)",
+    color: isDark ? "#fcd34d" : "#dc2626",
+  };
+
+  const warningPillStyle = {
+    backgroundColor: isDark
+      ? "rgba(245, 158, 11, 0.15)"
+      : "rgba(220, 38, 38, 0.12)",
+    color: isDark ? "#fbbf24" : "#dc2626",
+  };
 
   return (
     <div className="mx-auto max-w-5xl w-full">
@@ -683,21 +1045,81 @@ export default function CreateBatchConsultationPage() {
                   Vitals Overview
                 </span>
                 {latestVitalRecord ? (
-                  latestVitalRecord.alert ? (
-                    <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold text-red-500">
-                      Alert Triggered
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600">
-                      <ShieldCheck size={11} /> Normal
-                    </span>
-                  )
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {vitalsExpired && (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                        style={warningPillStyle}
+                      >
+                        <Clock size={11} /> Over 3h old
+                        {vitalsAgeMs != null
+                          ? ` (${formatAgeDuration(vitalsAgeMs)})`
+                          : ""}
+                      </span>
+                    )}
+                    {latestVitalRecord.alert ? (
+                      <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold text-red-500">
+                        Alert Triggered
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600">
+                        <ShieldCheck size={11} /> Normal
+                      </span>
+                    )}
+                  </div>
                 ) : (
                   <span className="text-[11px] opacity-50">
                     No records found
                   </span>
                 )}
               </div>
+
+              {vitalsExpired && (
+                <div
+                  role="status"
+                  className="rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                  style={warningBoxStyle}
+                >
+                  <div className="flex items-start gap-2">
+                    <Clock
+                      size={15}
+                      className="shrink-0 mt-0.5"
+                      style={{ color: isDark ? "#fbbf24" : "#dc2626" }}
+                    />
+                    <div>
+                      <p className="font-semibold">
+                        These vitals are more than 3 hours old — please take a
+                        new one.
+                      </p>
+                      <p
+                        className="text-[11px] mt-0.5"
+                        style={{
+                          color: isDark
+                            ? "rgba(253, 230, 138, 0.85)"
+                            : "rgba(185, 28, 28, 0.9)",
+                        }}
+                      >
+                        Record updated vitals for{" "}
+                        <span className="font-semibold">
+                          {activePatientFullName}
+                        </span>{" "}
+                        before saving the consultation.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVitalsModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-[11px] font-bold text-white shrink-0 transition hover:opacity-90"
+                    style={{
+                      backgroundColor: isDark ? PRIMARY_COLOR : "#dc2626",
+                    }}
+                  >
+                    <Activity size={12} />
+                    <span>Take New Vitals</span>
+                  </button>
+                </div>
+              )}
 
               {patientVitalsLoading ? (
                 <div className="text-xs opacity-50 py-2">Loading vitals...</div>
@@ -764,8 +1186,26 @@ export default function CreateBatchConsultationPage() {
                   )}
                 </>
               ) : (
-                <div className="text-xs opacity-50 py-1">
-                  No vitals have been recorded for this patient yet.
+                <div
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs py-1"
+                  style={{ color: isDark ? "#fcd34d" : "#dc2626" }}
+                >
+                  <span>
+                    No vitals recorded yet — please take new vitals for{" "}
+                    <span className="font-semibold">
+                      {activePatientFullName}
+                    </span>
+                    .
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setVitalsModalOpen(true)}
+                    className="inline-flex items-center gap-1 font-semibold underline shrink-0"
+                    style={{ color: isDark ? PRIMARY_COLOR : "#dc2626" }}
+                  >
+                    <span>Record Vitals</span>
+                    <ArrowRight size={12} />
+                  </button>
                 </div>
               )}
             </div>
@@ -906,6 +1346,17 @@ export default function CreateBatchConsultationPage() {
           </form>
         </div>
       </div>
+
+      <RecordVitalsModal
+        open={vitalsModalOpen && Boolean(activeTabId)}
+        patientId={activeTabId}
+        patientName={activePatientFullName}
+        patientMrn={(activePatientObj as any)?.mrn}
+        facilityId={facilityId}
+        ui={ui}
+        onClose={() => setVitalsModalOpen(false)}
+        onSaved={refreshActivePatientVitals}
+      />
 
       <ConfirmModal
         state={confirm}

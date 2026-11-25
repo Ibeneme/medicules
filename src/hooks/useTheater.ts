@@ -8,7 +8,7 @@ import type { TheaterState } from "@/api/slices/theaterSlice";
 
 /**
  * Theatre helper: facility context, slice state and an `act` wrapper that
- * unwraps a thunk and toasts success / error (same contract as useBloodBank).
+ * unwraps a thunk and toasts success / error (same contract as other department action hooks).
  */
 export function useTheater() {
   const dispatch = useAppDispatch();

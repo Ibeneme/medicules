@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Minus, Plus, Receipt, Save, ShoppingCart, Tag, Trash2, Users, X } from "lucide-react";
+import { Clock3, LayoutTemplate, Minus, Plus, Receipt, Save, ShoppingCart, Tag, Trash2, Users, X } from "lucide-react";
 import {
   clearQuote, createInvoice, fetchInvoice, issueInvoice, quoteCart, updateInvoiceDraft,
   type BillingInvoice, type CartInput, type ManualDiscountInput,
@@ -10,8 +10,11 @@ import {
 import { useAccess } from "@/hooks/useAccess";
 import { useBilling } from "@/hooks/useBilling";
 import { addToCart, cartSignature, parseMoney, round2, type CartLineState } from "@/lib/billing/helpers";
-import { DEPARTMENT_LABELS } from "@/api/slices";
+import { DEPARTMENT_LABELS, BILLING_DEPARTMENTS, type BillingDepartment } from "@/api/slices";
 import { ItemPicker, PatientPicker, loadPatientLite, type PatientLite } from "@/components/dashboard/billing/pickers";
+import { PatientNumberLookup } from "@/components/dashboard/carts/PatientNumberLookup";
+import { fetchPreviouslyUsed, fetchTemplates, previewTemplate, type BillTemplate, type PreviouslyUsedItem } from "@/api/slices/cartsSlice";
+import { ToggleSwitch } from "@/components/ui/items";
 import {
   Alert, BillingPage, EmptyBox, FormField, GhostButton, Pill, PrimaryButton, Row, SectionCard, SelectInput, TextArea, TextInput, useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
@@ -42,6 +45,31 @@ function PosInner() {
   const [notes, setNotes] = useState("");
   const [droppedManual, setDroppedManual] = useState(false);
   const [loadingDraft, setLoadingDraft] = useState(!!draftId);
+
+  /* CARTS-AND-TEMPLATES: surgical/emergency/ward bundles + "previously used" quick-add, on top of the
+     plain item catalog above. Scoped by an optional department filter (Theatre/Emergency/Inpatient etc). */
+  const [bundleDept, setBundleDept] = useState<BillingDepartment | "">("");
+  const [templates, setTemplates] = useState<BillTemplate[]>([]);
+  const [previouslyUsed, setPreviouslyUsed] = useState<PreviouslyUsedItem[]>([]);
+  useEffect(() => {
+    if (!facilityId) return;
+    dispatch(fetchTemplates({ facilityId, department: bundleDept || undefined })).then((r: any) => setTemplates(r.payload?.data ?? []));
+    dispatch(fetchPreviouslyUsed({ facilityId, patientId: patient?._id, department: bundleDept || undefined })).then((r: any) => setPreviouslyUsed(r.payload?.data ?? []));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facilityId, bundleDept, patient?._id]);
+
+  const loadTemplate = async (tpl: BillTemplate) => {
+    const res: any = await dispatch(previewTemplate({ facilityId, id: tpl._id, patientId: patient?._id }));
+    const quote = res.payload?.data;
+    if (!quote) return;
+    setLines((ls) => {
+      let next = ls;
+      for (const l of quote.lines) next = addToCart(next, { itemId: l.itemId, name: l.name, department: l.department, unitPrice: l.unitPrice }, l.quantity);
+      return next;
+    });
+  };
+  const addPreviouslyUsed = (it: PreviouslyUsedItem) =>
+    setLines((ls) => addToCart(ls, { itemId: it.itemId, name: it.name, department: it.department, unitPrice: it.unitPrice }, Math.max(1, it.lastQuantity || 1)));
 
   /* ---------- prefill: from a patient's page, or resume a saved draft ---------- */
   const prefilled = useRef(false);
@@ -184,8 +212,13 @@ function PosInner() {
       <div className="grid gap-5 lg:grid-cols-5">
         {/* ───────── left: pick things ───────── */}
         <div className="space-y-5 lg:col-span-2">
-          <SectionCard title="Patient" subtitle="Optional — link the bill to a patient record.">
+          <SectionCard title="Patient" subtitle="Optional — link the bill to a patient record. Search by name, or look up by patient number.">
             <PatientPicker value={patient} onChange={setPatient} />
+            {!patient && (
+              <div className="mt-2">
+                <PatientNumberLookup value={null} onFound={(p) => p && setPatient({ _id: p._id, name: `${p.firstName} ${p.lastName}`.trim(), mrn: p.mrn, phone: p.phone, email: p.email })} />
+              </div>
+            )}
             {patient?.familySize && !family && (
               <button
                 type="button"
@@ -199,6 +232,55 @@ function PosInner() {
           </SectionCard>
           <SectionCard title="Add items" subtitle="Only priced, active items from your price catalog can be sold.">
             <ItemPicker onAdd={(it) => setLines((ls) => addToCart(ls, { itemId: it.itemId, name: it.name, department: it.department, unitPrice: it.unitPrice, unit: it.unit }))} />
+          </SectionCard>
+
+          <SectionCard
+            title="Templates & previously used"
+            subtitle="Surgical packs, emergency kits, ward admission bundles — and items this patient/department has billed before."
+            right={
+              <SelectInput
+                value={bundleDept}
+                onChange={(v) => setBundleDept(v as BillingDepartment | "")}
+                options={[{ value: "", label: "All departments" }, ...BILLING_DEPARTMENTS.map((d) => ({ value: d, label: DEPARTMENT_LABELS[d] }))]}
+              />
+            }
+          >
+            <div className="space-y-4">
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase opacity-55"><LayoutTemplate size={12} /> Templates</p>
+                {templates.length === 0 ? (
+                  <p className="text-[11px] opacity-50">No templates for this department yet — admins can create them in Billing → Catalog.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {templates.map((t) => (
+                      <li key={t._id}>
+                        <button type="button" onClick={() => loadTemplate(t)} className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition hover:opacity-90" style={{ backgroundColor: ui.inner }}>
+                          <span className="truncate font-medium">{t.name} <span className="opacity-50">({t.lines.length} items)</span></span>
+                          <Plus size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase opacity-55"><Clock3 size={12} /> Previously used</p>
+                {previouslyUsed.length === 0 ? (
+                  <p className="text-[11px] opacity-50">Nothing billed yet{patient ? " for this patient" : ""} in this department.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {previouslyUsed.map((it) => (
+                      <li key={it.itemId}>
+                        <button type="button" onClick={() => addPreviouslyUsed(it)} className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition hover:opacity-90" style={{ backgroundColor: ui.inner }}>
+                          <span className="min-w-0 truncate"><span className="font-medium">{it.name}</span> <span className="opacity-50">· used {it.timesUsed}×</span></span>
+                          <Plus size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </SectionCard>
         </div>
 
@@ -287,10 +369,12 @@ function PosInner() {
                 {droppedManual && <Alert tone="warning">This saved cart had a manual discount that you don&apos;t have permission to keep. Saving will remove it.</Alert>}
                 {manualAllowed && (
                   <div className="space-y-3 rounded-2xl p-4" style={{ backgroundColor: ui.inner }}>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold">
-                      <input type="checkbox" checked={manualOn} onChange={(e) => setManualOn(e.target.checked)} /> Give a manual discount
-                      <span className="font-normal opacity-50">(up to {maxManual}% — recorded in the audit log)</span>
-                    </label>
+                    <ToggleSwitch
+                      checked={manualOn}
+                      onChange={setManualOn}
+                      label="Give a manual discount"
+                      description={`Up to ${maxManual}% — recorded in the audit log`}
+                    />
                     {manualOn && (
                       <div className="grid gap-3 sm:grid-cols-3">
                         <FormField label="Type">

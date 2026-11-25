@@ -36,7 +36,6 @@ import {
   CreditCard,
   UsersRound,
   Activity,
-  HeartPulse,
   Siren,
   FileScan,
   Scissors,
@@ -74,6 +73,7 @@ import { useFeedbacks } from "@/hooks/useFeedbacks";
 import { useAccess } from "@/hooks/useAccess";
 import AccessProvider from "@/components/access/access-provider";
 import RouteGuard from "@/components/access/route-guard";
+import { FloatingCartDock } from "@/components/dashboard/floating-carts/FloatingCartDock";
 import type { Need } from "@/lib/access/permissions";
 import { filterNav } from "@/lib/access/filter-nav";
 
@@ -83,7 +83,7 @@ const setCookie = (name: string, value: string, days = 365) => {
   const expires = new Date(Date.now() + days * 864e5).toUTCString();
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${name}=${encodeURIComponent(
-    value
+    value,
   )}; expires=${expires}; path=/; SameSite=Lax${secure}`;
 };
 
@@ -200,7 +200,7 @@ const isLightColor = (hex: string) => {
 
 const bgVars = (
   theme: "dark" | "light",
-  customBg?: string | null
+  customBg?: string | null,
 ): React.CSSProperties => {
   if (!customBg || !HEX_RE.test(customBg)) return baseSidebarVars(theme);
   const light = isLightColor(customBg);
@@ -247,7 +247,7 @@ const ACTIVE_PRESETS = [
 const sidebarVars = (
   theme: "dark" | "light",
   customBg: string | null | undefined,
-  activeColor: string
+  activeColor: string,
 ): React.CSSProperties => {
   const active = HEX_RE.test(activeColor) ? activeColor : DEFAULT_PRIMARY_COLOR;
   const activeIsLight = isLightColor(active);
@@ -352,7 +352,6 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Appointments", href: "/dashboard/appointments" },
       { label: "Book Appointment", href: "/dashboard/appointments/new" },
-      { label: "Department Queue", href: "/dashboard/appointments/queue" },
     ],
   },
   {
@@ -371,7 +370,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "Consultation & SOAP",
     icon: <Stethoscope size={16} />,
     children: [
-      { label: "Active Consultations", href: "/dashboard/consultations" },
+      { label: "Consultations", href: "/dashboard/consultations" },
       { label: "Vitals & Biometrics", href: "/dashboard/consultations/vitals" },
       { label: "Diagnoses & ICD-11", href: "/dashboard/clinical/diagnoses" },
     ],
@@ -382,7 +381,9 @@ const NAV_ITEMS: NavItem[] = [
     icon: <FlaskConical size={16} />,
     children: [
       { label: "Laboratory", href: "/dashboard/labs" },
+      { label: "Lab Cart & Pay", href: "/dashboard/labs/cart" },
       { label: "Lab Requests", href: "/dashboard/labs/requests" },
+      { label: "Collection Queue", href: "/dashboard/labs/queue" },
       { label: "Specimen Tracking", href: "/dashboard/labs/specimens" },
       { label: "Results Verification", href: "/dashboard/labs/results" },
       { label: "Pathology Catalog", href: "/dashboard/labs/catalog" },
@@ -395,6 +396,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: "Radiology Queue", href: "/dashboard/radiology/requests" },
       { label: "Radiology Results", href: "/dashboard/radiology/results" },
       { label: "Create X-Ray", href: "/dashboard/radiology/create" },
+      { label: "Radiology Cart & Pay", href: "/dashboard/radiology/cart" },
     ],
   },
   {
@@ -403,6 +405,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Pharmacy Guide", href: "/dashboard/pharmacy/guide" },
       { label: "Pharmacy Dashboard", href: "/dashboard/pharmacy" },
+      { label: "Pharmacy Cart & Pay", href: "/dashboard/pharmacy/cart" },
       {
         label: "e-Prescriptions Queue",
         href: "/dashboard/pharmacy/prescriptions",
@@ -452,75 +455,6 @@ const NAV_ITEMS: NavItem[] = [
         children: [
           { label: "Pharmacy Reports", href: "/dashboard/pharmacy/reports" },
           { label: "Pharmacy Setup", href: "/dashboard/pharmacy/setup" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Blood Bank",
-    icon: <HeartPulse size={16} />,
-    isBeta: true,
-    children: [
-      { label: "Blood Bank Dashboard", href: "/dashboard/blood-bank" },
-      { label: "Blood Bank Guide", href: "/dashboard/blood-bank/guide" },
-      {
-        label: "Donors & Collection",
-        children: [
-          { label: "Donor Registry", href: "/dashboard/blood-bank/donors" },
-          { label: "Donor Screening", href: "/dashboard/blood-bank/screening" },
-          {
-            label: "Donations & Collection",
-            href: "/dashboard/blood-bank/donations",
-          },
-          { label: "Blood Drives", href: "/dashboard/blood-bank/drives" },
-        ],
-      },
-      {
-        label: "Testing & Processing",
-        children: [
-          {
-            label: "Grouping & Typing",
-            href: "/dashboard/blood-bank/grouping",
-          },
-          { label: "TTI Testing", href: "/dashboard/blood-bank/testing" },
-          {
-            label: "Component Processing",
-            href: "/dashboard/blood-bank/components",
-          },
-        ],
-      },
-      {
-        label: "Stock & Storage",
-        children: [
-          { label: "Blood Inventory", href: "/dashboard/blood-bank/inventory" },
-          {
-            label: "Storage & Cold Chain",
-            href: "/dashboard/blood-bank/storage",
-          },
-          { label: "Expiry & Discards", href: "/dashboard/blood-bank/expiry" },
-        ],
-      },
-      {
-        label: "Transfusion Service",
-        children: [
-          { label: "Blood Requests", href: "/dashboard/blood-bank/requests" },
-          { label: "Crossmatching", href: "/dashboard/blood-bank/crossmatch" },
-          { label: "Issue & Dispatch", href: "/dashboard/blood-bank/issue" },
-          { label: "Transfusions", href: "/dashboard/blood-bank/transfusions" },
-          {
-            label: "Transfusion Reactions",
-            href: "/dashboard/blood-bank/reactions",
-          },
-        ],
-      },
-      {
-        label: "Reports & Setup",
-        children: [
-          {
-            label: "Blood Bank Reports",
-            href: "/dashboard/blood-bank/reports",
-          },
-          { label: "Blood Bank Setup", href: "/dashboard/blood-bank/setup" },
         ],
       },
     ],
@@ -749,28 +683,42 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    category: "Administration & Billing",
-    label: "Billing",
+    category: "Administration & Pay Point",
+    label: "Pay Point",
     icon: <Receipt size={16} />,
     children: [
-      { label: "Billing Overview", href: "/dashboard/billing" },
+      { label: "Pay Point Overview", href: "/dashboard/billing" },
       { label: "New Sale (POS)", href: "/dashboard/billing/pos" },
       { label: "Patient Invoices & POS", href: "/dashboard/billing/invoices" },
       { label: "Service Price Catalog", href: "/dashboard/billing/catalog" },
+      { label: "Bill Templates", href: "/dashboard/billing/templates" },
       { label: "Discount Rules", href: "/dashboard/billing/discounts" },
       {
         label: "Finance & Audit",
         children: [
           { label: "Payment Log", href: "/dashboard/billing/payments" },
           { label: "Financial Reports", href: "/dashboard/billing/reports" },
-          { label: "Billing Audit Log", href: "/dashboard/billing/audit" },
+          { label: "Pay Point Audit Log", href: "/dashboard/billing/audit" },
         ],
       },
       {
-        label: "Billing Setup",
+        label: "Pay Point Setup",
         children: [
-          { label: "Billing Settings", href: "/dashboard/billing/settings" },
+          { label: "Pay Point Settings", href: "/dashboard/billing/settings" },
           { label: "Paystack Gateway", href: "/dashboard/billing/gateway" },
+        ],
+      },
+      {
+        label: "Access Security",
+        children: [
+          {
+            label: "Module PIN Security",
+            href: "/dashboard/settings/security",
+          },
+          {
+            label: "Access Audit Logs",
+            href: "/dashboard/settings/security/audit-logs",
+          },
         ],
       },
     ],
@@ -781,7 +729,6 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: "Active Facility", href: "/dashboard/workspace" },
       { label: "Roles & Access", href: "/dashboard/workspace/access" },
-      { label: "Subscriptions", href: "/dashboard/workspace/subscriptions" },
       {
         label: "Facilities Setup",
         children: [
@@ -855,7 +802,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: "Data Management",
     icon: <Database size={16} />,
-    
+
     children: [
       { label: "Storage & Datasets", href: "/dashboard/data-management" },
       {
@@ -1028,11 +975,11 @@ function SidebarColorPicker({
       ? customBg && HEX_RE.test(customBg)
         ? customBg
         : theme === "dark"
-        ? "#000000"
-        : "#ffffff"
+          ? "#000000"
+          : "#ffffff"
       : HEX_RE.test(primaryColor)
-      ? primaryColor
-      : DEFAULT_PRIMARY_COLOR;
+        ? primaryColor
+        : DEFAULT_PRIMARY_COLOR;
 
   const pick = (c: string) =>
     tab === "bg" ? onChangeBg(c) : onChangeActive(c);
@@ -1206,7 +1153,6 @@ function SidebarColorPicker({
   );
 }
 
-
 function SidebarPatientSearch({
   isCollapsed,
   hasFacility,
@@ -1250,15 +1196,15 @@ function SidebarPatientSearch({
     debounceRef.current = setTimeout(async () => {
       try {
         const res = await dispatch(
-          fetchPatients({ facilityId: activeFacilityId, search: q, limit: 8 })
+          fetchPatients({ facilityId: activeFacilityId, search: q, limit: 8 }),
         ).unwrap();
         const list = Array.isArray((res as any)?.data)
           ? (res as any).data
           : Array.isArray((res as any)?.data?.items)
-          ? (res as any).data.items
-          : Array.isArray(res)
-          ? res
-          : [];
+            ? (res as any).data.items
+            : Array.isArray(res)
+              ? res
+              : [];
         setResults(list as Patient[]);
         setOpen(true);
       } catch {
@@ -1289,7 +1235,11 @@ function SidebarPatientSearch({
         title={t("Search patients")}
         onClick={() => router.push("/dashboard/patients")}
         className="mx-auto w-9 h-9 rounded-lg flex items-center justify-center border transition-colors hover:bg-[var(--sb-hover)]"
-        style={{ borderColor: "var(--sb-border)", color: "var(--sb-fg)", backgroundColor: "var(--sb-subtle)" }}
+        style={{
+          borderColor: "var(--sb-border)",
+          color: "var(--sb-fg)",
+          backgroundColor: "var(--sb-subtle)",
+        }}
       >
         <Search size={15} />
       </button>
@@ -1328,54 +1278,57 @@ function SidebarPatientSearch({
         )}
       </div>
 
-      {open && (results.length > 0 || (query.trim().length >= 2 && !loading)) && (
-        <div
-          className="absolute left-3 right-3 mt-1.5 z-50 rounded-xl border shadow-xl overflow-hidden max-h-72 overflow-y-auto"
-          style={{
-            backgroundColor: "var(--sb-pop)",
-            borderColor: "var(--sb-border)",
-            color: "var(--sb-fg)",
-          }}
-        >
-          {results.length === 0 ? (
-            <p className="px-3 py-3 text-[12px] opacity-60">
-              <T>No patients found</T>
-            </p>
-          ) : (
-            <ul>
-              {results.map((p) => {
-                const id = p._id || p.id || "";
-                const name = [p.firstName, p.lastName].filter(Boolean).join(" ") || "Patient";
-                return (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      onClick={() => goPatient(p)}
-                      className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-[var(--sb-hover)] transition-colors"
-                    >
-                      <span
-                        className="w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0"
-                        style={{ backgroundColor: "var(--sb-chip)" }}
+      {open &&
+        (results.length > 0 || (query.trim().length >= 2 && !loading)) && (
+          <div
+            className="absolute left-3 right-3 mt-1.5 z-50 rounded-xl border shadow-xl overflow-hidden max-h-72 overflow-y-auto"
+            style={{
+              backgroundColor: "var(--sb-pop)",
+              borderColor: "var(--sb-border)",
+              color: "var(--sb-fg)",
+            }}
+          >
+            {results.length === 0 ? (
+              <p className="px-3 py-3 text-[12px] opacity-60">
+                <T>No patients found</T>
+              </p>
+            ) : (
+              <ul>
+                {results.map((p) => {
+                  const id = p._id || p.id || "";
+                  const name =
+                    [p.firstName, p.lastName].filter(Boolean).join(" ") ||
+                    "Patient";
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => goPatient(p)}
+                        className="w-full text-left px-3 py-2.5 flex items-center gap-2.5 hover:bg-[var(--sb-hover)] transition-colors"
                       >
-                        {getInitials(name)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[12.5px] font-semibold truncate tracking-tight">
-                          {name}
+                        <span
+                          className="w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0"
+                          style={{ backgroundColor: "var(--sb-chip)" }}
+                        >
+                          {getInitials(name)}
                         </span>
-                        <span className="block text-[10.5px] opacity-60 truncate">
-                          {p.mrn ? `MRN ${p.mrn}` : ""}
-                          {p.phone ? ` · ${p.phone}` : ""}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[12.5px] font-semibold truncate tracking-tight">
+                            {name}
+                          </span>
+                          <span className="block text-[10.5px] opacity-60 truncate">
+                            {p.mrn ? `MRN ${p.mrn}` : ""}
+                            {p.phone ? ` · ${p.phone}` : ""}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        )}
     </div>
   );
 }
@@ -1407,7 +1360,10 @@ function SidebarContent({
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { canPath, canNeed, can } = useAccess();
-  const navItems = React.useMemo(() => filterNav(NAV_ITEMS, canPath, canNeed), [canPath, canNeed]);
+  const navItems = React.useMemo(
+    () => filterNav(NAV_ITEMS, canPath, canNeed),
+    [canPath, canNeed],
+  );
 
   const { user } = useAppSelector((state) => state.auth);
   const { me } = useAppSelector((state) => state.users);
@@ -1462,7 +1418,7 @@ function SidebarContent({
     "Doctor / Staff";
   const email = profile?.email || "No email";
   const userInitials = getInitials(
-    fullName !== "Doctor / Staff" ? fullName : profile?.email || "U"
+    fullName !== "Doctor / Staff" ? fullName : profile?.email || "U",
   );
 
   const activeCompany = currentCompany || companies?.[0];
@@ -1493,7 +1449,7 @@ function SidebarContent({
     if (!hasFacility && !isSettings && !isCreateFacility && !isInvitations) {
       e.preventDefault();
       onShowToast(
-        `Please create a facility first to start using ${productName}.`
+        `Please create a facility first to start using ${productName}.`,
       );
       return;
     }
@@ -1586,7 +1542,7 @@ function SidebarContent({
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLElement>,
-    callback?: () => void
+    callback?: () => void,
   ) => {
     const target = e.currentTarget;
     target.scrollIntoView({
@@ -2172,14 +2128,16 @@ function SidebarContent({
                       </span>
                     )}
                   </div>
-                  {!isCollapsed && item.label === "Notifications" && unreadTotal > 0 && (
-                    <span
-                      className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white shrink-0 ml-1"
-                      style={{ backgroundColor: primaryColor }}
-                    >
-                      {unreadTotal > 99 ? "99+" : unreadTotal}
-                    </span>
-                  )}
+                  {!isCollapsed &&
+                    item.label === "Notifications" &&
+                    unreadTotal > 0 && (
+                      <span
+                        className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white shrink-0 ml-1"
+                        style={{ backgroundColor: primaryColor }}
+                      >
+                        {unreadTotal > 99 ? "99+" : unreadTotal}
+                      </span>
+                    )}
                   {!isCollapsed && isTelemedicineVirtual && (
                     <span className="inline-flex items-center rounded-full bg-[var(--sb-chip)] px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[color:var(--sb-fg)] shrink-0 ml-1">
                       <T>Coming Soon</T>
@@ -2516,7 +2474,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         }
       }
     },
-    [isResizing]
+    [isResizing],
   );
 
   useEffect(() => {
@@ -2555,7 +2513,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [cachedByFacility, setCachedByFacility] = useState<
     Record<string, FacilityTheme>
   >({});
-  const cachedTheme = facilityId ? cachedByFacility[facilityId] ?? null : null;
+  const cachedTheme = facilityId
+    ? (cachedByFacility[facilityId] ?? null)
+    : null;
   const knownTheme = (currentTheme as FacilityTheme | null) ?? cachedTheme;
 
   const sidebarBg = colorOrNull(knownTheme?.[modeName]?.sidebarBg);
@@ -2590,13 +2550,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         facilityId,
         mode: modeName,
         ...patch,
-      })
+      }),
     )
       .unwrap()
       .catch((e: unknown) => {
         showToast(
           typeof e === "string" ? e : "Could not save facility colors",
-          false
+          false,
         );
         dispatch(fetchCompanyTheme(facilityId));
       });
@@ -2625,7 +2585,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const cached = readFacilityThemeCache(facilityId);
     if (cached) {
       setCachedByFacility((prev) =>
-        prev[facilityId] ? prev : { ...prev, [facilityId]: cached }
+        prev[facilityId] ? prev : { ...prev, [facilityId]: cached },
       );
     }
     dispatch(fetchCompanyTheme(facilityId));
@@ -2876,24 +2836,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
             {/* Feedbacks Button - filled icon, solid primary bg, white icon */}
             {canSubmitFeedback && (
-            <button
-              type="button"
-              onClick={() => setIsFeedbackTrayOpen(true)}
-              className="relative w-9 h-9 flex items-center justify-center rounded-lg border cursor-pointer transition-transform hover:scale-105 shadow-sm"
-              style={{
-                backgroundColor: primaryColor,
-                borderColor: primaryColor,
-                color: "#FFFFFF",
-              }}
-              title={t("Send Feedback & Complaints")}
-              aria-label={t("Send Feedback & Complaints")}
-            >
-              <MessageSquareCode
-                size={16}
-                fill="currentColor"
-                strokeWidth={0}
-              />
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsFeedbackTrayOpen(true)}
+                className="relative w-9 h-9 flex items-center justify-center rounded-lg border cursor-pointer transition-transform hover:scale-105 shadow-sm"
+                style={{
+                  backgroundColor: primaryColor,
+                  borderColor: primaryColor,
+                  color: "#FFFFFF",
+                }}
+                title={t("Send Feedback & Complaints")}
+                aria-label={t("Send Feedback & Complaints")}
+              >
+                <MessageSquareCode
+                  size={16}
+                  fill="currentColor"
+                  strokeWidth={0}
+                />
+              </button>
             )}
           </div>
         </header>
@@ -2908,6 +2868,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           )}
         </main>
       </div>
+
+      <FloatingCartDock />
     </div>
   );
 }

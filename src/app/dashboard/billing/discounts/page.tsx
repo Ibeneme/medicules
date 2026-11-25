@@ -14,7 +14,7 @@ import {
   emptyDiscountDraft, familyBundlePreset, ruleToDraft, validateDiscountDraft, type DiscountDraft,
 } from "@/lib/billing/helpers";
 import {
-  Alert, BillingPage, Chips, EmptyBox, FormField, GhostButton, Pager, Pill, PrimaryButton, ReadOnlyNotice, SectionCard,
+  Alert, BillingPage, Chips, DateInput, EmptyBox, FormField, GhostButton, Pager, Pill, PrimaryButton, ReadOnlyNotice, SectionCard,
   SelectInput, TableCard, TextArea, TextInput, Th, fmtDate, useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
 
@@ -265,8 +265,8 @@ export default function DiscountsPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Valid from"><TextInput type="date" value={draft.validFrom} onChange={(e) => set("validFrom", e.target.value)} /></FormField>
-              <FormField label="Valid until"><TextInput type="date" value={draft.validTo} onChange={(e) => set("validTo", e.target.value)} /></FormField>
+              <FormField label="Valid from"><DateInput value={draft.validFrom} onChange={(v) => set("validFrom", v)} /></FormField>
+              <FormField label="Valid until"><DateInput value={draft.validTo} onChange={(v) => set("validTo", v)} /></FormField>
             </div>
             <FormField label="Note for staff">
               <TextArea rows={2} value={draft.description} onChange={(e) => set("description", e.target.value)} maxLength={500} />

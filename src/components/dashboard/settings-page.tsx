@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, {
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cropper from "react-easy-crop";
 import {
@@ -17,6 +23,7 @@ import {
   X,
   AlertTriangle,
   ShieldCheck,
+  Shield,
   Laptop,
   Camera,
   ZoomIn,
@@ -28,6 +35,7 @@ import {
   CheckCircle2,
   Trash2,
   Clock,
+  Crown,
 } from "lucide-react";
 import { PRIMARY_COLOR } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
@@ -47,7 +55,142 @@ import {
 import { useTheme } from "@/contexts/theme-context";
 import { ToggleSwitch } from "@/components/ui/items";
 
-type TabId = "personal" | "security" | "notifications";
+type TabId = "personal" | "notifications" | "security" | "permissions";
+
+const ACTION_LABELS: Record<string, string> = {
+  view: "can view",
+  write: "can add / edit",
+  delete: "can delete",
+  manage: "can manage",
+  sign: "can sign",
+  prescribe: "can prescribe",
+  dispense: "can dispense",
+  collect: "can collect",
+  discount: "can discount",
+  void: "can void",
+  gateway: "can use gateway",
+  reports: "can view reports",
+  use: "can use",
+  export: "can export",
+  import: "can import",
+};
+
+const MODULE_DESCRIPTIONS: Record<string, string> = {
+  dashboard:
+    "Overview hub showing hospital KPIs, live activity summaries, and quick clinical shortcuts.",
+  patients:
+    "Patient registry, demographics, medical histories, and individual patient charts.",
+  vitals:
+    "Recording and tracking patient vital signs such as blood pressure, heart rate, temperature, and SpO2.",
+  consultations:
+    "Clinical encounters, SOAP notes, assessments, and care plans recorded during visits.",
+  appointments:
+    "Scheduling, rescheduling, and managing outpatient clinic bookings and queues.",
+  wards:
+    "Inpatient ward beds, room occupancy, admissions, transfers, and discharge flow.",
+  emergency:
+    "Urgent triage, trauma intake, emergency room queue, and rapid-response cases.",
+  maternity:
+    "Antenatal care, labor and delivery tracking, postnatal records, and maternal care.",
+  theater:
+    "Surgical schedules, operating room allocation, and perioperative records.",
+  "blood bank":
+    "Blood unit inventory, cross-matching, transfusion requests, and donor stock.",
+  telemedicine:
+    "Remote video/virtual consultations and online follow-up sessions with patients.",
+  labs: "Diagnostic laboratory orders, sample tracking, test processing, and lab results.",
+  radiology:
+    "Imaging requests (X-ray, CT, MRI, ultrasound), scan status, and signed reports.",
+  pharmacy:
+    "Medication orders, e-prescriptions, drug inventory, and dispensing workflows.",
+  billing:
+    "Invoices, payments, insurance/claims, discounts, refunds, and financial records.",
+  tasks:
+    "Action items, follow-ups, and care tasks assigned to staff or departments.",
+  handovers:
+    "Shift change handovers, clinical status summaries, and continuity notes between shifts.",
+  compliance:
+    "Regulatory checklists, policy adherence, audit tracking, and facility standards.",
+  ai: "AI-assisted clinical tools such as drafting notes, summaries, or workflow helpers.",
+  staff:
+    "Hospital personnel directory, clinical staff profiles, and assignment details.",
+  members:
+    "Facility user accounts, workspace membership, and role assignments.",
+  settings: "Facility configuration, preferences, and system-level options.",
+  data: "Bulk data imports, exports, backups, and data portability tools.",
+  feedbacks:
+    "Patient or internal feedback logs, complaints, and satisfaction reviews.",
+  icd: "ICD diagnosis code lookup and standardized clinical coding reference.",
+  access:
+    "Role-based access control, permissions, and security authorization rules.",
+};
+
+const ACTION_EXPLANATIONS: Record<string, string> = {
+  view: "Read and view records or screens in this module.",
+  write: "Create new entries and edit existing records in this module.",
+  delete: "Permanently remove or delete records in this module.",
+  manage:
+    "Administer module workflows, configurations, assignments, or operations.",
+  sign: "Electronically sign, approve, or finalize clinical/diagnostic reports.",
+  prescribe: "Write and authorize new medication prescriptions.",
+  dispense: "Fulfill and hand out prescribed medications from inventory.",
+  collect: "Record and process patient payment collections.",
+  discount: "Apply price reductions or discounts to bills/charges.",
+  void: "Cancel or void an invoice, charge, or transaction.",
+  gateway: "Process online/card payments through connected payment gateways.",
+  reports: "View analytical reports, summaries, and module metrics.",
+  use: "Access and run features provided by this tool/module.",
+  export: "Download or export data files out of the system.",
+  import: "Upload or import external data files into the system.",
+};
+
+function getModuleInfo(modName: string): string {
+  const normalized = modName.trim().toLowerCase().replace(/_/g, " ");
+  if (MODULE_DESCRIPTIONS[normalized]) {
+    return MODULE_DESCRIPTIONS[normalized];
+  }
+  return `Clinical and operational records for the ${normalized} module.`;
+}
+
+function getActionInfo(action: string, modName?: string): string {
+  const normalized = action.trim().toLowerCase();
+  const modLabel = modName
+    ? modName.replace(/_/g, " ").toUpperCase()
+    : "this module";
+  if (ACTION_EXPLANATIONS[normalized]) {
+    return `${ACTION_EXPLANATIONS[normalized]} (${modLabel})`;
+  }
+  const readable = normalized.replace(/_/g, " ");
+  return `Allows you to ${readable} within ${modLabel}.`;
+}
+
+function formatPermissionAction(action: string): string {
+  const normalized = action.trim().toLowerCase();
+  if (ACTION_LABELS[normalized]) {
+    return ACTION_LABELS[normalized];
+  }
+  return `can ${normalized.replace(/_/g, " ")}`;
+}
+
+function formatPermissionKey(permKey: string): string {
+  const parts = permKey.split(".");
+  if (parts.length === 2) {
+    const mod = parts[0].replace(/_/g, " ").toUpperCase();
+    const actionLabel = formatPermissionAction(parts[1]);
+    return `${mod} — ${actionLabel}`;
+  }
+  return permKey.replace(/[._]/g, " ").toUpperCase();
+}
+
+function getPermissionKeyInfo(permKey: string): string {
+  const parts = permKey.split(".");
+  if (parts.length === 2) {
+    const mod = parts[0].replace(/_/g, " ");
+    const action = parts[1];
+    return `${getModuleInfo(mod)} Action: ${getActionInfo(action, mod)}`;
+  }
+  return `Grants access for ${permKey.replace(/[._]/g, " ")}.`;
+}
 
 // Helper function to create cropped image blob from canvas
 async function getCroppedImg(
@@ -93,6 +236,18 @@ async function getCroppedImg(
   });
 }
 
+function parseTab(raw: string | null): TabId {
+  if (
+    raw === "personal" ||
+    raw === "notifications" ||
+    raw === "security" ||
+    raw === "permissions"
+  ) {
+    return raw;
+  }
+  return "personal";
+}
+
 export default function SettingsPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -109,19 +264,16 @@ export default function SettingsPage() {
   const { user: authUser, loading: authLoading } = useAppSelector(
     (s) => s.auth,
   );
-  const profile = me || authUser;
+  const profile = (me || authUser) as any;
 
-  const tabParam = (searchParams.get("tab") as TabId) || "personal";
-  const [tab, setTab] = useState<TabId>(
-    tabParam === "security"
-      ? "security"
-      : tabParam === "notifications"
-        ? "notifications"
-        : "personal",
-  );
+  const tabParam = parseTab(searchParams.get("tab"));
+  const [tab, setTab] = useState<TabId>(tabParam);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
+  // Active info tooltip id in Permissions tab
+  const [activeInfoId, setActiveInfoId] = useState<string | null>(null);
 
   // Delete Account Modal & Flow States
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -183,6 +335,67 @@ export default function SettingsPage() {
   const labelCls =
     "mb-1.5 block text-xs font-semibold tracking-tight opacity-75";
 
+  const activeAccess = useMemo(() => {
+    const activeCompanyId =
+      profile?.access?.activeCompanyId ||
+      profile?.activeCompanyDetails?.id ||
+      profile?.activeCompany;
+    const fromMap =
+      activeCompanyId && profile?.access?.companies
+        ? profile.access.companies[String(activeCompanyId)]
+        : null;
+    return profile?.access?.active || fromMap || null;
+  }, [profile]);
+
+  const roleSummary = useMemo(() => {
+    const roleDetails =
+      activeAccess?.roles || profile?.activeCompanyDetails?.roleDetails || [];
+    const roleKeys: string[] =
+      activeAccess?.roleKeys ||
+      profile?.activeCompanyDetails?.roles ||
+      (activeAccess?.role ? [activeAccess.role] : []) ||
+      (profile?.role ? [profile.role] : []);
+
+    const labels: string[] = [];
+    if (Array.isArray(roleDetails) && roleDetails.length > 0) {
+      for (const r of roleDetails) {
+        if (typeof r === "string") {
+          labels.push(r.replace(/_/g, " "));
+        } else if (r?.name || r?.key) {
+          labels.push(String(r.name || r.key).replace(/_/g, " "));
+        }
+      }
+    } else if (Array.isArray(roleKeys) && roleKeys.length > 0) {
+      for (const k of roleKeys) {
+        labels.push(String(k).replace(/_/g, " "));
+      }
+    }
+
+    return {
+      labels: labels.length > 0 ? labels : ["medical staff"],
+      keys: roleKeys,
+      isOwner: Boolean(activeAccess?.isOwner),
+      isSuperAdmin: Boolean(activeAccess?.isSuperAdmin),
+    };
+  }, [activeAccess, profile]);
+
+  const permissionsList: string[] = useMemo(() => {
+    const rawPerms =
+      activeAccess?.permissions ||
+      profile?.activeCompanyDetails?.permissions ||
+      [];
+    return Array.isArray(rawPerms) ? rawPerms : [];
+  }, [activeAccess, profile]);
+
+  const modulesEntries: Array<[string, string[]]> = useMemo(() => {
+    const modObj = activeAccess?.modules;
+    if (!modObj || typeof modObj !== "object") return [];
+    return Object.entries(modObj).map(([modName, actions]) => [
+      modName,
+      Array.isArray(actions) ? actions : [],
+    ]);
+  }, [activeAccess]);
+
   useEffect(() => {
     dispatch(fetchMe());
     dispatch(fetchNotificationPreferences());
@@ -238,9 +451,8 @@ export default function SettingsPage() {
   }, [profile]);
 
   useEffect(() => {
-    const t = searchParams.get("tab") as TabId;
-    if (t === "personal" || t === "security" || t === "notifications")
-      setTab(t);
+    setTab(parseTab(searchParams.get("tab")));
+    setActiveInfoId(null);
   }, [searchParams]);
 
   const set = (k: keyof typeof form, v: string) =>
@@ -419,6 +631,11 @@ export default function SettingsPage() {
                 label: "Security",
                 icon: KeyRound,
               },
+              {
+                id: "permissions" as const,
+                label: "Permissions",
+                icon: Shield,
+              },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -456,7 +673,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-start">
         {/* Left Column */}
         <div className="lg:col-span-2 w-full min-w-0">
           {tab === "personal" && (
@@ -1425,6 +1642,229 @@ export default function SettingsPage() {
                   </button>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* PERMISSIONS TAB CONTENT */}
+          {tab === "permissions" && (
+            <div
+              className="rounded-2xl border p-4 sm:p-6 lg:p-8 space-y-6"
+              style={{
+                backgroundColor: colors.shadeBg,
+                borderColor:
+                  theme === "dark"
+                    ? "rgba(255,255,255,0.1)"
+                    : "rgba(0,0,0,0.1)",
+              }}
+            >
+              <div
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b"
+                style={{
+                  borderColor:
+                    theme === "dark"
+                      ? "rgba(255,255,255,0.06)"
+                      : "rgba(0,0,0,0.06)",
+                }}
+              >
+                <div>
+                  <h2 className="text-base font-semibold">
+                    Roles &amp; Permissions
+                  </h2>
+                  <p className="mt-1 text-xs sm:text-sm opacity-70">
+                    Assigned roles, module access capabilities, and granted
+                    permissions. Click any{" "}
+                    <span className="font-semibold">info</span> icon to see what
+                    each module or action does.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold opacity-70 shrink-0">
+                  {permissionsList.length} permissions granted
+                </span>
+              </div>
+
+              {/* Roles Badges */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider opacity-50">
+                  Assigned Roles
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {roleSummary.labels.map((roleLabel) => (
+                    <span
+                      key={roleLabel}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold capitalize border"
+                      style={{
+                        backgroundColor: `${PRIMARY_COLOR}15`,
+                        borderColor: `${PRIMARY_COLOR}35`,
+                        color: PRIMARY_COLOR,
+                      }}
+                    >
+                      <Stethoscope size={13} />
+                      <span>{roleLabel}</span>
+                    </span>
+                  ))}
+                  {roleSummary.isOwner && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-500">
+                      <Crown size={13} />
+                      <span>Facility Owner</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Module-by-module Capabilities */}
+              {modulesEntries.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider opacity-50">
+                    Module Access
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2.5">
+                    {modulesEntries.map(([modName, actions]) => {
+                      const infoId = `mod-${modName}`;
+                      const isOpen = activeInfoId === infoId;
+                      return (
+                        <div
+                          key={modName}
+                          className="rounded-xl border p-3 space-y-2"
+                          style={{
+                            backgroundColor: colors.shadeBgSecond,
+                            borderColor: isOpen
+                              ? PRIMARY_COLOR
+                              : theme === "dark"
+                                ? "rgba(255,255,255,0.08)"
+                                : "rgba(0,0,0,0.08)",
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-bold uppercase tracking-wide">
+                              {modName.replace(/_/g, " ")}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveInfoId(isOpen ? null : infoId)
+                              }
+                              aria-label={`Info about ${modName.replace(/_/g, " ")}`}
+                              title={`About ${modName.replace(/_/g, " ")}`}
+                              className="p-1 rounded-md opacity-70 hover:opacity-100 transition-opacity cursor-pointer shrink-0"
+                              style={{
+                                color: isOpen ? PRIMARY_COLOR : colors.text,
+                              }}
+                            >
+                              <Info size={14} />
+                            </button>
+                          </div>
+
+                          <p className="text-xs opacity-70 break-words">
+                            {actions.length > 0
+                              ? actions.map(formatPermissionAction).join(", ")
+                              : "no access"}
+                          </p>
+
+                          {isOpen && (
+                            <div
+                              className="rounded-lg border p-2.5 text-[11px] leading-relaxed space-y-1.5"
+                              style={{
+                                backgroundColor: colors.shadeBg,
+                                borderColor:
+                                  theme === "dark"
+                                    ? "rgba(255,255,255,0.1)"
+                                    : "rgba(0,0,0,0.1)",
+                              }}
+                            >
+                              <p className="opacity-90">
+                                {getModuleInfo(modName)}
+                              </p>
+                              {actions.length > 0 && (
+                                <ul className="space-y-1 pt-1 border-t border-black/5 dark:border-white/5 opacity-80">
+                                  {actions.map((act) => (
+                                    <li key={act}>
+                                      <span className="font-semibold">
+                                        {formatPermissionAction(act)}:
+                                      </span>{" "}
+                                      {getActionInfo(act, modName)}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* All Granted Permission Keys */}
+              {permissionsList.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider opacity-50">
+                    All Granted Permissions
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {permissionsList.map((perm) => {
+                      const infoId = `perm-${perm}`;
+                      const isOpen = activeInfoId === infoId;
+                      return (
+                        <button
+                          key={perm}
+                          type="button"
+                          onClick={() =>
+                            setActiveInfoId(isOpen ? null : infoId)
+                          }
+                          title={getPermissionKeyInfo(perm)}
+                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium border opacity-90 hover:opacity-100 transition-all cursor-pointer"
+                          style={{
+                            backgroundColor: isOpen
+                              ? `${PRIMARY_COLOR}15`
+                              : colors.shadeBgSecond,
+                            borderColor: isOpen
+                              ? `${PRIMARY_COLOR}50`
+                              : theme === "dark"
+                                ? "rgba(255,255,255,0.1)"
+                                : "rgba(0,0,0,0.1)",
+                            color: isOpen ? PRIMARY_COLOR : colors.text,
+                          }}
+                        >
+                          <span>{formatPermissionKey(perm)}</span>
+                          <Info size={12} className="opacity-70 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {activeInfoId?.startsWith("perm-") && (
+                    <div
+                      className="rounded-xl border p-3 text-xs leading-relaxed flex items-start justify-between gap-3"
+                      style={{
+                        backgroundColor: colors.shadeBgSecond,
+                        borderColor: `${PRIMARY_COLOR}40`,
+                      }}
+                    >
+                      <div className="space-y-0.5">
+                        <p className="font-semibold">
+                          {formatPermissionKey(
+                            activeInfoId.replace("perm-", ""),
+                          )}
+                        </p>
+                        <p className="opacity-80">
+                          {getPermissionKeyInfo(
+                            activeInfoId.replace("perm-", ""),
+                          )}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveInfoId(null)}
+                        className="opacity-60 hover:opacity-100 cursor-pointer shrink-0"
+                        aria-label="Close permission info"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

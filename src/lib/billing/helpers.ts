@@ -227,7 +227,7 @@ const ACTION_LABELS: Record<string, string> = {
   "discount.updated": "Discount rule changed",
   "invoice.issued": "Invoice issued",
   "invoice.voided": "Invoice voided",
-  "settings.updated": "Billing settings changed",
+  "settings.updated": "Pay Point settings changed",
   "gateway.keys_updated": "Paystack keys updated",
   "gateway.keys_removed": "Paystack keys removed",
   "gateway.mode_changed": "Paystack mode switched",

@@ -27,8 +27,6 @@ const ENDPOINTS: Record<string, string> = {
   controlled: "/pharmacy/controlled",
   requests: "/radiology/worklist",
   viewer: "/radiology/worklist",
-  crossmatch: "/blood-bank/crossmatch",
-  transfusions: "/blood-bank/transfusions",
   schedule: "/theater/schedule",
   checklist: "/theater/schedule",
   recovery: "/theater/recovery",

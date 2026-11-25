@@ -8,7 +8,7 @@ import type { MaternityState } from "@/api/slices/maternitySlice";
 
 /**
  * Maternity helper: facility context, slice state, and an `act` wrapper that
- * unwraps a thunk and toasts success / error (same contract as useBloodBank).
+ * unwraps a thunk and toasts success / error (same contract as other department action hooks).
  */
 export function useMaternity() {
   const dispatch = useAppDispatch();

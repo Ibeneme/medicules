@@ -1,11 +1,13 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import api, { getErrorMessage, type ApiSuccess } from "../services";
+import api, { getErrorCode, getErrorMessage, type ApiSuccess } from "../services";
 import type {
   FamilyGroup,
   Patient,
   PatientFamilyResponse,
   RegisterPatientPayload,
 } from "../types";
+
+export type ConsultationStatus = "open" | "inview" | "completed" | "cancelled";
 
 export interface IRecommendedTest {
   _id?: string;
@@ -75,7 +77,14 @@ export interface IConsultation {
   totalPrice?: number;
   notes?: string;
   summary?: string;
-  status: 'open' | 'completed';
+  status: ConsultationStatus;
+  queueStatus?: 'unassigned' | 'assigned' | 'attending' | 'completed' | 'cancelled';
+  paymentStatus?: 'pending' | 'cleared';
+  completedAt?: string | Date;
+  cancelledAt?: string | Date;
+  cancelReason?: string;
+  reopenedAt?: string | Date;
+  reopenReason?: string;
   attachments?: IConsultationAttachment[];
   createdAt?: string | Date;
   updatedAt?: Date;
@@ -87,7 +96,7 @@ export interface CompanyConsultationItem {
   patientName: string;
   patientPhone?: string;
   consultation: IConsultation;
-  createdAt?: any
+  createdAt?: any;
 }
 
 export interface VitalRecordItem {
@@ -151,6 +160,29 @@ export interface ConsultationDetailResponse {
   activityLogs: ActivityLog[];
 }
 
+export interface AttendingView {
+  status?: ConsultationStatus;
+  patient: {
+    _id: string;
+    mrn: string;
+    firstName: string;
+    lastName: string;
+    dateOfBirth?: string;
+    gender?: string;
+    allergies?: any[];
+    vitals?: any[];
+  };
+  consultation: IConsultation & {
+    status: ConsultationStatus;
+    assignedDoctor?: any;
+    queueStatus?: string;
+    paymentStatus?: string;
+  };
+  labResults: any[];
+  radiologyReports: any[];
+  radiologyRequests: any[];
+}
+
 export interface PatientsState {
   list: Patient[];
   current: (Patient & { activityLogs?: ActivityLog[]; consultations?: IConsultation[] }) | null;
@@ -173,6 +205,12 @@ export interface PatientsState {
   companyConsultationsMeta: { page: number; limit: number; total: number } | null;
   vitalsMeta: { page: number; limit: number; total: number } | null;
   patientVitalsMeta: { page: number; limit: number; total: number } | null;
+  /** PAY-CREDITS-QUEUES: doctor queue + attending view. */
+  queueUnassigned: CompanyConsultationItem[];
+  queueMine: CompanyConsultationItem[];
+  queueLoading: boolean;
+  attendingView: AttendingView | null;
+  attendingViewLoading: boolean;
 }
 
 const initialState: PatientsState = {
@@ -197,7 +235,52 @@ const initialState: PatientsState = {
   companyConsultationsMeta: null,
   vitalsMeta: null,
   patientVitalsMeta: null,
+  queueUnassigned: [],
+  queueMine: [],
+  queueLoading: false,
+  attendingView: null,
+  attendingViewLoading: false,
 };
+
+function isTerminalConsultationStatus(status?: ConsultationStatus, queueStatus?: string) {
+  return (
+    status === "completed" ||
+    status === "cancelled" ||
+    queueStatus === "completed" ||
+    queueStatus === "cancelled"
+  );
+}
+
+function syncConsultationAcrossState(state: PatientsState, updated?: IConsultation) {
+  if (!updated?._id) return;
+  if (state.current?.consultations) {
+    state.current.consultations = state.current.consultations.map((c) =>
+      c._id === updated._id ? { ...c, ...updated } : c
+    );
+  }
+  state.companyConsultations = state.companyConsultations.map((row) =>
+    row.consultation._id === updated._id
+      ? { ...row, consultation: { ...row.consultation, ...updated } }
+      : row
+  );
+  state.queueMine = state.queueMine.map((row) =>
+    row.consultation._id === updated._id
+      ? { ...row, consultation: { ...row.consultation, ...updated } }
+      : row
+  );
+  if (isTerminalConsultationStatus(updated.status, updated.queueStatus)) {
+    state.queueUnassigned = state.queueUnassigned.filter(
+      (row) => row.consultation._id !== updated._id
+    );
+  }
+  if (state.attendingView?.consultation?._id === updated._id) {
+    state.attendingView = {
+      ...state.attendingView,
+      status: updated.status ?? state.attendingView.status,
+      consultation: { ...state.attendingView.consultation, ...updated },
+    };
+  }
+}
 
 export const fetchPatients = createAsyncThunk(
   "patients/fetchList",
@@ -560,7 +643,7 @@ export const fetchCompanyConsultations = createAsyncThunk(
     }: {
       facilityId: string;
       active?: boolean;
-      status?: string;
+      status?: ConsultationStatus | string;
       hasTests?: boolean;
       hasXray?: boolean;
       hasSurgeries?: boolean;
@@ -618,6 +701,235 @@ export const fetchConsultationbyId = createAsyncThunk(
   },
 );
 
+/* -------------------------------------------------------------------------- */
+/*     PAY-CREDITS-QUEUES: start/pay-gate, doctor queue, attending view        */
+/* -------------------------------------------------------------------------- */
+
+export const startPendingConsultation = createAsyncThunk(
+  "patients/startPendingConsultation",
+  async (
+    { facilityId, patientId, department }: { facilityId: string; patientId: string; department?: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<
+        ApiSuccess<{
+          consultationId: string;
+          status?: ConsultationStatus;
+          paymentStatus: "pending" | "cleared";
+          usedCredit: boolean;
+          invoiceId?: string;
+          pendingExpiresAt?: string;
+        }>
+      >(`/companies/${facilityId}/patients/${patientId}/consultations/start`, { department });
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not start consultation"));
+    }
+  },
+);
+
+export const clearConsultationPayment = createAsyncThunk(
+  "patients/clearConsultationPayment",
+  async (
+    { facilityId, patientId, consultationId, invoiceId }: { facilityId: string; patientId: string; consultationId: string; invoiceId?: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation>>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/clear-payment`,
+        { invoiceId },
+      );
+      return data;
+    } catch (err) {
+      const code = getErrorCode(err);
+      if (code === "CONSULTATION_EXPIRED") {
+        return rejectWithValue({
+          message:
+            "This consultation slot expired before payment was confirmed. Please start a new consultation.",
+          code,
+        });
+      }
+      return rejectWithValue({ message: getErrorMessage(err, "Payment is not cleared yet"), code });
+    }
+  },
+);
+
+export const assignConsultationToDoctor = createAsyncThunk(
+  "patients/assignConsultationToDoctor",
+  async (
+    { facilityId, patientId, consultationId, doctorId }: { facilityId: string; patientId: string; consultationId: string; doctorId?: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation>>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/assign`,
+        { doctorId },
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not assign consultation"));
+    }
+  },
+);
+
+export const startAttendingConsultation = createAsyncThunk(
+  "patients/startAttendingConsultation",
+  async (
+    { facilityId, patientId, consultationId }: { facilityId: string; patientId: string; consultationId: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation>>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/start-attending`,
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not start attending — new vitals may be required"));
+    }
+  },
+);
+
+export const closeConsultation = createAsyncThunk(
+  "patients/closeConsultation",
+  async (
+    {
+      facilityId,
+      patientId,
+      consultationId,
+      payload,
+    }: {
+      facilityId: string;
+      patientId: string;
+      consultationId: string;
+      payload?: {
+        summary?: string;
+        notes?: string;
+        diagnosis?: string;
+        icdCode?: string;
+      };
+    },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation> & { role?: string }>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/close`,
+        payload ?? {},
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not close consultation"));
+    }
+  },
+);
+
+export const openConsultation = createAsyncThunk(
+  "patients/openConsultation",
+  async (
+    {
+      facilityId,
+      patientId,
+      consultationId,
+      payload,
+    }: {
+      facilityId: string;
+      patientId: string;
+      consultationId: string;
+      payload?: {
+        reason?: string;
+      };
+    },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation> & { role?: string }>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/open`,
+        payload ?? {},
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not reopen consultation"));
+    }
+  },
+);
+
+export const cancelConsultation = createAsyncThunk(
+  "patients/cancelConsultation",
+  async (
+    {
+      facilityId,
+      patientId,
+      consultationId,
+      payload,
+    }: {
+      facilityId: string;
+      patientId: string;
+      consultationId: string;
+      payload?: {
+        reason?: string;
+      };
+    },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<ApiSuccess<IConsultation> & { role?: string }>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/cancel`,
+        payload ?? {},
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Could not cancel consultation"));
+    }
+  },
+);
+
+export const fetchAttendingView = createAsyncThunk(
+  "patients/fetchAttendingView",
+  async (
+    { facilityId, patientId, consultationId }: { facilityId: string; patientId: string; consultationId: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.get<ApiSuccess<AttendingView>>(
+        `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}/attending-view`,
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Failed to load attending view"));
+    }
+  },
+);
+
+export const fetchUnassignedQueue = createAsyncThunk(
+  "patients/fetchUnassignedQueue",
+  async ({ facilityId, page, limit }: { facilityId: string; page?: number; limit?: number }, { rejectWithValue }) => {
+    try {
+      const { data } = await api.get<ApiSuccess<CompanyConsultationItem[]>>(
+        `/companies/${facilityId}/patients/company-consultations/queue/unassigned`,
+        { params: { page, limit } },
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Failed to load the unassigned queue"));
+    }
+  },
+);
+
+export const fetchMyQueue = createAsyncThunk(
+  "patients/fetchMyQueue",
+  async ({ facilityId, page, limit }: { facilityId: string; page?: number; limit?: number }, { rejectWithValue }) => {
+    try {
+      const { data } = await api.get<ApiSuccess<CompanyConsultationItem[]>>(
+        `/companies/${facilityId}/patients/company-consultations/queue/mine`,
+        { params: { page, limit } },
+      );
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Failed to load your queue"));
+    }
+  },
+);
+
 export const addConsultation = createAsyncThunk(
   "patients/addConsultation",
   async (
@@ -657,7 +969,7 @@ export const addConsultation = createAsyncThunk(
         totalPrice?: number;
         notes?: string;
         summary?: string;
-        status?: 'open' | 'completed';
+        status?: ConsultationStatus;
         admission?: {
           priority?: 'routine' | 'urgent' | 'emergency';
           reason: string;
@@ -740,7 +1052,7 @@ export const addBatchConsultations = createAsyncThunk(
           }>;
           notes?: string;
           summary?: string;
-          status?: 'open' | 'completed';
+          status?: ConsultationStatus;
         };
         files?: File[] | FileList;
       }>;
@@ -804,7 +1116,7 @@ export const updateConsultation = createAsyncThunk(
     try {
       const { data } = await api.patch<ApiSuccess<IConsultation> & { role?: string }>(
         `/companies/${facilityId}/patients/${patientId}/consultations/${consultationId}`,
-        payload, // <-- This sends 'payload' directly as the request body!
+        payload,
       );
       return data;
     } catch (err) {
@@ -812,6 +1124,7 @@ export const updateConsultation = createAsyncThunk(
     }
   },
 );
+
 export const removeConsultation = createAsyncThunk(
   "patients/removeConsultation",
   async (
@@ -1024,7 +1337,8 @@ const patientsSlice = createSlice({
       s.patientVitalsLoading = false;
       s.detailLoading = false;
       s.saving = false;
-      s.error = (a.payload as string) || "Request failed";
+      const p = a.payload as string | { message?: string; code?: string } | undefined;
+      s.error = (typeof p === "string" ? p : p?.message) || "Request failed";
     };
 
     const updateAuthRole = (state: any, action: any) => {
@@ -1193,6 +1507,75 @@ const patientsSlice = createSlice({
         updateAuthRole(s, a);
       })
       .addCase(fetchConsultationbyId.rejected, fail)
+      .addCase(startPendingConsultation.pending, (s) => { s.saving = true; s.error = null; })
+      .addCase(startPendingConsultation.fulfilled, (s, a) => { s.saving = false; s.message = (a.payload as any).message || null; })
+      .addCase(startPendingConsultation.rejected, fail)
+      .addCase(clearConsultationPayment.pending, (s) => { s.saving = true; s.error = null; })
+      .addCase(clearConsultationPayment.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || null;
+        syncConsultationAcrossState(s, a.payload.data);
+      })
+      .addCase(clearConsultationPayment.rejected, fail)
+      .addCase(assignConsultationToDoctor.pending, (s) => { s.saving = true; s.error = null; })
+      .addCase(assignConsultationToDoctor.fulfilled, (s, a) => {
+        s.saving = false;
+        const updated = (a.payload as any).data as IConsultation | undefined;
+        if (updated?._id) {
+          s.queueUnassigned = s.queueUnassigned.filter((row) => row.consultation._id !== updated._id);
+          syncConsultationAcrossState(s, updated);
+        }
+      })
+      .addCase(assignConsultationToDoctor.rejected, fail)
+      .addCase(startAttendingConsultation.pending, (s) => { s.saving = true; s.error = null; })
+      .addCase(startAttendingConsultation.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || "Now in view";
+        syncConsultationAcrossState(s, a.payload.data);
+      })
+      .addCase(startAttendingConsultation.rejected, fail)
+      .addCase(closeConsultation.pending, (s) => {
+        s.saving = true;
+        s.error = null;
+      })
+      .addCase(closeConsultation.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || "Consultation closed";
+        syncConsultationAcrossState(s, a.payload.data);
+        updateAuthRole(s, a);
+      })
+      .addCase(closeConsultation.rejected, fail)
+      .addCase(openConsultation.pending, (s) => {
+        s.saving = true;
+        s.error = null;
+      })
+      .addCase(openConsultation.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || "Consultation reopened";
+        syncConsultationAcrossState(s, a.payload.data);
+        updateAuthRole(s, a);
+      })
+      .addCase(openConsultation.rejected, fail)
+      .addCase(cancelConsultation.pending, (s) => {
+        s.saving = true;
+        s.error = null;
+      })
+      .addCase(cancelConsultation.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || "Consultation cancelled";
+        syncConsultationAcrossState(s, a.payload.data);
+        updateAuthRole(s, a);
+      })
+      .addCase(cancelConsultation.rejected, fail)
+      .addCase(fetchAttendingView.pending, (s) => { s.attendingViewLoading = true; s.error = null; })
+      .addCase(fetchAttendingView.fulfilled, (s, a) => { s.attendingViewLoading = false; s.attendingView = a.payload.data || null; })
+      .addCase(fetchAttendingView.rejected, (s, a) => { s.attendingViewLoading = false; s.error = (a.payload as string) || a.error.message || "Error"; })
+      .addCase(fetchUnassignedQueue.pending, (s) => { s.queueLoading = true; s.error = null; })
+      .addCase(fetchUnassignedQueue.fulfilled, (s, a) => { s.queueLoading = false; s.queueUnassigned = a.payload.data || []; })
+      .addCase(fetchUnassignedQueue.rejected, (s, a) => { s.queueLoading = false; s.error = (a.payload as string) || a.error.message || "Error"; })
+      .addCase(fetchMyQueue.pending, (s) => { s.queueLoading = true; s.error = null; })
+      .addCase(fetchMyQueue.fulfilled, (s, a) => { s.queueLoading = false; s.queueMine = a.payload.data || []; })
+      .addCase(fetchMyQueue.rejected, (s, a) => { s.queueLoading = false; s.error = (a.payload as string) || a.error.message || "Error"; })
       .addCase(addConsultation.pending, (s) => {
         s.saving = true;
       })
@@ -1222,12 +1605,7 @@ const patientsSlice = createSlice({
       .addCase(updateConsultation.fulfilled, (s, a) => {
         s.saving = false;
         s.message = (a.payload as any).message || "Consultation updated";
-        if (s.current && s.current.consultations && a.payload.data) {
-          const updated = a.payload.data;
-          s.current.consultations = s.current.consultations.map((c) =>
-            c._id === updated._id ? updated : c
-          );
-        }
+        syncConsultationAcrossState(s, a.payload.data);
         updateAuthRole(s, a);
       })
       .addCase(updateConsultation.rejected, fail)
@@ -1249,12 +1627,7 @@ const patientsSlice = createSlice({
       .addCase(uploadConsultationAttachments.fulfilled, (s, a) => {
         s.saving = false;
         s.message = (a.payload as any).message || "Attachments uploaded";
-        if (s.current && s.current.consultations && a.payload.data) {
-          const updated = a.payload.data;
-          s.current.consultations = s.current.consultations.map((c) =>
-            c._id === updated._id ? updated : c
-          );
-        }
+        syncConsultationAcrossState(s, a.payload.data);
         updateAuthRole(s, a);
       })
       .addCase(uploadConsultationAttachments.rejected, fail);

@@ -10,9 +10,9 @@ import {
   RowLink,
   useUI,
   type SectionSpec,
-} from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
 
-/* One look across Blood Bank, Wards and Emergency: re-export the shared primitives. */
+/* One look across Wards and Emergency: re-export the shared primitives. */
 export {
   Avatar,
   BackHeader,
@@ -48,8 +48,8 @@ export {
   useForm,
   useLoad,
   useUI,
-} from "@/components/blood-bank/bb-ui";
-export type { FieldSpec, SectionSpec } from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
+export type { FieldSpec, SectionSpec } from "@/components/dashboard/shared/clinical-ui";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Constants (mirror the server enums in emergency.schema.ts)                 */

@@ -16,14 +16,14 @@ import api, { getErrorMessage, type ApiSuccess } from "../services";
 
 export const BILLING_DEPARTMENTS = [
   "consultation", "pharmacy", "laboratory", "radiology", "inpatient", "emergency", "maternity",
-  "theater", "blood_bank", "dental", "telemedicine", "procedure", "other",
+  "theater", "dental", "telemedicine", "procedure", "other",
 ] as const;
 export type BillingDepartment = (typeof BILLING_DEPARTMENTS)[number];
 
 export const DEPARTMENT_LABELS: Record<BillingDepartment, string> = {
   consultation: "Consultation", pharmacy: "Pharmacy", laboratory: "Laboratory", radiology: "Radiology",
   inpatient: "Inpatient", emergency: "Emergency", maternity: "Maternity", theater: "Theatre",
-  blood_bank: "Blood bank", dental: "Dental", telemedicine: "Telemedicine", procedure: "Procedures", other: "Other",
+  dental: "Dental", telemedicine: "Telemedicine", procedure: "Procedures", other: "Other",
 };
 
 export type BillingInvoiceStatus = "draft" | "issued" | "partially_paid" | "paid" | "void";
@@ -36,6 +36,24 @@ export type ClinicalSourceModel = "Drug" | "LabTestCatalog" | "ImagingCatalog";
 
 export const CURRENCIES_SUPPORTED_BY_PAYSTACK = ["NGN", "GHS", "ZAR", "KES", "USD"] as const;
 
+/**
+ * Payment Gating / Billing Lobby — blocks (or flags) a gated clinical create-action until the
+ * patient's outstanding balance in that department is cleared. See lib/billing/paymentGate.ts for
+ * how a blocked action (HTTP 402, code PAYMENT_REQUIRED) is surfaced across the app.
+ */
+export interface PaymentGatingSettings {
+  /** master switch, defaults false */
+  enabled: boolean;
+  /** hard = blocks the action; soft = allows it but flags it */
+  mode: "hard" | "soft";
+  /** which departments require clearance */
+  gatedDepartments: BillingDepartment[];
+  /** role names that always skip the gate */
+  bypassRoles: string[];
+  /** default true — emergency department is never blocked */
+  emergencyAlwaysBypasses: boolean;
+}
+
 export interface BillingSettings {
   /** Cash-point payments allowed for this facility (online-only when false) */
   acceptCashPayments: boolean;
@@ -44,6 +62,7 @@ export interface BillingSettings {
   /** Highest manual discount, as % of the cart after rule discounts */
   maxManualDiscountPercent: number;
   invoicePrefix: string;
+  paymentGating: PaymentGatingSettings;
 }
 
 export interface GatewayKeyView {
@@ -196,6 +215,10 @@ export interface BillingInvoice {
   paidAt?: string;
   voidedAt?: string;
   voidReason?: string;
+  /** PAY-CREDITS-QUEUES: set once this invoice's credit is redeemed by a later consultation/lab/imaging
+   * order — the single, authoritative "what this invoice ultimately paid for" link when present. */
+  consumedByModel?: "Consultation" | "LabRequest" | "ImagingRequest";
+  consumedByRefId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -321,6 +344,13 @@ export interface VerifyResult {
   status: BillingPaymentStatus;
   invoice: InvoiceSummaryLite | null;
 }
+/** A no-login "scan to pay" link for one invoice — share the URL as a QR code at the bedside/front desk. */
+export interface PayLink {
+  token: string;
+  /** Full URL (`${APP_URL}/pay/:token}`) — this is what the QR code should encode. */
+  url: string;
+  expiresAt: string;
+}
 
 /* ───────────────────────────── State ───────────────────────────── */
 
@@ -424,15 +454,37 @@ export const saveBillingSettings = mk<F & { payload: Partial<BillingSettings> },
 
 export const fetchGateway = mk<F, GatewayConfig>("fetchGateway", "Failed to load payment gateway", async ({ facilityId }) =>
   (await api.get(`${base(facilityId)}/gateway`)).data);
+
+/**
+ * Pay Point security: writing/testing the gateway requires the OTP-confirmed 3h access grant
+ * (see hooks/useSecurity.ts, api/slices/securitySlice.ts) sent as the `X-Paypoint-Grant` header.
+ * Read directly from sessionStorage here (rather than importing the security slice) to avoid a
+ * circular import between the two slice files.
+ */
+function paypointGrantHeader(facilityId: string): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(`paypoint_grant:${facilityId}`);
+    if (!raw) return {};
+    const grant = JSON.parse(raw) as { token: string; expiresAt: string };
+    if (new Date(grant.expiresAt).getTime() <= Date.now()) return {};
+    return { "X-Paypoint-Grant": grant.token };
+  } catch {
+    return {};
+  }
+}
+
 export const saveGatewayKeys = mk<F & { mode: GatewayMode; publicKey: string; secretKey: string }, GatewayConfig>(
   "saveGatewayKeys", "Could not save Paystack keys",
-  async ({ facilityId, mode, publicKey, secretKey }) => (await api.put(`${base(facilityId)}/gateway/keys/${mode}`, { publicKey, secretKey })).data);
+  async ({ facilityId, mode, publicKey, secretKey }) =>
+    (await api.put(`${base(facilityId)}/gateway/keys/${mode}`, { publicKey, secretKey }, { headers: paypointGrantHeader(facilityId) })).data);
 export const removeGatewayKeys = mk<F & { mode: GatewayMode }, GatewayConfig>("removeGatewayKeys", "Could not remove Paystack keys",
-  async ({ facilityId, mode }) => (await api.delete(`${base(facilityId)}/gateway/keys/${mode}`)).data);
+  async ({ facilityId, mode }) => (await api.delete(`${base(facilityId)}/gateway/keys/${mode}`, { headers: paypointGrantHeader(facilityId) })).data);
 export const setGatewayMode = mk<F & { mode: GatewayMode }, GatewayConfig>("setGatewayMode", "Could not switch payment mode",
-  async ({ facilityId, mode }) => (await api.put(`${base(facilityId)}/gateway/mode`, { mode })).data);
+  async ({ facilityId, mode }) => (await api.put(`${base(facilityId)}/gateway/mode`, { mode }, { headers: paypointGrantHeader(facilityId) })).data);
 export const testGateway = mk<F & { mode?: GatewayMode }, { mode: GatewayMode; ok: boolean }>("testGateway", "Paystack connection failed",
-  async ({ facilityId, mode }) => (await api.post(`${base(facilityId)}/gateway/test`, mode ? { mode } : {})).data);
+  async ({ facilityId, mode }) =>
+    (await api.post(`${base(facilityId)}/gateway/test`, mode ? { mode } : {}, { headers: paypointGrantHeader(facilityId) })).data);
 
 /* ─────────────── price catalog ─────────────── */
 
@@ -482,10 +534,11 @@ export const issueInvoice = mk<F & { invoiceId: string }, BillingInvoice>("issue
 export const voidInvoice = mk<F & { invoiceId: string; reason: string }, BillingInvoice>("voidInvoice", "Could not void the invoice",
   async ({ facilityId, invoiceId, reason }) => (await api.post(`${base(facilityId)}/invoices/${invoiceId}/void`, { reason })).data);
 export const fetchInvoices = mk<
-  F & Page & Range & { status?: BillingInvoiceStatus; patientId?: string; search?: string },
+  F & Page & Range & { status?: BillingInvoiceStatus | BillingInvoiceStatus[]; patientId?: string; search?: string },
   Paged<BillingInvoice>
 >("fetchInvoices", "Failed to load invoices",
-  async ({ facilityId, ...params }) => (await api.get(`${base(facilityId)}/invoices`, { params: clean(params) })).data);
+  async ({ facilityId, status, ...params }) =>
+    (await api.get(`${base(facilityId)}/invoices`, { params: clean({ ...params, status: Array.isArray(status) ? status.join(",") : status }) })).data);
 export const fetchInvoice = mk<F & { invoiceId: string }, BillingInvoiceDetail>("fetchInvoice", "Failed to load the invoice",
   async ({ facilityId, invoiceId }) => (await api.get(`${base(facilityId)}/invoices/${invoiceId}`)).data);
 
@@ -510,6 +563,13 @@ export const verifyPayment = mk<F & { reference: string }, VerifyResult>("verify
 export const reconcileInvoice = mk<F & { invoiceId: string }, { invoice: InvoiceSummaryLite | null; payments: BillingPaymentEvent[] }>(
   "reconcile", "Could not re-check the payments",
   async ({ facilityId, invoiceId }) => (await api.post(`${base(facilityId)}/invoices/${invoiceId}/reconcile`)).data);
+
+/** Creates (or replaces) the invoice's public "scan to pay" link. `ttlHours` defaults to 72 on the server. */
+export const createPayLink = mk<F & { invoiceId: string; ttlHours?: number }, PayLink>("createPayLink", "Could not create a payment link",
+  async ({ facilityId, invoiceId, ttlHours }) => (await api.post(`${base(facilityId)}/invoices/${invoiceId}/pay-link`, clean({ ttlHours }))).data);
+/** Revokes the invoice's public link immediately — anyone still holding the old QR code gets "link not found". */
+export const revokePayLink = mk<F & { invoiceId: string }, { revoked: true }>("revokePayLink", "Could not revoke the payment link",
+  async ({ facilityId, invoiceId }) => (await api.delete(`${base(facilityId)}/invoices/${invoiceId}/pay-link`)).data);
 
 /* ─────────────── reports & audit (finance roles) ─────────────── */
 
@@ -638,6 +698,7 @@ const billingSlice = createSlice({
       createDiscountRule, updateDiscountRule, deactivateDiscountRule,
       createInvoice, updateInvoiceDraft, issueInvoice, voidInvoice,
       payInvoiceOnline, payInvoiceCash, confirmCashPayment, rejectCashPayment, verifyPayment, reconcileInvoice,
+      createPayLink, revokePayLink,
     ];
     const done = (s: BillingState, a: any) => {
       s.saving = false;

@@ -38,12 +38,6 @@ export const faqData: FAQItem[] = [
             `The Pharmacy & Dispensary module features an e-prescriptions queue for rapid dispensing. It includes live Drug Inventory & Stock tracking with batch expiry monitoring, low stock alerts, and automated purchase orders to eliminate stockouts.`,
     },
     {
-        id: "blood-bank",
-        question: "How does the Blood Bank module manage donations, crossmatching, and transfusions?",
-        answer:
-            "The Blood Bank module covers the complete transfusion lifecycle—from donor registration, screening, and collection drives to grouping, TTI testing, component processing, inventory storage, crossmatching, and post-transfusion reaction logs.",
-    },
-    {
         id: "maternal-child",
         question: "What features are available for Maternal & Child Health and Paediatrics?",
         answer:

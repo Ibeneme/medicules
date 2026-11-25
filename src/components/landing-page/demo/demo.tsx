@@ -38,7 +38,6 @@ const SOLUTIONS = [
   "Operating Theatre Management",
   "Maternity Management",
   "Radiology",
-  "Blood Bank",
   "AI Analysis",
   "Other",
 ];

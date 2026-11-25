@@ -24,12 +24,16 @@ import {
   Paperclip,
   ExternalLink,
   Building2,
+  CheckCircle2,
+  FolderOpen,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import {
   fetchConsultationbyId,
   updateConsultation,
   removeConsultation,
+  closeConsultation,
+  openConsultation,
   fetchLabCatalog,
   uploadConsultationAttachments,
   fetchDepartments,
@@ -40,6 +44,10 @@ import { CustomDropdown } from "@/components/ui";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 
 import { Can } from "@/components/access/can";
+
+const CLOSED_REOPEN_GRACE_MINUTES = 15;
+const CLOSED_REOPEN_GRACE_MS = CLOSED_REOPEN_GRACE_MINUTES * 60_000;
+
 const inputCls =
   "w-full rounded-2xl border px-4 py-3 text-sm outline-none focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20";
 
@@ -81,7 +89,14 @@ export default function ConsultationDetailPage() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showCloseModal, setShowCloseModal] = useState(false);
+  const [showOpenModal, setShowOpenModal] = useState(false);
+  const [closeSummary, setCloseSummary] = useState("");
+  const [closeNotes, setCloseNotes] = useState("");
+  const [reopenReason, setReopenReason] = useState("");
+  const [statusActionSubmitting, setStatusActionSubmitting] = useState(false);
   const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   // Form states
   const [conTitle, setConTitle] = useState("");
@@ -124,12 +139,34 @@ export default function ConsultationDetailPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   // --- HOOKS HOISTED BEFORE ANY CONDITIONAL RETURNS ---
   const consultation = useMemo(() => {
     return (current?.consultations || []).find(
       (c: any) => c._id === consultationId,
     );
   }, [current, consultationId]);
+
+  const isClosed =
+    consultation?.status === "completed" ||
+    consultation?.queueStatus === "completed";
+
+  const isReopenLocked = useMemo(() => {
+    if (!isClosed) return false;
+    const closedAtRaw =
+      consultation?.completedAt ||
+      consultation?.consultedAt ||
+      consultation?.createdAt;
+    const closedAtMs = closedAtRaw ? new Date(closedAtRaw).getTime() : NaN;
+    if (!Number.isFinite(closedAtMs)) return true;
+    return nowMs - closedAtMs > CLOSED_REOPEN_GRACE_MS;
+  }, [isClosed, consultation, nowMs]);
 
   const departmentOptions = useMemo(() => {
     if (!departments) return [];
@@ -165,10 +202,9 @@ export default function ConsultationDetailPage() {
     const timestamp = new Date(
       consultation.consultedAt || consultation.createdAt || 0,
     ).getTime();
-    const now = Date.now();
-    const diffHours = (now - timestamp) / (1000 * 60 * 60);
+    const diffHours = (nowMs - timestamp) / (1000 * 60 * 60);
     return diffHours > 12;
-  }, [consultation]);
+  }, [consultation, nowMs]);
 
   // Resolve assigned department object from populated or plain ID reference
   const assignedDeptObj = useMemo(() => {
@@ -210,6 +246,8 @@ export default function ConsultationDetailPage() {
       setConDiagnosis(consultation.diagnosis || "");
       setConIcd(consultation.icdCode || "");
       setConSummary(consultation.summary || "");
+      setCloseSummary(consultation.summary || "");
+      setCloseNotes(consultation.notes || "");
       setConStatus(consultation.status || "open");
 
       const deptValue = consultation.department;
@@ -308,6 +346,7 @@ export default function ConsultationDetailPage() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeFacilityId || !patientId || isLocked) return;
+    if (conStatus !== "completed" && isReopenLocked) return;
 
     const vitalsObj: Record<string, number> = {};
     if (conTemp) vitalsObj.temperatureC = Number(conTemp);
@@ -335,8 +374,6 @@ export default function ConsultationDetailPage() {
       .filter((d) => d.name.length > 0);
 
     const grandTotalPrice = handleGrandTotal();
-
-    console.log("Submitting conDepartment value:", conDepartment);
 
     try {
       await dispatch(
@@ -371,6 +408,83 @@ export default function ConsultationDetailPage() {
         }),
       );
     } catch (err) {}
+  };
+
+  const handleCloseConfirmed = async () => {
+    if (!activeFacilityId || !patientId) return;
+    setStatusActionSubmitting(true);
+    try {
+      await dispatch(
+        closeConsultation({
+          facilityId: activeFacilityId,
+          patientId,
+          consultationId,
+          payload: {
+            summary: closeSummary.trim() || undefined,
+            notes: closeNotes.trim() || undefined,
+          },
+        }),
+      ).unwrap();
+      setShowCloseModal(false);
+      dispatch(
+        fetchConsultationbyId({
+          facilityId: activeFacilityId,
+          patientId,
+          consultationId,
+        }),
+      );
+    } catch (err) {
+      setShowCloseModal(false);
+    } finally {
+      setStatusActionSubmitting(false);
+    }
+  };
+
+  const handleOpenConfirmed = async () => {
+    const currentNow = Date.now();
+    setNowMs(currentNow);
+    if (!activeFacilityId || !patientId || isLocked) return;
+
+    const closedAtRaw =
+      consultation?.completedAt ||
+      consultation?.consultedAt ||
+      consultation?.createdAt;
+    const closedAtMs = closedAtRaw ? new Date(closedAtRaw).getTime() : NaN;
+    if (
+      isClosed &&
+      (!Number.isFinite(closedAtMs) ||
+        currentNow - closedAtMs > CLOSED_REOPEN_GRACE_MS)
+    ) {
+      setShowOpenModal(false);
+      return;
+    }
+
+    setStatusActionSubmitting(true);
+    try {
+      await dispatch(
+        openConsultation({
+          facilityId: activeFacilityId,
+          patientId,
+          consultationId,
+          payload: {
+            reason: reopenReason.trim() || undefined,
+          },
+        }),
+      ).unwrap();
+      setShowOpenModal(false);
+      setReopenReason("");
+      dispatch(
+        fetchConsultationbyId({
+          facilityId: activeFacilityId,
+          patientId,
+          consultationId,
+        }),
+      );
+    } catch (err) {
+      setShowOpenModal(false);
+    } finally {
+      setStatusActionSubmitting(false);
+    }
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -570,7 +684,9 @@ export default function ConsultationDetailPage() {
             <p className="opacity-80 mt-0.5 leading-relaxed">
               {isLocked
                 ? "More than 12 hours have elapsed since this consultation was recorded. Per facility compliance policy, records can no longer be edited or deleted."
-                : "You can freely edit, attach files, or delete this consultation record within 12 hours of creation."}
+                : isReopenLocked
+                  ? `You can edit or delete this consultation within 12 hours of creation, but because it has been closed for more than ${CLOSED_REOPEN_GRACE_MINUTES} minutes it can no longer be reopened.`
+                  : `You can freely edit, attach files, or delete this consultation record within 12 hours of creation. Closed consultations can only be reopened within ${CLOSED_REOPEN_GRACE_MINUTES} minutes of closing.`}
             </p>
           </div>
         </div>
@@ -592,17 +708,13 @@ export default function ConsultationDetailPage() {
                 <span
                   className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase"
                   style={{
-                    backgroundColor:
-                      consultation.status === "completed"
-                        ? "rgba(16,185,129,0.15)"
-                        : "rgba(59,130,246,0.15)",
-                    color:
-                      consultation.status === "completed"
-                        ? "#059669"
-                        : "#2563eb",
+                    backgroundColor: isClosed
+                      ? "rgba(16,185,129,0.15)"
+                      : "rgba(59,130,246,0.15)",
+                    color: isClosed ? "#059669" : "#2563eb",
                   }}
                 >
-                  {consultation.status}
+                  {isClosed ? "completed" : "open"}
                 </span>
               </div>
               <p className="text-xs opacity-60 flex items-center gap-2 mt-1 flex-wrap">
@@ -622,7 +734,8 @@ export default function ConsultationDetailPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <Can perm="pharmacy.prescribe">
               <button
                 type="button"
@@ -633,7 +746,44 @@ export default function ConsultationDetailPage() {
                 Create prescription
               </button>
             </Can>
+
             <Can perm="consultations.write">
+              {isClosed ? (
+                <button
+                  type="button"
+                  disabled={isLocked || isReopenLocked}
+                  onClick={() => setShowOpenModal(true)}
+                  title={
+                    isReopenLocked
+                      ? `Closed consultations cannot be reopened after ${CLOSED_REOPEN_GRACE_MINUTES} minutes`
+                      : undefined
+                  }
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold border transition disabled:opacity-40"
+                  style={{
+                    backgroundColor: "rgba(59,130,246,0.12)",
+                    borderColor: "rgba(59,130,246,0.3)",
+                    color: "#2563eb",
+                  }}
+                >
+                  <FolderOpen size={14} />
+                  Open Consultation
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowCloseModal(true)}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold border transition"
+                  style={{
+                    backgroundColor: "rgba(16,185,129,0.12)",
+                    borderColor: "rgba(16,185,129,0.3)",
+                    color: "#059669",
+                  }}
+                >
+                  <CheckCircle2 size={14} />
+                  Close Consultation
+                </button>
+              )}
+
               <button
                 type="button"
                 disabled={isLocked}
@@ -644,6 +794,7 @@ export default function ConsultationDetailPage() {
                 {isEditing ? "Cancel Edit" : "Edit Consultation"}
               </button>
             </Can>
+
             <Can perm="consultations.delete">
               <button
                 type="button"
@@ -1107,12 +1258,20 @@ export default function ConsultationDetailPage() {
                 options={[
                   { value: "open", label: "Open" },
                   { value: "completed", label: "Completed" },
-                ]}
+                ].filter((opt) => !(opt.value === "open" && isReopenLocked))}
                 onChange={(val: any) => setConStatus(val)}
                 isDark={isDark}
                 colors={colors}
                 border={border}
               />
+              {isReopenLocked && (
+                <p className="text-[11px] text-amber-500">
+                  This closed consultation passed the{" "}
+                  {CLOSED_REOPEN_GRACE_MINUTES}
+                  -minute reopen grace window and cannot be switched back to
+                  Open.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
@@ -1175,7 +1334,6 @@ export default function ConsultationDetailPage() {
                 </div>
               )}
             </div>
-
             {consultation.vitals && (
               <div
                 className="rounded-xl p-5 sm:p-6 space-y-4 text-xs"
@@ -1235,7 +1393,6 @@ export default function ConsultationDetailPage() {
                 </div>
               </div>
             )}
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {consultation.recommendedTests?.length > 0 && (
                 <div
@@ -1333,7 +1490,6 @@ export default function ConsultationDetailPage() {
                 )}
               </div>
             </div>
-
             {/* Attachments View */}
             <div
               className="rounded-xl p-5 sm:p-6 space-y-4"
@@ -1427,7 +1583,7 @@ export default function ConsultationDetailPage() {
               className="space-y-4 pt-2 border-t"
               style={{ borderColor: border }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold flex items-center gap-2">
                   <History size={16} style={{ color: PRIMARY_COLOR }} />{" "}
                   Consultation Audit Trail
@@ -1437,7 +1593,6 @@ export default function ConsultationDetailPage() {
                   {consultationLogs.length === 1 ? "" : "s"} recorded
                 </span>
               </div>
-
               {consultationLogs.length > 0 ? (
                 <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-px before:bg-current before:opacity-15">
                   {consultationLogs.map((log: any, i: number) => {
@@ -1530,6 +1685,147 @@ export default function ConsultationDetailPage() {
           </div>
         )}
       </div>
+
+      {/* Close Consultation Confirmation Modal */}
+      {showCloseModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div
+            className="w-full max-w-md rounded-[28px] p-6 space-y-5"
+            style={{ backgroundColor: ui.card, color: ui.text }}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  backgroundColor: "rgba(16,185,129,0.15)",
+                  color: "#059669",
+                }}
+              >
+                <CheckCircle2 size={18} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold">Close Consultation?</h3>
+                <p className="text-xs leading-relaxed opacity-75">
+                  Mark &ldquo;{consultation.title}&rdquo; as completed and
+                  remove it from active consultation queues.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium opacity-75">
+                  Closing Summary (optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={closeSummary}
+                  onChange={(e) => setCloseSummary(e.target.value)}
+                  placeholder="Add clinical summary or follow-up instructions..."
+                  className={inputCls}
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium opacity-75">
+                  Additional Notes (optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={closeNotes}
+                  onChange={(e) => setCloseNotes(e.target.value)}
+                  placeholder="Any final notes before closing..."
+                  className={inputCls}
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={statusActionSubmitting}
+                onClick={() => setShowCloseModal(false)}
+                className="rounded-full px-5 py-2.5 text-xs font-semibold"
+                style={{ backgroundColor: ui.inner }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={statusActionSubmitting}
+                onClick={handleCloseConfirmed}
+                className="rounded-full px-5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition disabled:opacity-50"
+              >
+                {statusActionSubmitting ? "Closing..." : "Confirm Close"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Re-open Consultation Confirmation Modal */}
+      {showOpenModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div
+            className="w-full max-w-md rounded-[28px] p-6 space-y-5"
+            style={{ backgroundColor: ui.card, color: ui.text }}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  backgroundColor: "rgba(59,130,246,0.15)",
+                  color: "#2563eb",
+                }}
+              >
+                <FolderOpen size={18} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold">Re-open Consultation?</h3>
+                <p className="text-xs leading-relaxed opacity-75">
+                  Re-open &ldquo;{consultation.title}&rdquo; so additional
+                  updates or clinical notes can be recorded.
+                </p>
+              </div>
+            </div>
+
+            <div className="text-xs">
+              <label className="mb-1 block text-[11px] font-medium opacity-75">
+                Reason for Re-opening (optional)
+              </label>
+              <textarea
+                rows={2}
+                value={reopenReason}
+                onChange={(e) => setReopenReason(e.target.value)}
+                placeholder="e.g. Reviewing pending lab results or updating notes..."
+                className={inputCls}
+                style={inputStyle}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={statusActionSubmitting}
+                onClick={() => setShowOpenModal(false)}
+                className="rounded-full px-5 py-2.5 text-xs font-semibold"
+                style={{ backgroundColor: ui.inner }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={statusActionSubmitting || isReopenLocked}
+                onClick={handleOpenConfirmed}
+                className="rounded-full px-5 py-2.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition disabled:opacity-50"
+              >
+                {statusActionSubmitting ? "Opening..." : "Confirm Open"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (

@@ -250,7 +250,7 @@ const initialState: EmergencyState = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  Thunk factory (same shape as the blood-bank slice)                        */
+/*  Thunk factory (same shape as the other department slices)                 */
 /* -------------------------------------------------------------------------- */
 
 const base = (facilityId: string) => `/companies/${facilityId}/emergency`;

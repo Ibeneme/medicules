@@ -328,11 +328,6 @@ export default function DashboardDepartmentsPage() {
   const labStages = sorted(x?.labs.byStatus);
   const modality = sorted(x?.radiology.byModality, true);
   const rx = sorted(x?.pharmacy.prescriptionsByStatus);
-  const bloodStages = sorted(x?.bloodBank.requestsByStatus);
-  const blood = Object.entries(x?.bloodBank.availableByGroup ?? {}) as [
-    string,
-    number
-  ][];
   const rxWaiting = Object.values(
     x?.pharmacy.prescriptionsByStatus ?? {}
   ).reduce((a, b) => a + b, 0);
@@ -355,12 +350,6 @@ export default function DashboardDepartmentsPage() {
       label: "Prescriptions waiting",
       sub: `${nf(x?.pharmacy.lowStock.length)} drugs low on stock`,
       href: "/dashboard/pharmacy/dispense",
-    },
-    {
-      value: nf(x?.bloodBank.unitsAvailable),
-      label: "Blood units available",
-      sub: `${nf(x?.bloodBank.emergencyRequests)} emergency request(s)`,
-      href: "/dashboard/blood-bank",
     },
   ];
 
@@ -403,7 +392,7 @@ export default function DashboardDepartmentsPage() {
               Departments
             </h1>
             <p className="mt-3 max-w-md text-sm" style={{ color: mix(60) }}>
-              Laboratory, radiology, pharmacy and blood bank at a glance.
+              Laboratory, radiology and pharmacy at a glance.
             </p>
           </div>
           <RefreshBar
@@ -654,91 +643,6 @@ export default function DashboardDepartmentsPage() {
           </Card>
         </div>
 
-        {/* Blood bank */}
-        <Card className="mt-6">
-          <CardHead
-            title="Blood bank"
-            sub={
-              x
-                ? `${nf(x.bloodBank.unitsAvailable)} units available · ${nf(
-                    x.bloodBank.emergencyRequests
-                  )} emergency request(s)`
-                : undefined
-            }
-            href="/dashboard/blood-bank"
-            cta="Open blood bank"
-          />
-          <div className="grid gap-8 p-5 lg:grid-cols-2">
-            <div>
-              <SubTitle>Available units by group</SubTitle>
-              {!x ? (
-                <Skeleton h="h-40" />
-              ) : blood.length === 0 ? (
-                <p
-                  className="rounded-2xl py-6 text-center text-sm"
-                  style={{ background: mix(6), color: mix(55) }}
-                >
-                  No units in stock
-                </p>
-              ) : (
-                <div className="grid grid-cols-4 gap-2.5">
-                  {blood.map(([g, v]) => {
-                    // Low stock of a blood group is the thing worth noticing.
-                    const c =
-                      v === 0
-                        ? pal.critical
-                        : v < 3
-                        ? pal.urgent
-                        : colors.primary;
-                    return (
-                      <Link
-                        key={g}
-                        href={`/dashboard/blood-bank/inventory?bloodGroup=${encodeURIComponent(
-                          g
-                        )}`}
-                        className="flex h-20 flex-col items-center justify-center rounded-2xl border transition hover:-translate-y-0.5"
-                        style={{
-                          borderColor:
-                            v < 3
-                              ? `color-mix(in srgb, ${c} 40%, transparent)`
-                              : colors.border,
-                          background:
-                            v < 3
-                              ? `color-mix(in srgb, ${c} 8%, ${colors.bg})`
-                              : colors.bg,
-                        }}
-                      >
-                        <span
-                          className="font-mono text-sm font-bold"
-                          style={{ color: c }}
-                        >
-                          {g}
-                        </span>
-                        <span className="text-xl font-semibold leading-none tabular-nums">
-                          {v}
-                        </span>
-                        <span
-                          className="mt-1 text-[10px]"
-                          style={{ color: mix(45) }}
-                        >
-                          {v === 0 ? "none" : v < 3 ? "low" : "units"}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <div>
-              <SubTitle>Open requests by stage</SubTitle>
-              {!x ? (
-                <Skeleton h="h-40" />
-              ) : (
-                <Rows rows={bloodStages} emptyText="No open blood requests" />
-              )}
-            </div>
-          </div>
-        </Card>
       </div>
     </div>
   );

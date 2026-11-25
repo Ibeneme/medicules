@@ -89,7 +89,9 @@ export default function LoginPage() {
     dispatch(clearAuthError());
 
     if (!valid) {
-      console.log("❌ [LOGIN] Client validation failed", { form });
+      console.log("❌ [LOGIN] Client validation failed", {
+        email: form.email,
+      });
       return;
     }
 
@@ -98,7 +100,9 @@ export default function LoginPage() {
       password: form.password,
     };
 
-    console.log("🚀 [LOGIN] Dispatch login → POST /auth/login", payload);
+    console.log("🚀 [LOGIN] Dispatch login → POST /auth/login", {
+      email: payload.email,
+    });
 
     try {
       const result = await dispatch(login(payload)).unwrap();

@@ -1,10 +1,7 @@
-// /Users/macbook/Downloads/CodesDoc/medbrainers/src/components/ui/items.tsx
-// Updated: CustomPopupDatePicker + RescheduleModal height increased by 100px
-// New height: min-h-[420px] (from 320px)
-// Reschedule modal now uses zIndex={100} (highest modal layer)
-// Custom date/time picker & Toast component have the highest z-index (z-[99999])
-
+///Users/macbook/Downloads/CodesDoc/medicules/src/components/ui/items.tsx
+// 
 "use client";
+
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import Link from "@/components/access/guarded-link";
 import { useRouter } from "next/navigation";
@@ -149,7 +146,7 @@ export function CustomDropdown({
   const visibleOptions =
     searchable && query.trim()
       ? options.filter((o) =>
-          o.label.toLowerCase().includes(query.trim().toLowerCase())
+          o.label.toLowerCase().includes(query.trim().toLowerCase()),
         )
       : options;
   return (
@@ -505,7 +502,7 @@ export function CustomPopupDatePicker({
     const cleanDatePart = value.includes("T")
       ? value.split("T")[0]
       : `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(
-          parsedDate.getDate()
+          parsedDate.getDate(),
         ).padStart(2, "0")}`;
     onChange(`${cleanDatePart}T${newTime}`);
   };
@@ -648,13 +645,13 @@ export function CustomPopupDatePicker({
               const isBeforeMin = minDate
                 ? currentDateObj <
                   new Date(
-                    minDate.includes("T") ? minDate.split("T")[0] : minDate
+                    minDate.includes("T") ? minDate.split("T")[0] : minDate,
                   )
                 : false;
               const isAfterMax = maxDate
                 ? currentDateObj >
                   new Date(
-                    maxDate.includes("T") ? maxDate.split("T")[0] : maxDate
+                    maxDate.includes("T") ? maxDate.split("T")[0] : maxDate,
                   )
                 : false;
               const isDisabled = isBeforeMin || isAfterMax;
@@ -949,7 +946,7 @@ export function RescheduleModal({
   const [scheduledStart, setScheduledStart] = useState(
     currentStart
       ? currentStart.slice(0, 16)
-      : new Date().toISOString().slice(0, 16)
+      : new Date().toISOString().slice(0, 16),
   );
   const [reason, setReason] = useState("");
   useEffect(() => {
@@ -1043,8 +1040,8 @@ export function Toast({
     type === "success"
       ? "bg-emerald-600"
       : type === "error"
-      ? "bg-red-600"
-      : "bg-slate-800 text-white";
+        ? "bg-red-600"
+        : "bg-slate-800 text-white";
 
   return (
     <div
@@ -1091,7 +1088,7 @@ export function useToast() {
       const id = Date.now();
       setToasts((prev) => [...prev, { id, message, type, duration, onClose }]);
     },
-    []
+    [],
   );
 
   const removeToast = useCallback((id: number) => {

@@ -3,11 +3,12 @@
 import React, { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
-  BadgePercent, ChevronLeft, ChevronRight, FileText, KeyRound, LayoutGrid, Receipt, RefreshCw, ScrollText,
+  BadgePercent, ChevronLeft, ChevronRight, FileText, KeyRound, LayoutGrid, LayoutTemplate, Receipt, RefreshCw, ScrollText,
   Search, Settings2, ShoppingCart, Tags, TrendingUp, Wallet,
 } from "lucide-react";
 import Link from "@/components/access/guarded-link";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
+import { CustomDropdown, CustomPopupDatePicker } from "@/components/ui/items";
 import { PRIMARY_COLOR, getUI, type UI } from "@/constants/colors";
 import { useTheme } from "@/contexts/theme-context";
 import { useFacilityId } from "@/hooks/useFacilityId";
@@ -63,6 +64,7 @@ const TABS = [
   { href: "/dashboard/billing/pos", label: "New sale", icon: ShoppingCart },
   { href: "/dashboard/billing/invoices", label: "Invoices", icon: Receipt },
   { href: "/dashboard/billing/catalog", label: "Price catalog", icon: Tags },
+  { href: "/dashboard/billing/templates", label: "Templates", icon: LayoutTemplate },
   { href: "/dashboard/billing/discounts", label: "Discounts", icon: BadgePercent },
   { href: "/dashboard/billing/payments", label: "Payments", icon: Wallet },
   { href: "/dashboard/billing/reports", label: "Reports", icon: TrendingUp },
@@ -82,7 +84,7 @@ export function BillingTabs() {
   const isActive = (t: (typeof TABS)[number]) =>
     "exact" in t && t.exact ? path === t.href : path === t.href || path.startsWith(`${t.href}/`);
   return (
-    <nav aria-label="Billing sections" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+    <nav aria-label="Pay Point sections" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
       {TABS.map((t) => {
         const active = isActive(t);
         const Icon = t.icon;
@@ -137,7 +139,7 @@ export function BillingPage({
   if (!hasFacility) {
     return (
       <div className="mx-auto max-w-md py-20 text-center text-sm opacity-55" style={{ color: ui.text }}>
-        Select a facility to open Billing.
+        Select a facility to open Pay Point.
       </div>
     );
   }
@@ -193,26 +195,43 @@ export function StatCard({
   value,
   color = PRIMARY_COLOR,
   hint,
+  href,
 }: {
   icon: any;
   label: string;
   value: ReactNode;
   color?: string;
   hint?: string;
+  /** When set, the whole card becomes a link to the detailed view behind this number. */
+  href?: string;
 }) {
   const { ui, softShadow } = useBillingUI();
+  const body = (
+    <div className="flex items-center gap-3.5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}18`, color }}>
+        <Icon size={19} />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-xs font-medium opacity-55">{label}</p>
+        <p className="mt-0.5 truncate text-2xl font-semibold tracking-tight">{value}</p>
+        {hint && <p className="truncate text-[11px] opacity-45">{hint}</p>}
+      </div>
+    </div>
+  );
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="block h-full rounded-3xl p-5 transition hover:opacity-85"
+        style={{ backgroundColor: ui.card, boxShadow: softShadow }}
+      >
+        {body}
+      </Link>
+    );
+  }
   return (
     <div className="h-full rounded-3xl p-5" style={{ backgroundColor: ui.card, boxShadow: softShadow }}>
-      <div className="flex items-center gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ backgroundColor: `${color}18`, color }}>
-          <Icon size={19} />
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium opacity-55">{label}</p>
-          <p className="mt-0.5 truncate text-2xl font-semibold tracking-tight">{value}</p>
-          {hint && <p className="truncate text-[11px] opacity-45">{hint}</p>}
-        </div>
-      </div>
+      {body}
     </div>
   );
 }
@@ -436,6 +455,11 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   );
 }
 
+/**
+ * Same public API as before (value/onChange/options/disabled/className) — now rendered with the app's shared
+ * CustomDropdown (components/ui/items.tsx) instead of a native <select>, so every billing page that already
+ * used SelectInput picked this up with no call-site changes.
+ */
 export function SelectInput({
   value, onChange, options, disabled, className = "",
 }: {
@@ -447,19 +471,48 @@ export function SelectInput({
 }) {
   const { ui } = useBillingUI();
   return (
-    <select
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      className={`w-full rounded-2xl px-4 py-2.5 text-sm outline-none disabled:opacity-50 ${className}`}
-      style={{ backgroundColor: ui.inner, color: ui.text }}
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div className={className} style={disabled ? { pointerEvents: "none", opacity: 0.5 } : undefined}>
+      <CustomDropdown
+        value={value}
+        onChange={onChange}
+        options={options}
+        isDark={ui.isDark}
+        colors={{ shadeBg: ui.inner, text: ui.text }}
+        border={ui.border}
+      />
+    </div>
+  );
+}
+
+/**
+ * Date-only filter/field, built on the app's shared CustomPopupDatePicker (which is date+time) — this wrapper
+ * only exposes the date part, so it's a drop-in replacement for `<TextInput type="date" value={...}
+ * onChange={(e) => fn(e.target.value)} />` call sites: value in/out is a plain "YYYY-MM-DD" string.
+ */
+export function DateInput({
+  value, onChange, disabled, placeholder, min, max,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  min?: string;
+  max?: string;
+}) {
+  const { ui } = useBillingUI();
+  return (
+    <div style={disabled ? { pointerEvents: "none", opacity: 0.5 } : undefined}>
+      <CustomPopupDatePicker
+        value={value ? `${value}T00:00` : ""}
+        onChange={(v) => onChange(v.split("T")[0])}
+        placeholder={placeholder || "Select date..."}
+        isDark={ui.isDark}
+        colors={{ bg: ui.inner, text: ui.text, shadeBgSecond: ui.inner }}
+        border={ui.border}
+        minDate={min}
+        maxDate={max}
+      />
+    </div>
   );
 }
 

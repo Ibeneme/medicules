@@ -8,7 +8,7 @@ import type { EmergencyState } from "@/api/slices/emergencySlice";
 
 /**
  * Emergency helper: facility context, slice state and an `act` wrapper that unwraps a
- * thunk and toasts success / error — identical contract to useBloodBank().
+ * thunk and toasts success / error — identical contract to the other department action hooks.
  */
 export function useEmergency() {
   const dispatch = useAppDispatch();

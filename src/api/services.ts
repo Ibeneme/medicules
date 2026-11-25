@@ -5,6 +5,7 @@ import axios, {
 } from "axios";
 import Cookies from "js-cookie";
 import { API_CONFIG } from "./config";
+import { emitPaymentGate, isPaymentRequiredBody } from "@/lib/billing/paymentGate";
 
 /* ── redirection helper ────────────────────────────────────── */
 function redirectToLogin() {
@@ -85,12 +86,43 @@ function processQueue(error: unknown, token: string | null) {
   pendingQueue = [];
 }
 
+/* Broadcast after any successful write to a consultation/pharmacy/labs/radiology endpoint — the
+   floating carts hook listens for this to refresh instantly. This exists because the server's
+   live notification push deliberately skips the socket of whoever TRIGGERED the event (so you
+   don't get notified of your own action) — exactly the common case here, a clinician opening or
+   closing their OWN consultation. Without this, that clinician's own cart would only catch up on
+   the next 30s poll. Cheap and harmless if other users' actions double-trigger a refresh too. */
+const CART_MUTATION_URL_PATTERN = /\/consultations|\/pharmacy|\/labs|\/radiology/i;
+function broadcastIfCartMutation(res: { config: InternalAxiosRequestConfig }) {
+  if (typeof window === "undefined") return;
+  const method = (res.config.method || "get").toLowerCase();
+  if (method === "get") return;
+  const url = String(res.config.url || "");
+  if (CART_MUTATION_URL_PATTERN.test(url)) {
+    window.dispatchEvent(new CustomEvent("mb:cart-mutation", { detail: { url, method } }));
+  }
+}
+
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    broadcastIfCartMutation(res);
+    return res;
+  },
   async (error: AxiosError) => {
     const original = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
     };
+
+    /* Payment Gating / Billing Lobby — a gated clinical create-action was blocked because the
+       patient has outstanding billing. This is purely an ADDITIONAL reaction (broadcast so any
+       mounted PaymentLobbyModal can show the lobby); the error is still rejected normally below so
+       each screen's own toast/form-error handling keeps working exactly as before. */
+    if (error.response?.status === 402 && typeof window !== "undefined") {
+      const body = error.response.data;
+      if (isPaymentRequiredBody(body)) {
+        emitPaymentGate({ gate: body.gate, requestUrl: String(original?.url || ""), at: Date.now() });
+      }
+    }
 
     if (error.response?.status === 403 && typeof window !== "undefined") {
       const url = String(original?.url || "");
@@ -176,11 +208,29 @@ export type ApiErrorBody = {
   errors?: Array<{ path: string; message: string }>;
   lockedUntil?: string;
   retryAfterSeconds?: number;
+  /** present on the Payment Gating 402s — see lib/billing/paymentGate.ts for the full `gate` shape */
+  code?: string;
+  gate?: unknown;
 };
+
+/** Pulls the backend's `code` field (e.g. "PAYMENT_REQUIRED", "CONSULTATION_EXPIRED", "VITALS_STALE")
+ *  off an axios error response, when present, so callers can branch on it instead of just the message. */
+export function getErrorCode(err: unknown): string | undefined {
+  if (axios.isAxiosError(err)) {
+    const body = err.response?.data as ApiErrorBody | undefined;
+    return body?.code;
+  }
+  return undefined;
+}
 
 export function getErrorMessage(err: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(err)) {
     const body = err.response?.data as ApiErrorBody | undefined;
+    if (body?.code === "PAYMENT_REQUIRED") {
+      // The Billing Lobby modal (mounted near the app root) shows the real detail; this is just the
+      // fallback text for a screen that only has room for a one-line error/toast.
+      return body.message || "This action needs billing clearance. See the payment lobby for details.";
+    }
     if (body?.message) return body.message;
     if (body?.errors?.length) return body.errors.map((e) => e.message).join(", ");
     if (err.message) return err.message;

@@ -1,36 +1,50 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Receipt } from "lucide-react";
 import { fetchInvoices, type BillingInvoiceStatus } from "@/api/slices";
 import { useBilling } from "@/hooks/useBilling";
 import {
-  BillingPage, Chips, EmptyBox, FormField, InvoiceStatusPill, Pager, PrimaryButton, SearchBar, TableCard, TextInput, Th,
+  BillingPage, Chips, DateInput, EmptyBox, FormField, InvoiceStatusPill, Pager, PrimaryButton, SearchBar, TableCard, Th,
   dayEndIso, dayStartIso, fmtDate, useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
 
-type StatusFilter = "all" | BillingInvoiceStatus;
+type StatusFilter = "all" | "outstanding" | BillingInvoiceStatus;
 const STATUS_OPTIONS: Array<{ id: StatusFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "draft", label: "Drafts" },
+  { id: "outstanding", label: "Outstanding" },
   { id: "issued", label: "Unpaid" },
   { id: "partially_paid", label: "Part-paid" },
   { id: "paid", label: "Paid" },
   { id: "void", label: "Void" },
 ];
+/** "Outstanding" isn't one invoice status — it's these two together (used by the Pay Point "Outstanding now" card). */
+const OUTSTANDING_STATUSES: BillingInvoiceStatus[] = ["issued", "partially_paid"];
+
+/** Reads an initial filter from the URL, e.g. ?status=issued,partially_paid&from=2026-10-01&to=2026-11-25 */
+function statusFromUrl(raw: string | null): StatusFilter {
+  if (!raw) return "all";
+  if (raw.includes(",")) {
+    const parts = raw.split(",").sort().join(",");
+    return parts === [...OUTSTANDING_STATUSES].sort().join(",") ? "outstanding" : "all";
+  }
+  return (STATUS_OPTIONS.some((o) => o.id === raw) ? raw : "all") as StatusFilter;
+}
 
 export default function InvoicesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { facilityId, billing, dispatch, money } = useBilling();
   const { border } = useBillingUI();
   const { invoices, listLoading } = billing;
 
-  const [status, setStatus] = useState<StatusFilter>("all");
+  const [status, setStatus] = useState<StatusFilter>(() => statusFromUrl(searchParams.get("status")));
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(() => searchParams.get("from") ?? "");
+  const [to, setTo] = useState(() => searchParams.get("to") ?? "");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -49,7 +63,7 @@ export default function InvoicesPage() {
         facilityId,
         page,
         limit: 25,
-        status: status === "all" ? undefined : status,
+        status: status === "all" ? undefined : status === "outstanding" ? OUTSTANDING_STATUSES : status,
         search: debounced || undefined,
         from: from ? dayStartIso(from) : undefined,
         to: to ? dayEndIso(to) : undefined,
@@ -82,10 +96,10 @@ export default function InvoicesPage() {
       />
       <div className="grid max-w-md gap-3 sm:grid-cols-2">
         <FormField label="From" hint={rangeBad ? "Must be before 'to'" : undefined}>
-          <TextInput type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+          <DateInput value={from} onChange={(v) => { setFrom(v); setPage(1); }} />
         </FormField>
         <FormField label="To">
-          <TextInput type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+          <DateInput value={to} onChange={(v) => { setTo(v); setPage(1); }} />
         </FormField>
       </div>
 

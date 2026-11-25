@@ -26,18 +26,10 @@ import { VitalTile } from "@/components/ui/VitalTile";
 import { formatRecordedDate } from "@/utils/dateUtils";
 
 import { Can } from "@/components/access/can";
+
 /* -------------------------------------------------------------------------- */
 /*  Helpers & ranges                                                          */
 /* -------------------------------------------------------------------------- */
-type UI = {
-  isDark: boolean;
-  page: string;
-  card: string;
-  inner: string;
-  text: string;
-  border: string;
-};
-
 const NORMAL: Record<string, [number, number]> = {
   temperatureC: [36.1, 37.5],
   spo2: [95, 100],
@@ -70,15 +62,6 @@ const reasonsOf = (v: any): string[] => {
   return [];
 };
 
-// Helper to get local YYYY-MM-DD for today's default comparison
-function getTodayDateString(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export default function CompanyVitalsDashboardPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -90,16 +73,15 @@ export default function CompanyVitalsDashboardPage() {
   const { facilityId, facilitiesLoading } = useFacilityId();
 
   const { companyVitals = [], companyVitalsLoading = false } = useAppSelector(
-    (s: any) => s.patients || { companyVitals: [], companyVitalsLoading: false }
+    (s: any) =>
+      s.patients || { companyVitals: [], companyVitalsLoading: false },
   );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [alertOnlyToggle, setAlertOnlyToggle] = useState(false);
 
-  // Date filter: Default to today's date (YYYY-MM-DD format)
-  const [selectedDate, setSelectedDate] = useState<string>(
-    getTodayDateString()
-  );
+  // Default to empty ("") so all vitals across all dates are shown unless a date is chosen
+  const [selectedDate, setSelectedDate] = useState<string>("");
 
   useEffect(() => {
     if (!facilityId) return;
@@ -107,7 +89,7 @@ export default function CompanyVitalsDashboardPage() {
       fetchCompanyVitals({
         facilityId,
         alertOnly: alertOnlyToggle ? true : undefined,
-      })
+      }),
     );
     dispatch(fetchPatients({ facilityId, limit: 200 }));
   }, [dispatch, facilityId, alertOnlyToggle]);
@@ -118,7 +100,7 @@ export default function CompanyVitalsDashboardPage() {
     return companyVitals.filter((item: any) => {
       const v = item.vital || {};
 
-      // Date filtering logic
+      // Date filtering logic (only applied when a specific date is selected)
       if (selectedDate) {
         const recordedAtRaw = v.recordedAt || item.createdAt;
         if (!recordedAtRaw) return false;
@@ -150,9 +132,9 @@ export default function CompanyVitalsDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl ">
+    <div className="w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-6 min-w-0 overflow-x-clip">
       <div
-        className="space-y-6"
+        className="space-y-4 sm:space-y-6 min-w-0"
         style={{ backgroundColor: colors.shadeBgSecond, color: ui.text }}
       >
         {companyVitalsLoading && companyVitals.length === 0 && (
@@ -160,17 +142,16 @@ export default function CompanyVitalsDashboardPage() {
         )}
 
         {/* Header Section */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-1.5 text-xs opacity-60 mb-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs opacity-60 mb-1">
               <Link href="/dashboard" className="hover:opacity-100">
                 Dashboard
               </Link>
-
-              <ChevronRight size={12} />
+              <ChevronRight size={12} className="shrink-0" />
               <span className="font-semibold">All Vitals</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-normal tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal tracking-tight break-words">
               Patient Vitals & Monitoring
             </h1>
             <p className="text-xs opacity-60 mt-1">
@@ -179,24 +160,27 @@ export default function CompanyVitalsDashboardPage() {
               {companyVitals.length} total vital records
             </p>
           </div>
-          <Can path={"/dashboard/consultations/patients?type=vitals"}><button
-            type="button"
-            onClick={() =>
-              router.push("/dashboard/consultations/patients?type=vitals")
-            }
-            className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 "
-            style={{ backgroundColor: PRIMARY_COLOR }}
-          >
-            <Plus size={15} /> Record Vital
-          </button></Can>
+
+          <Can path={"/dashboard/consultations/patients?type=vitals"}>
+            <button
+              type="button"
+              onClick={() =>
+                router.push("/dashboard/consultations/patients?type=vitals")
+              }
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 shrink-0"
+              style={{ backgroundColor: PRIMARY_COLOR }}
+            >
+              <Plus size={15} /> Record Vital
+            </button>
+          </Can>
         </div>
 
         {/* Search, Date Picker & Toggle Filters */}
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="space-y-3 min-w-0">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Search Input */}
             <div
-              className="md:col-span-2 flex items-center gap-3 rounded-[22px] px-4 py-2.5 border"
+              className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 rounded-2xl sm:rounded-[22px] px-3.5 sm:px-4 py-2.5 border"
               style={{ backgroundColor: ui.card, borderColor: border }}
             >
               <Search size={16} className="opacity-40 shrink-0" />
@@ -205,23 +189,23 @@ export default function CompanyVitalsDashboardPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by patient name, MRN, or alert reason..."
-                className="w-full bg-transparent text-xs outline-none"
+                className="w-full min-w-0 bg-transparent text-xs outline-none"
                 style={{ color: ui.text }}
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="opacity-40 hover:opacity-100 text-xs shrink-0"
+                  className="opacity-50 hover:opacity-100 text-xs shrink-0"
                 >
                   Clear
                 </button>
               )}
             </div>
 
-            {/* Date Picker Filter */}
-            <div className="flex items-center gap-2">
-              <div className="flex-1">
+            {/* Date Picker Filter + Clear Button */}
+            <div className="flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center gap-2 shrink-0 min-w-0">
+              <div className="w-full sm:w-56 md:w-60 min-w-0">
                 <CustomPopupDatePicker
                   label=""
                   value={selectedDate}
@@ -229,14 +213,14 @@ export default function CompanyVitalsDashboardPage() {
                   border={border}
                   colors={colors}
                   isDark={isDark}
-                  placeholder="Filter by date..."
+                  placeholder="All dates (filter by date...)"
                 />
               </div>
               {selectedDate && (
                 <button
                   type="button"
                   onClick={() => setSelectedDate("")}
-                  className="rounded-xl px-3 py-3 text-xs font-semibold border transition hover:opacity-80 shrink-0 flex items-center gap-1"
+                  className="rounded-xl px-3 py-2.5 text-xs font-semibold border transition hover:opacity-80 shrink-0 inline-flex items-center justify-center gap-1"
                   style={{
                     backgroundColor: ui.card,
                     borderColor: border,
@@ -250,8 +234,8 @@ export default function CompanyVitalsDashboardPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setAlertOnlyToggle(false)}
@@ -276,25 +260,29 @@ export default function CompanyVitalsDashboardPage() {
               </button>
             </div>
 
-            {selectedDate && (
-              <span className="text-xs font-medium opacity-60">
-                Filtered for date:{" "}
-                <strong className="font-bold">{selectedDate}</strong>
-              </span>
-            )}
+            <span className="text-xs font-medium opacity-60 break-words">
+              {selectedDate ? (
+                <>
+                  Filtered for date:{" "}
+                  <strong className="font-bold">{selectedDate}</strong>
+                </>
+              ) : (
+                "Showing all dates"
+              )}
+            </span>
           </div>
         </div>
 
         {/* Vitals Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 min-w-0">
           {filteredVitals.length === 0 ? (
             <div
-              className="rounded-[28px] p-12 text-center text-xs opacity-60 lg:col-span-2 border"
+              className="rounded-2xl sm:rounded-[28px] p-8 sm:p-12 text-center text-xs opacity-60 md:col-span-2 border"
               style={{ backgroundColor: ui.card, borderColor: border }}
             >
-              No vital records match your current filters for{" "}
-              {selectedDate ? `date ${selectedDate}` : "selected criteria"}. Try
-              selecting "All Dates" or adjusting your search query.
+              No vital records match your current filters{" "}
+              {selectedDate ? `for date ${selectedDate}` : ""}. Try clearing
+              your search query or date filter.
             </div>
           ) : (
             filteredVitals.map((item: any) => {
@@ -311,16 +299,16 @@ export default function CompanyVitalsDashboardPage() {
                   onClick={() =>
                     router.push(`/dashboard/patients/${item.patientId}`)
                   }
-                  className="rounded-[28px] p-5 space-y-4 cursor-pointer transition hover:opacity-95 border"
+                  className="rounded-2xl sm:rounded-[28px] p-4 sm:p-5 space-y-3.5 sm:space-y-4 cursor-pointer transition hover:opacity-95 border min-w-0"
                   style={{ backgroundColor: ui.card, borderColor: border }}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start justify-between gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <UserAvatar
                         user={{ firstName: item.patientName, lastName: "" }}
                         size="md"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <Link
                           href={`/dashboard/patients/${item.patientId}`}
                           onClick={(e) => e.stopPropagation()}
@@ -328,27 +316,28 @@ export default function CompanyVitalsDashboardPage() {
                         >
                           {item.patientName || "Unknown Patient"}
                         </Link>
-                        <p className="text-[11px] opacity-55">
+                        <p className="text-[11px] opacity-55 truncate">
                           MRN: {item.patientMrn || "N/A"}
                         </p>
                       </div>
                     </div>
+
                     {v.alert ? (
                       <span className="shrink-0 rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-bold text-red-500">
                         Alert
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
+                      <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
                         <ShieldCheck size={11} /> Normal
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs opacity-60">
+                  <p className="text-xs opacity-60 break-words">
                     Recorded: {formatRecordedDate(v.recordedAt)}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-2 min-w-0">
                     <VitalTile
                       label="Temp"
                       value={fmt(v.temperatureC, "°C")}
@@ -392,7 +381,7 @@ export default function CompanyVitalsDashboardPage() {
                       {reasons.map((reason: string) => (
                         <span
                           key={reason}
-                          className="rounded-full px-2.5 py-1 text-[10px] font-semibold text-red-500 bg-red-500/10"
+                          className="rounded-full px-2.5 py-1 text-[10px] font-semibold text-red-500 bg-red-500/10 break-words"
                         >
                           {reason}
                         </span>

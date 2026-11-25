@@ -41,12 +41,12 @@ import {
   retractFacilityInvite,
   updateFacility,
   uploadFacilityLogo,
-  updateFacilityMember,
   removeFacilityMember,
   leaveFacility,
   transferFacilityOwnership,
   clearFacilitiesError,
   clearCurrentMemberDetail,
+  fetchAccessRoles,
 } from "@/api/slices";
 import {
   FACILITY_ROLES,
@@ -257,6 +257,7 @@ export default function ActiveFacilityPage() {
     error,
     message,
   } = useAppSelector((s) => s.facilities);
+  const accessRoles = useAppSelector((s) => s.access.roles);
 
   const [initialLoading, setInitialLoading] = useState(true);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -299,8 +300,6 @@ export default function ActiveFacilityPage() {
   const [selectedMember, setSelectedMember] = useState<FacilityMember | null>(
     null
   );
-  const [memberRole, setMemberRole] = useState<UserRole>("staff");
-  const [memberDept, setMemberDept] = useState("");
   const [memberBusy, setMemberBusy] = useState(false);
 
   const facilityId = activeFacilityId || activeFacility?.id || null;
@@ -312,7 +311,7 @@ export default function ActiveFacilityPage() {
   }, [activeFacility, list, facilityId, user?.role]);
 
   // permission-based (was: role in FACILITY_ADMIN_ROLES)
-  const { can } = useAccess();
+  const { can, isOwner: isOwnerByAccess, isSuperAdmin } = useAccess();
   const canMembers = can("members.manage");
   const canSettings = can("settings.manage");
   const canManage = canMembers || canSettings;
@@ -326,9 +325,8 @@ export default function ActiveFacilityPage() {
           ? (activeFacOwner as any)._id || (activeFacOwner as any).id
           : activeFacOwner
       ) === String(user._id)) ||
-    myRole === "owner" ||
-    myRole === "ceo" ||
-    myRole === "super_admin";
+    isOwnerByAccess ||
+    isSuperAdmin;
 
   const isLoading =
     initialLoading ||
@@ -358,6 +356,7 @@ export default function ActiveFacilityPage() {
       dispatch(fetchFacility(facilityId));
       dispatch(fetchFacilityMembers(facilityId));
       dispatch(fetchOutgoingInvites(facilityId));
+      dispatch(fetchAccessRoles(facilityId));
     }
   }, [dispatch, facilityId]);
 
@@ -388,13 +387,6 @@ export default function ActiveFacilityPage() {
       setLogoPreview(current?.logo || activeFacility?.logo || null);
     }
   }, [current, activeFacility]);
-
-  useEffect(() => {
-    if (selectedMember) {
-      setMemberRole((selectedMember.role as UserRole) || "staff");
-      setMemberDept(selectedMember.department || "");
-    }
-  }, [selectedMember]);
 
   const toast = (msg: string, isError = false) => {
     setLocalMsgIsError(isError);
@@ -598,30 +590,6 @@ export default function ActiveFacilityPage() {
     }
   };
 
-  const handleSaveMemberRole = async () => {
-    if (!facilityId || !selectedMember) return;
-    setMemberBusy(true);
-    try {
-      await dispatch(
-        updateFacilityMember({
-          facilityId,
-          memberId: selectedMember.id,
-          payload: {
-            role: memberRole,
-            department: memberDept.trim() || undefined,
-          },
-        })
-      ).unwrap();
-      await dispatch(fetchFacilityMembers(facilityId));
-      setSelectedMember(null);
-      toast("Member role updated");
-    } catch (err: unknown) {
-      toast(typeof err === "string" ? err : "Could not update role", true);
-    } finally {
-      setMemberBusy(false);
-    }
-  };
-
   const handleTransferOwnership = async () => {
     if (!facilityId || !selectedMember) return;
     setMemberBusy(true);
@@ -733,6 +701,19 @@ export default function ActiveFacilityPage() {
     label: formatRole(r).toUpperCase(),
     value: r,
   }));
+  /** Full roles & access, as selectable cards — not a dropdown — so whoever is inviting can see
+   *  what each role actually grants before picking one for the new member. */
+  const inviteRoleCards = useMemo(() => {
+    const builtIn = accessRoles.filter((r) => r.isSystem && r.key !== "ceo");
+    if (builtIn.length) {
+      return builtIn.map((r) => ({
+        key: r.key as UserRole,
+        label: r.name || formatRole(r.key).toUpperCase(),
+        description: r.description,
+      }));
+    }
+    return roleOptions.map((o) => ({ key: o.value, label: o.label, description: undefined as string | undefined }));
+  }, [accessRoles]);
   const departmentOptions = MEDICAL_DEPARTMENTS.map((dept) => ({
     label: dept,
     value: dept,
@@ -1281,17 +1262,6 @@ export default function ActiveFacilityPage() {
               />
             </div>
             <CustomDropdown
-              label="Role"
-              value={inviteForm.role}
-              options={roleOptions}
-              onChange={(val) =>
-                setInviteForm((f) => ({ ...f, role: val as UserRole }))
-              }
-              placeholder="Select role..."
-              isDark={isDark}
-              colors={colors}
-            />
-            <CustomDropdown
               label="Department"
               value={selectedDeptDropdown}
               options={departmentOptions}
@@ -1303,6 +1273,50 @@ export default function ActiveFacilityPage() {
               isDark={isDark}
               colors={colors}
             />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold opacity-60">
+              Role *
+            </label>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {inviteRoleCards.map((r) => {
+                const active = inviteForm.role === r.key;
+                return (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() =>
+                      setInviteForm((f) => ({ ...f, role: r.key }))
+                    }
+                    className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
+                      active ? "" : borderCls
+                    }`}
+                    style={{
+                      borderColor: active ? colors.primary : undefined,
+                      backgroundColor: active
+                        ? `color-mix(in srgb, ${colors.primary} 12%, transparent)`
+                        : colors.shadeBgSecond,
+                    }}
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-bold">
+                      {active && (
+                        <Check
+                          className="h-3 w-3 shrink-0"
+                          style={{ color: colors.primary }}
+                        />
+                      )}
+                      {r.label}
+                    </span>
+                    {r.description && (
+                      <span className="text-[11px] leading-snug opacity-60">
+                        {r.description}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {selectedDeptDropdown === "Other" && (
             <input
@@ -1780,26 +1794,29 @@ export default function ActiveFacilityPage() {
               </div>
             )}
 
-            <CustomDropdown
-              label="Role"
-              value={memberRole}
-              options={roleOptions}
-              onChange={(v) => setMemberRole(v as UserRole)}
-              isDark={isDark}
-              colors={colors}
-            />
-       
+            <div
+              className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 ${borderCls}`}
+              style={{ backgroundColor: colors.shadeBgSecond }}
+            >
+              <div className="min-w-0">
+                <p className="opacity-50 mb-0.5 text-[11px]">Role</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Shield className="h-3.5 w-3.5" />
+                  {formatRole(String(selectedMember.role || "staff")).toUpperCase()}
+                </p>
+              </div>
+              <Can perm="access.manage">
+                <Link
+                  href={`/dashboard/workspace/access?member=${encodeURIComponent(String(selectedMember.id))}`}
+                  className="shrink-0 rounded-xl border px-3 py-2 text-[11px] font-semibold transition hover:opacity-90"
+                  style={{ borderColor: colors.primary, color: colors.primary }}
+                >
+                  Manage role &amp; access
+                </Link>
+              </Can>
+            </div>
 
             <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                disabled={memberBusy}
-                onClick={handleSaveMemberRole}
-                className="rounded-xl px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
-                style={{ backgroundColor: colors.primary }}
-              >
-                {memberBusy ? "Saving…" : "Save role"}
-              </button>
               {isOwner &&
                 resolvedOwnerId &&
                 String(selectedMember.id) !== String(resolvedOwnerId) && (

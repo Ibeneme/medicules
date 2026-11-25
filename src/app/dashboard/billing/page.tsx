@@ -48,8 +48,12 @@ export default function BillingOverviewPage() {
 
   const noPrices = canManage && catalog.total === 0 && catalog.items.length === 0 && !billing.listLoading;
 
+  const rangeTo = toDateInput(new Date());
+  const rangeFrom = toDateInput(new Date(Date.now() - 30 * 86_400_000));
+  const range = `from=${rangeFrom}&to=${rangeTo}`;
+
   return (
-    <BillingPage title="Billing & payments" icon={CircleDollarSign} description="Prices, bills, discounts and payments for this facility">
+    <BillingPage title="Pay Point & payments" icon={CircleDollarSign} description="Prices, bills, discounts and payments for this facility">
       {noPrices && (
         <Alert tone="warning">
           <b>Set your prices first.</b> Nothing can be billed until services, drugs and tests are in the <Link href="/dashboard/billing/catalog" className="underline">price catalog</Link>.
@@ -59,10 +63,10 @@ export default function BillingOverviewPage() {
 
       {canReports && summary && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={CircleDollarSign} label="Billed (30 days)" value={money(summary.billed.total)} hint={`${summary.billed.invoices} invoices`} />
-          <StatCard icon={Banknote} label="Collected (30 days)" value={money(summary.collected.total)} color="#16a34a" />
-          <StatCard icon={Clock} label="Outstanding now" value={money(summary.outstanding.balance)} color="#d97706" hint={`${summary.outstanding.invoices} unpaid`} />
-          <StatCard icon={BadgePercent} label="Discounts given" value={money(summary.billed.discount)} color="#7c3aed" />
+          <StatCard icon={CircleDollarSign} label="Billed (30 days)" value={money(summary.billed.total)} hint={`${summary.billed.invoices} invoices`} href={`/dashboard/billing/invoices?${range}`} />
+          <StatCard icon={Banknote} label="Collected (30 days)" value={money(summary.collected.total)} color="#16a34a" href={`/dashboard/billing/payments?status=success&${range}`} />
+          <StatCard icon={Clock} label="Outstanding now" value={money(summary.outstanding.balance)} color="#d97706" hint={`${summary.outstanding.invoices} unpaid`} href="/dashboard/billing/invoices?status=issued,partially_paid" />
+          <StatCard icon={BadgePercent} label="Discounts given" value={money(summary.billed.discount)} color="#7c3aed" href={`/dashboard/billing/reports?${range}`} />
         </div>
       )}
 

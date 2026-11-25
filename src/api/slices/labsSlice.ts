@@ -117,12 +117,19 @@ export interface Specimen {
   updatedAt?: string;
 }
 
+export interface LabQueue {
+  pendingCollection: LabRequest[];
+  awaitingProcessing: LabRequest[];
+}
+
 export interface LabsState {
   laboratory: Laboratory | null;
   catalog: LabCatalogItem[];
   requests: LabRequest[];
   activeRequest: LabRequest | null;
   specimens: Specimen[];
+  queue: LabQueue;
+  queueLoading: boolean;
   listLoading: boolean;
   detailLoading: boolean;
   saving: boolean;
@@ -136,6 +143,8 @@ const initialState: LabsState = {
   requests: [],
   activeRequest: null,
   specimens: [],
+  queue: { pendingCollection: [], awaitingProcessing: [] },
+  queueLoading: false,
   listLoading: false,
   detailLoading: false,
   saving: false,
@@ -283,6 +292,19 @@ export const fetchLabRequests = createAsyncThunk(
       return data;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, "Failed to load lab requests"));
+    }
+  },
+);
+
+/** Laboratory Queue: pending collections + samples awaiting processing/results. */
+export const fetchLabQueue = createAsyncThunk(
+  "labs/fetchQueue",
+  async ({ facilityId }: { facilityId: string }, { rejectWithValue }) => {
+    try {
+      const { data } = await api.get<ApiSuccess<LabQueue>>(`/companies/${facilityId}/labs/requests/queue`);
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Failed to load the laboratory queue"));
     }
   },
 );
@@ -622,6 +644,16 @@ const labsSlice = createSlice({
         s.requests = a.payload.data || [];
       })
       .addCase(fetchLabRequests.rejected, fail);
+
+    b.addCase(fetchLabQueue.pending, (s) => {
+      s.queueLoading = true;
+      s.error = null;
+    })
+      .addCase(fetchLabQueue.fulfilled, (s, a) => {
+        s.queueLoading = false;
+        s.queue = a.payload.data || { pendingCollection: [], awaitingProcessing: [] };
+      })
+      .addCase(fetchLabQueue.rejected, fail);
 
     b.addCase(fetchLabRequestDetail.pending, (s) => {
       s.detailLoading = true;

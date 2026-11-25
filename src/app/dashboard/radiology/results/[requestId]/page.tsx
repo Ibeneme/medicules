@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "@/components/access/guarded-link";
 import {
@@ -8,6 +8,7 @@ import {
   Calendar,
   ClipboardCheck,
   FileText,
+  PenLine,
   RefreshCw,
   ScanLine,
   Stethoscope,
@@ -82,7 +83,15 @@ export default function RadiologyResultDetailPage() {
     loadResultDetail,
     clearResultDetail,
     hasFacility,
+    signReport,
+    amendReport,
+    saving,
   } = useRadiology();
+
+  const [amendOpen, setAmendOpen] = useState(false);
+  const [amendReason, setAmendReason] = useState("");
+  const [amendFindings, setAmendFindings] = useState("");
+  const [amendImpression, setAmendImpression] = useState("");
 
   useEffect(() => {
     if (requestId && hasFacility) {
@@ -338,8 +347,177 @@ export default function RadiologyResultDetailPage() {
                     </p>
                   </div>
                 )}
+
+                {/* Verification status strip: accession, authored/finalized timestamps, and who
+                    signed off — the clinical "who/when/verified" record for this report. */}
+                <div
+                  className="rounded-2xl p-3 grid grid-cols-2 sm:grid-cols-4 gap-px text-[11px]"
+                  style={{ backgroundColor: ui.border }}
+                >
+                  {[
+                    ["Accession", report.accessionNumber || request.accessionNumber || "—"],
+                    ["Authored", formatWhen(report.authoredAt)],
+                    [
+                      report.status === "final" ? "Finalized" : report.status === "amended" ? "Amended" : "Status",
+                      report.status === "final"
+                        ? formatWhen(report.finalizedAt)
+                        : report.status === "amended"
+                        ? formatWhen(report.amendedAt)
+                        : cap(report.status),
+                    ],
+                    [
+                      "Signed by",
+                      report.signatures && report.signatures.length > 0
+                        ? `${report.signatures.length} signature${report.signatures.length > 1 ? "s" : ""}`
+                        : "Unsigned",
+                    ],
+                  ].map(([label, value]) => (
+                    <div key={label as string} className="p-2.5" style={{ backgroundColor: ui.card }}>
+                      <p className="opacity-50 uppercase text-[9px]">{label}</p>
+                      <p className="font-semibold mt-0.5 truncate">{value as string}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Sign-off workflow */}
+                <Can perm="radiology.sign">
+                  <div
+                    className="flex flex-wrap items-center gap-2 pt-1 border-t"
+                    style={{ borderColor: ui.border }}
+                  >
+                    {(report.status === "draft" ||
+                      report.status === "preliminary") && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() =>
+                            report._id &&
+                            signReport(report._id, false)
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border transition hover:opacity-90 disabled:opacity-50"
+                          style={{ borderColor: ui.border, backgroundColor: ui.inner }}
+                        >
+                          <PenLine size={13} /> Sign (preliminary)
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() =>
+                            report._id && signReport(report._id, true)
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 disabled:opacity-50"
+                          style={{ backgroundColor: PRIMARY_COLOR }}
+                        >
+                          <PenLine size={13} /> Sign & finalize
+                        </button>
+                      </>
+                    )}
+                    {report.status === "final" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAmendFindings(report.findings || "");
+                          setAmendImpression(report.impression || "");
+                          setAmendReason("");
+                          setAmendOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border transition hover:opacity-90"
+                        style={{ borderColor: ui.border, backgroundColor: ui.inner }}
+                      >
+                        <PenLine size={13} /> Amend report
+                      </button>
+                    )}
+                  </div>
+                </Can>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Amend modal */}
+        {amendOpen && report && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div
+              className="relative max-w-lg w-full rounded-[24px] border overflow-hidden shadow-2xl"
+              style={{ backgroundColor: ui.card, borderColor: ui.border, color: ui.text }}
+            >
+              <div className="px-5 py-4 border-b" style={{ borderColor: ui.border }}>
+                <p className="text-sm font-bold">Amend finalized report</p>
+                <p className="text-[11px] opacity-60 mt-0.5">
+                  This creates an amendment on top of the signed-off report.
+                </p>
+              </div>
+              <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
+                <div>
+                  <label className="text-[10px] font-semibold uppercase opacity-50">
+                    Reason for amendment
+                  </label>
+                  <textarea
+                    value={amendReason}
+                    onChange={(e) => setAmendReason(e.target.value)}
+                    rows={2}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm bg-transparent"
+                    style={{ borderColor: ui.border }}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold uppercase opacity-50">
+                    Findings
+                  </label>
+                  <textarea
+                    value={amendFindings}
+                    onChange={(e) => setAmendFindings(e.target.value)}
+                    rows={4}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm bg-transparent"
+                    style={{ borderColor: ui.border }}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-semibold uppercase opacity-50">
+                    Impression
+                  </label>
+                  <textarea
+                    value={amendImpression}
+                    onChange={(e) => setAmendImpression(e.target.value)}
+                    rows={3}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm bg-transparent"
+                    style={{ borderColor: ui.border }}
+                  />
+                </div>
+              </div>
+              <div
+                className="flex items-center justify-end gap-2 px-5 py-4 border-t"
+                style={{ borderColor: ui.border }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setAmendOpen(false)}
+                  className="rounded-full px-4 py-2 text-xs font-semibold border"
+                  style={{ borderColor: ui.border }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={saving || !amendReason.trim()}
+                  onClick={async () => {
+                    if (!report._id || !amendReason.trim()) return;
+                    await amendReport(report._id, {
+                      findings: amendFindings,
+                      impression: amendImpression,
+                      reason: amendReason.trim(),
+                    });
+                    setAmendOpen(false);
+                    if (requestId) loadResultDetail(requestId);
+                  }}
+                  className="rounded-full px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  style={{ backgroundColor: PRIMARY_COLOR }}
+                >
+                  Submit amendment
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -6,7 +6,7 @@ import api, { getErrorMessage, type ApiSuccess } from "../services";
 /* -------------------------------------------------------------------------- */
 
 export type NotificationModule =
-    | "patients" | "clinical" | "vitals" | "labs" | "radiology" | "pharmacy" | "blood_bank" | "appointments"
+    | "patients" | "clinical" | "vitals" | "labs" | "radiology" | "pharmacy" | "appointments"
     | "wards" | "emergency" | "maternity" | "theater" | "tasks" | "staff" | "compliance" | "telemedicine"
     | "company" | "system";
 export type NotificationSeverity = "info" | "success" | "warning" | "critical";

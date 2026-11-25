@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { BadgePercent, Banknote, CircleDollarSign, Clock, TrendingUp } from "lucide-react";
 import { DEPARTMENT_LABELS, fetchBillingSummary } from "@/api/slices";
 import { useBilling } from "@/hooks/useBilling";
 import { useStaffNames } from "@/hooks/useStaffNames";
 import {
-  Alert, BillingPage, Chips, EmptyBox, FormField, SectionCard, StatCard, TableCard, TextInput, Th, dayEndIso, dayStartIso, toDateInput,
+  Alert, BillingPage, Chips, DateInput, EmptyBox, FormField, SectionCard, StatCard, TableCard, Th, dayEndIso, dayStartIso, toDateInput,
   useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
 
@@ -18,10 +19,13 @@ export default function ReportsPage() {
   const staffName = useStaffNames();
   const { ui, border } = useBillingUI();
   const { summary, listLoading, error } = billing;
+  const searchParams = useSearchParams();
+  const urlFrom = searchParams.get("from");
+  const urlTo = searchParams.get("to");
 
-  const [preset, setPreset] = useState<Preset>("30");
-  const [from, setFrom] = useState(daysAgo(30));
-  const [to, setTo] = useState(toDateInput(new Date()));
+  const [preset, setPreset] = useState<Preset>(urlFrom || urlTo ? "custom" : "30");
+  const [from, setFrom] = useState(urlFrom ?? daysAgo(30));
+  const [to, setTo] = useState(urlTo ?? toDateInput(new Date()));
   const bad = !from || !to || to < from;
 
   const pick = (p: Preset) => {
@@ -47,7 +51,7 @@ export default function ReportsPage() {
     <BillingPage
       title="Financial reports"
       icon={TrendingUp}
-      description="Read-only view of billing and collections"
+      description="Read-only view of Pay Point activity and collections"
       loading={listLoading && !summary}
       loadingText="Crunching the numbers..."
       onRefresh={load}
@@ -60,8 +64,8 @@ export default function ReportsPage() {
       />
       {preset === "custom" && (
         <div className="grid max-w-md gap-3 sm:grid-cols-2">
-          <FormField label="From"><TextInput type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></FormField>
-          <FormField label="To" hint={bad ? "Pick a valid range" : undefined}><TextInput type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></FormField>
+          <FormField label="From"><DateInput value={from} max={to} onChange={(v) => setFrom(v)} /></FormField>
+          <FormField label="To" hint={bad ? "Pick a valid range" : undefined}><DateInput value={to} min={from} onChange={(v) => setTo(v)} /></FormField>
         </div>
       )}
       {error && !summary && <Alert tone="danger">{error}</Alert>}

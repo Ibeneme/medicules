@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, Suspense } from "react";
 import Link from "@/components/access/guarded-link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Plus,
   RefreshCw,
@@ -18,6 +18,7 @@ import {
   X,
   LayoutList,
   Kanban,
+  AlertTriangle,
 } from "lucide-react";
 import { PRIMARY_COLOR, getUI } from "@/constants/colors";
 import { useTheme } from "@/contexts/theme-context";
@@ -127,8 +128,9 @@ function Badge({ label }: { label: string }) {
 /*  Page                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export default function RadiologyRequestsPage() {
+function RadiologyRequestsContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
   const border = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
@@ -140,6 +142,13 @@ export default function RadiologyRequestsPage() {
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [modalityFilter, setModalityFilter] = useState<Modality | "all">("all");
   const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban"); // Kanban is default
+  const [contrastOnly, setContrastOnly] = useState(
+    () => searchParams.get("contrastScreening") === "1"
+  );
+
+  useEffect(() => {
+    setContrastOnly(searchParams.get("contrastScreening") === "1");
+  }, [searchParams]);
 
   const { requests, listLoading, loadRequests, hasFacility } = useRadiology({
     autoRequests: true,
@@ -147,6 +156,15 @@ export default function RadiologyRequestsPage() {
 
   const filtered = useMemo(() => {
     return requests.filter((r: any) => {
+      if (
+        contrastOnly &&
+        !(
+          r.contrast?.contrastRequired &&
+          !r.contrast?.allergyChecked &&
+          !["cancelled", "reported"].includes(r.status)
+        )
+      )
+        return false;
       if (modalityFilter !== "all" && r.modality !== modalityFilter)
         return false;
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
@@ -186,6 +204,7 @@ export default function RadiologyRequestsPage() {
     priorityFilter,
     dateFilter,
     search,
+    contrastOnly,
   ]);
 
   const stats = useMemo(() => {
@@ -215,7 +234,8 @@ export default function RadiologyRequestsPage() {
     statusFilter !== "all" ||
     priorityFilter !== "all" ||
     dateFilter !== "all" ||
-    modalityFilter !== "all";
+    modalityFilter !== "all" ||
+    contrastOnly;
 
   const clearFilters = () => {
     setSearch("");
@@ -223,6 +243,10 @@ export default function RadiologyRequestsPage() {
     setPriorityFilter("all");
     setDateFilter("all");
     setModalityFilter("all");
+    setContrastOnly(false);
+    if (searchParams.get("contrastScreening")) {
+      router.replace("/dashboard/radiology/requests");
+    }
   };
 
   if (!hasFacility) {
@@ -447,6 +471,30 @@ export default function RadiologyRequestsPage() {
             </div>
           </div>
         </div>
+
+        {contrastOnly && (
+          <div
+            className="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm"
+            style={{
+              backgroundColor: "rgba(217,119,6,0.12)",
+              borderColor: "rgba(217,119,6,0.35)",
+              color: ui.text,
+            }}
+          >
+            <span className="flex items-center gap-2">
+              <AlertTriangle size={16} />
+              Showing only requests that need contrast / allergy screening
+            </span>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="font-semibold hover:opacity-100"
+              style={{ color: PRIMARY_COLOR }}
+            >
+              Clear
+            </button>
+          </div>
+        )}
 
         {/* Result count */}
         <div className="flex items-center justify-between text-xs opacity-70 px-1">
@@ -740,5 +788,17 @@ export default function RadiologyRequestsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function RadiologyRequestsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm opacity-70">Loading requests...</div>
+      }
+    >
+      <RadiologyRequestsContent />
+    </Suspense>
   );
 }

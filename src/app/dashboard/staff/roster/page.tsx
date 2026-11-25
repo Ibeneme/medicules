@@ -33,16 +33,13 @@ import {
   updateOnCall,
   deleteOnCall,
 } from "@/api/slices";
-import {
-  FACILITY_ADMIN_ROLES,
-  type ShiftType,
-  type UserRole,
-} from "@/api/types";
+import { type ShiftType } from "@/api/types";
 import { useTheme } from "@/contexts/theme-context";
 import { PRIMARY_COLOR } from "@/constants/colors";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 
 import { Can } from "@/components/access/can";
+import { useAccess } from "@/hooks/useAccess";
 function personName(user: unknown): string {
   if (!user || typeof user === "string") return "Staff";
   const u = user as { firstName?: string; lastName?: string; email?: string };
@@ -734,9 +731,9 @@ export default function RosterPage() {
   const { theme, colors } = useTheme();
   const isDark = theme === "dark";
   const border = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)";
+  const { can } = useAccess();
 
-  const { user } = useAppSelector((s) => s.auth);
-  const { activeFacilityId, activeFacility, list, members } = useAppSelector(
+  const { activeFacilityId, activeFacility, members } = useAppSelector(
     (s) => s.facilities
   );
   const { shifts, shiftsLoading, onCall, onCallLoading, saving } =
@@ -920,22 +917,9 @@ export default function RosterPage() {
     setTimeout(() => setToast(null), 3200);
   };
 
-  const myRole = useMemo(() => {
-    if (activeFacility?.role) return activeFacility.role;
-    const m = list.find((x) => String(x.company) === String(activeFacilityId));
-    return m?.role || user?.role;
-  }, [activeFacility, list, activeFacilityId, user?.role]);
-
-  const canManage = useMemo(() => {
-    if (!myRole) return false;
-    const r = myRole as UserRole;
-    return (
-      FACILITY_ADMIN_ROLES.includes(r) ||
-      r === "ceo" ||
-      r === "super_admin" ||
-      r === "manager"
-    );
-  }, [myRole]);
+  // Who can edit the roster is decided by their actual permissions (roles & access), not by
+  // whatever their primary role label happens to be — a custom role or a direct grant counts too.
+  const canManage = can("staff.manage");
 
   const onCreateShift = async (e: React.FormEvent) => {
     e.preventDefault();

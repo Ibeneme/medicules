@@ -23,7 +23,6 @@ type ArtName =
   | "theatre"
   | "maternity"
   | "radiology"
-  | "blood"
   | "ai";
 
 /* Section ids match the navbar links (#hospital-management, #emr, ...) */
@@ -41,11 +40,11 @@ const solutions: {
     title: "Hospital Management System",
     tagline: "Comprehensive administration & coordination",
     intro:
-      "Run the whole hospital from one connected platform, from the front desk and wards to billing, labs and pharmacy, with every department working from the same live data.",
+      "Run the whole hospital from one connected platform, from the front desk and wards to Pay Point, labs and pharmacy, with every department working from the same live data.",
     features: [
-      "Patient registration, billing and HMO claims",
+      "Patient registration, Pay Point and HMO claims",
       "Wards, beds and admissions in a single view",
-      "Lab, pharmacy and billing connected end to end",
+      "Lab, pharmacy and Pay Point connected end to end",
       "Role-based dashboards for admins and department heads",
     ],
     art: "hospital",
@@ -175,21 +174,6 @@ const solutions: {
       "Reports and images delivered to the patient record",
     ],
     art: "radiology",
-    beta: true,
-  },
-  {
-    id: "blood-bank",
-    title: "Blood Bank",
-    tagline: "Donor records, inventory & transfusion tracking",
-    intro:
-      "Know exactly what is on the shelf and where every unit goes. Track donors, stock and transfusions with the traceability that safe blood handling demands.",
-    features: [
-      "Donor registration and screening records",
-      "Blood unit inventory with expiry alerts",
-      "Cross-match and issue tracking",
-      "Transfusion records and reaction logging",
-    ],
-    art: "blood",
     beta: true,
   },
   {
@@ -873,58 +857,6 @@ const scenes: Record<ArtName, (isLight?: boolean) => React.ReactNode> = {
           strokeDasharray="2 5"
         />
         <S d="M60 70V94M48 82H72" dim color={col} />
-      </>
-    );
-  },
-
-  /* Blood drop, blood bag and stock shelf */
-  blood: (isLight) => {
-    const col = isLight ? "#000" : "#fff";
-    const base: B = { cx: 170, cy: 250, hw: 110, hh: 52, h: 14 };
-    return (
-      <>
-        <Box b={base} dim color={col} />
-        {/* drop */}
-        <path
-          d="M130 70C130 70 82 128 82 168A48 48 0 0 0 178 168C178 128 130 70 130 70Z"
-          fill="none"
-          stroke={col}
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M104 170C104 186 114 198 128 200"
-          fill="none"
-          stroke={`${col}45`}
-          strokeWidth="1"
-          strokeLinecap="round"
-        />
-        <S d="M130 150V186M112 168H148" sw={1.4} color={col} />
-        {/* blood bag */}
-        <rect
-          x="218"
-          y="140"
-          width="62"
-          height="92"
-          rx="14"
-          fill="none"
-          stroke={col}
-          strokeWidth="1.1"
-        />
-        <rect
-          x="226"
-          y="180"
-          width="46"
-          height="44"
-          rx="8"
-          fill="none"
-          stroke={`${col}45`}
-          strokeWidth="0.9"
-        />
-        <S d="M240 140V120H258V140" sw={1.1} color={col} />
-        <S d="M249 120V96C249 84 262 82 270 82" dim color={col} />
-        <S d="M232 160H266M232 170H258" dim color={col} />
-        <S d="M290 64V88M278 76H302" dim color={col} />
       </>
     );
   },

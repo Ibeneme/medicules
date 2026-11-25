@@ -1,16 +1,16 @@
 import type { Dictionary } from "../translate";
 
-/** French for the Billing & Payments sidebar. (Billing page bodies are English-first, like the other dashboard modules.) */
+/** French for the Pay Point sidebar. (Pay Point page bodies are English-first, like the other dashboard modules.) */
 const frBilling: Dictionary = {
-  "Billing Overview": "Aperçu de la facturation",
+  "Pay Point Overview": "Aperçu du point de paiement",
   "New Sale (POS)": "Nouvelle vente (caisse)",
   "Discount Rules": "Règles de remise",
   "Finance & Audit": "Finances et audit",
   "Payment Log": "Journal des paiements",
   "Financial Reports": "Rapports financiers",
-  "Billing Audit Log": "Journal d'audit de la facturation",
-  "Billing Setup": "Configuration de la facturation",
-  "Billing Settings": "Paramètres de facturation",
+  "Pay Point Audit Log": "Journal d'audit du point de paiement",
+  "Pay Point Setup": "Configuration du point de paiement",
+  "Pay Point Settings": "Paramètres du point de paiement",
   "Paystack Gateway": "Passerelle Paystack",
 };
 

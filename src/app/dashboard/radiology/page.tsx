@@ -230,7 +230,7 @@ function RadiologyContent({
         {/* Contrast Screening Alert Banner */}
         {needsContrastScreening.length > 0 && (
           <Link
-            href="/dashboard/radiology/requests/contrast-screening"
+            href="/dashboard/radiology/requests?contrastScreening=1"
             className="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm transition hover:opacity-95"
             style={{
               backgroundColor: "rgba(217,119,6,0.12)",

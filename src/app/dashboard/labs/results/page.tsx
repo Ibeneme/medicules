@@ -719,6 +719,59 @@ export default function ResultsVerificationPage() {
                             </span>
                           </div>
 
+                          {/* Clinical-grade result panel: value, units, reference range, abnormal
+                              flag, specimen type, and verification/timestamp metadata — see
+                              PAY-CREDITS-QUEUES-REPORT.md for why this was added. */}
+                          {(test.resultValue || test.referenceRange || test.specimenType) && (
+                            <div
+                              className="rounded-xl border overflow-hidden"
+                              style={{ borderColor: border }}
+                            >
+                              <div
+                                className="flex items-center justify-between px-3 py-2"
+                                style={{
+                                  backgroundColor: test.isAbnormal
+                                    ? "rgba(239, 68, 68, 0.1)"
+                                    : ui.inner,
+                                  borderBottom: `1px solid ${border}`,
+                                }}
+                              >
+                                <div className="flex items-baseline gap-2">
+                                  <span className="text-sm font-bold" style={{ color: test.isAbnormal ? "#dc2626" : ui.text }}>
+                                    {test.resultValue || "—"}
+                                  </span>
+                                  {test.resultUnit && (
+                                    <span className="text-[11px] opacity-60">{test.resultUnit}</span>
+                                  )}
+                                </div>
+                                {test.isAbnormal && (
+                                  <span className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border"
+                                    style={{ backgroundColor: "rgba(239,68,68,0.15)", color: "#dc2626", borderColor: "rgba(239,68,68,0.3)" }}>
+                                    Abnormal
+                                  </span>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-px" style={{ backgroundColor: border }}>
+                                {[
+                                  ["Reference range", test.referenceRange || "—"],
+                                  ["Specimen", test.specimenType || "—"],
+                                  ["Resulted", formatRecordedDate(test.resultedAt)],
+                                  ["Verified", test.verifiedAt ? formatRecordedDate(test.verifiedAt) : "Pending"],
+                                ].map(([label, value]) => (
+                                  <div key={label as string} className="px-3 py-2" style={{ backgroundColor: ui.card }}>
+                                    <p className="text-[10px] uppercase opacity-50">{label}</p>
+                                    <p className="text-[11px] font-semibold mt-0.5 truncate">{value as string}</p>
+                                  </div>
+                                ))}
+                              </div>
+                              {test.specialNotes && (
+                                <p className="px-3 py-2 text-[11px] opacity-70 border-t" style={{ borderColor: border, backgroundColor: ui.card }}>
+                                  {test.specialNotes}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
                           {test.metadata && test.metadata.length > 0 && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
                               {test.metadata.map((m: any, mIdx: number) => (

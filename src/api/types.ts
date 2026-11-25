@@ -1040,12 +1040,6 @@ export interface DashboardDepartments {
     batchesExpiring90Days: number;
     batchesExpired: number;
   };
-  bloodBank: {
-    availableByGroup: DashboardCounts;
-    unitsAvailable: number;
-    requestsByStatus: DashboardCounts;
-    emergencyRequests: number;
-  };
 }
 
 export type DashboardAlertSeverity = "critical" | "warning" | "info";

@@ -46,7 +46,6 @@ const footerColumns: FooterColumn[] = [
       },
       { label: "Maternity Management", href: "/solutions#maternity" },
       { label: "Radiology", href: "/solutions#radiology", badge: "Beta" },
-      { label: "Blood Bank", href: "/solutions#blood-bank", badge: "Beta" },
       { label: "AI Analysis", href: "/solutions#ai-analysis", badge: "Beta" },
     ],
   },

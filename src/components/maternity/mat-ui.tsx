@@ -15,10 +15,10 @@ import {
   toDateInput,
   toLocalInput,
   useUI,
-} from "@/components/blood-bank/bb-ui";
-import type { FieldSpec } from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
+import type { FieldSpec } from "@/components/dashboard/shared/clinical-ui";
 
-/* Same look as the blood bank / wards pages — re-use the shared kit. */
+/* Same look as the wards pages — re-use the shared kit. */
 export {
   Avatar,
   Banner,
@@ -57,12 +57,12 @@ export {
   useDebounced,
   useForm,
   useUI,
-} from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
 export type {
   FieldSpec,
   Form,
   SectionSpec,
-} from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  Constants (mirror the server enums in modules/maternity/schemas)            */
@@ -343,7 +343,7 @@ export const isOverdue = (date?: string, status?: string) =>
     new Date(new Date().setHours(0, 0, 0, 0)).getTime();
 
 /* ─────────────────────────────────────────────────────────────────────────── */
-/*  Status pill (tones for maternity statuses the blood-bank kit doesn't know)  */
+/*  Status pill (tones for maternity statuses the shared UI kit doesn't know)  */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 const TONE: Record<string, Tone> = {

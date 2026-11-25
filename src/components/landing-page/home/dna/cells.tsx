@@ -1,3 +1,5 @@
+///Users/macbook/Downloads/CodesDoc/medicules/src/components/landing-page/home/dna/cells.tsx
+// 
 "use client";
 
 import { useEffect, useRef } from "react";

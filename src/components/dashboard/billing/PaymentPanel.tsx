@@ -164,7 +164,7 @@ export default function PaymentPanel({
               );
             })}
           </div>
-          {!cashAllowed && <p className="text-[11px] opacity-55">This facility accepts online payments only. Cash is switched off in Billing settings.</p>}
+          {!cashAllowed && <p className="text-[11px] opacity-55">This facility accepts online payments only. Cash is switched off in Pay Point settings.</p>}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Amount" hint={amountError ?? "Pay the full balance, or part of it."}>

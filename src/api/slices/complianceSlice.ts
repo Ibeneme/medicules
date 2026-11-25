@@ -42,7 +42,6 @@ export type ComplianceModule =
   | "labs"
   | "radiology"
   | "pharmacy"
-  | "blood_bank"
   | "maternity"
   | "emergency"
   | "theater"

@@ -9,9 +9,9 @@ import { useTheater } from "@/hooks/useTheater";
 import {
   Banner, Btn, Empty, Header, Loader, Page, Pill, Pills, RowLink, SectionCard, SpecForm, fmtDateTime, idOf, nameOf,
   useForm, useUI, type ConfirmSpec, type FieldSpec, type SectionSpec,
-} from "@/components/blood-bank/bb-ui";
+} from "@/components/dashboard/shared/clinical-ui";
 
-export * from "@/components/blood-bank/bb-ui";
+export * from "@/components/dashboard/shared/clinical-ui";
 
 export const TBASE = "/dashboard/theater";
 

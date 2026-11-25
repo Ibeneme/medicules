@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Info,
   Lock,
@@ -30,6 +31,7 @@ import {
   resetAccessRole,
   saveMemberAccess,
   updateAccessRole,
+  updateFacilityMember,
 } from "@/api/slices";
 import type { AccessCatalogModule, AccessRole } from "@/api/types";
 import { useAccess } from "@/hooks/useAccess";
@@ -760,6 +762,7 @@ function MemberModal({
 
   const memberId = String(member.id || member._id);
   const isSelf = String(meId) === memberId;
+  const [primaryRole, setPrimaryRole] = useState<string>(member.role);
   const [roleIds, setRoleIds] = useState<Set<string>>(
     new Set(member.roleIds ?? []),
   );
@@ -769,9 +772,13 @@ function MemberModal({
   const [denied, setDenied] = useState<Set<string>>(
     expandPermissions(member.deniedPermissions ?? []),
   );
-  const [tab, setTab] = useState<"roles" | "grant" | "deny">("roles");
+  const [tab, setTab] = useState<"main" | "roles" | "grant" | "deny">("main");
 
-  const primary = roles.find((r) => r.isSystem && r.key === member.role);
+  const primary = roles.find((r) => r.isSystem && r.key === primaryRole);
+  const builtInRoles = useMemo(
+    () => roles.filter((r) => r.isSystem && r.key !== "ceo"),
+    [roles],
+  );
   const effective = useMemo(() => {
     const all = new Set<string>(expandPermissions(primary?.permissions ?? []));
     roles
@@ -786,6 +793,19 @@ function MemberModal({
 
   const save = async () => {
     if (!facilityId) return;
+    if (primaryRole !== member.role) {
+      const roleRes = await dispatch(
+        updateFacilityMember({
+          facilityId,
+          memberId,
+          payload: { role: primaryRole as any },
+        }),
+      );
+      if (roleRes.meta.requestStatus !== "fulfilled") {
+        showToast((roleRes.payload as string) || "Could not update the role", "error");
+        return;
+      }
+    }
     const res = await dispatch(
       saveMemberAccess({
         facilityId,
@@ -829,7 +849,7 @@ function MemberModal({
               {name}
             </h2>
             <p className="truncate text-xs opacity-60">
-              {member.email} · <span className="capitalize">{member.role}</span>
+              {member.email} · <span className="capitalize">{primaryRole}</span>
             </p>
           </div>
           <div className="hidden text-right sm:block">
@@ -866,6 +886,7 @@ function MemberModal({
             value={tab}
             onChange={setTab}
             items={[
+              { id: "main", label: "Primary role" },
               { id: "roles", label: `Extra roles (${roleIds.size})` },
               { id: "grant", label: `Direct (${direct.size})` },
               { id: "deny", label: `Denied (${denied.size})` },
@@ -873,16 +894,53 @@ function MemberModal({
           />
 
           <Callout>
-            {tab === "roles"
-              ? `${name} has the main role “${member.role}”, which sets the basics. Switch on extra roles to give more access without changing that. Greyed-out roles include permissions you don’t have yourself.`
-              : tab === "grant"
-                ? "Give this person individual permissions on top of their roles. Good for one-off exceptions."
-                : "Take specific permissions away from this person. A denial always wins, even if one of their roles allows it."}
+            {tab === "main"
+              ? `${name}’s primary role sets their basic access. This is the only place it can be changed — pick one below.`
+              : tab === "roles"
+                ? `${name} has the main role “${primaryRole}”, which sets the basics. Switch on extra roles to give more access without changing that. Greyed-out roles include permissions you don’t have yourself.`
+                : tab === "grant"
+                  ? "Give this person individual permissions on top of their roles. Good for one-off exceptions."
+                  : "Take specific permissions away from this person. A denial always wins, even if one of their roles allows it."}
             <span className="mt-1 block opacity-70">
               Final access = main role + extra roles + direct permissions −
               denied.
             </span>
           </Callout>
+
+          {tab === "main" && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {builtInRoles.map((r) => {
+                const blocked =
+                  [...expandPermissions(r.permissions)].some((p) => !can(p)) &&
+                  r.key !== primaryRole;
+                const isActive = r.key === primaryRole;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    disabled={isSelf || blocked}
+                    title={
+                      blocked
+                        ? "This role includes permissions you don’t hold"
+                        : r.description
+                    }
+                    onClick={() => setPrimaryRole(r.key)}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm ${blocked ? "opacity-40" : ""}`}
+                    style={{
+                      borderColor: isActive ? PRIMARY_COLOR : ui.border,
+                      backgroundColor: ui.inner,
+                    }}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{r.name}</p>
+                      <p className="text-[11px] opacity-55">{r.description || "Built-in role"}</p>
+                    </div>
+                    {isActive && <ShieldCheck size={16} color={PRIMARY_COLOR} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {tab === "roles" && (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -891,7 +949,7 @@ function MemberModal({
                   [...expandPermissions(r.permissions)].some((p) => !can(p)) &&
                   !roleIds.has(r.id);
                 const isAssigned = roleIds.has(r.id);
-                const isDisabled = isSelf || blocked || r.key === member.role;
+                const isDisabled = isSelf || blocked || r.key === primaryRole;
                 return (
                   <div
                     key={r.id}
@@ -909,7 +967,7 @@ function MemberModal({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
                         {r.name}
-                        {r.key === member.role && (
+                        {r.key === primaryRole && (
                           <span className="ml-1.5 text-[10px] font-medium opacity-60">
                             primary
                           </span>
@@ -1161,7 +1219,10 @@ export default function RolesAccessPage() {
   const dispatch = useAppDispatch();
   const { facilityId, members } = useFacilityId();
   const roles = useAppSelector((s) => s.access.roles);
-  const [tab, setTab] = useState<"roles" | "people">("roles");
+  const searchParams = useSearchParams();
+  const [tab, setTab] = useState<"roles" | "people">(
+    searchParams.get("member") ? "people" : "roles",
+  );
 
   useEffect(() => {
     if (!facilityId) return;

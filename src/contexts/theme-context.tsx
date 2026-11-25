@@ -1,3 +1,5 @@
+///Users/macbook/Downloads/CodesDoc/medicules/src/contexts/theme-context.tsx
+// 
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";

@@ -30,7 +30,7 @@ const EMR_FEATURES: { en: string; fr: string }[] = [
   { en: "e-Prescriptions", fr: "Ordonnances électroniques" },
   { en: "Lab & Imaging Results", fr: "Résultats de laboratoire et d’imagerie" },
   { en: "Medical History", fr: "Antécédents médicaux" },
-  { en: "Billing & Insurance", fr: "Facturation et assurance" },
+  { en: "Pay Point & Insurance", fr: "Point de paiement et assurance" },
   { en: "Secure Patient Data", fr: "Données patients sécurisées" },
   { en: "Doctor Dashboard", fr: "Tableau de bord du médecin" },
   { en: "HIPAA Compliant", fr: "Conforme HIPAA" },

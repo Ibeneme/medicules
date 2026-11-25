@@ -243,6 +243,18 @@ export default function LabRequestsPage() {
           <span className="font-semibold">Patient Requests</span>
         </div>
         <div className="flex items-center gap-2">
+          <Can path={"/dashboard/labs/queue"}><button
+            type="button"
+            onClick={() => router.push("/dashboard/labs/queue")}
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition hover:opacity-90 border"
+            style={{
+              backgroundColor: ui.card,
+              borderColor: ui.border,
+              color: ui.text,
+            }}
+          >
+            Laboratory Queue
+          </button></Can>
           <Can path={"/dashboard/labs"}><button
             type="button"
             onClick={() => router.push("/dashboard/labs")}

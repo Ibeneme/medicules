@@ -217,7 +217,6 @@ export default function GetStartedPage() {
   const markOtpReady = (code: string) => {
     console.log("🔑 [SIGNUP] OTP digits complete (will verify on signup)", {
       email: form.email.trim(),
-      code,
     });
     setEmailStatus("verified");
     setOtpError(false);
@@ -280,7 +279,6 @@ export default function GetStartedPage() {
       console.log("❌ [SIGNUP] Client validation failed", {
         nameValid,
         emailStatus,
-        otpCode,
         phoneOk: phoneOk(form.phone),
         pwOk: pwOk(form.password),
       });
@@ -300,11 +298,15 @@ export default function GetStartedPage() {
     console.log("🚀 [SIGNUP] Dispatch signup → POST /auth/signup", {
       ...payload,
       password: "***",
+      otp: "***",
     });
 
     try {
       const res = await dispatch(signup(payload)).unwrap();
-      console.log("✅ [SIGNUP] Account created", res.data);
+      console.log("✅ [SIGNUP] Account created", {
+        userId: (res.data as any)?._id,
+        email: (res.data as any)?.email,
+      });
       setIsRedirecting(true);
       console.log("➡️ [SIGNUP] Redirect →", REDIRECT_AFTER_SIGNUP);
       router.push(REDIRECT_AFTER_SIGNUP);

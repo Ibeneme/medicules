@@ -12,7 +12,6 @@ import emergencyReducer from "./slices/emergencySlice";
 import labsReducer from "./slices/labsSlice";
 import pharmacyReducer from "./slices/pharmacySlice";
 import radiologyReducer from "./slices/radiologySlice";
-import bloodBankReducer from "./slices/bloodBankSlice";
 import theaterReducer from "./slices/theaterSlice";
 import maternityReducer from "./slices/maternitySlice";
 import icdReducer from "./slices/Icd.slice";
@@ -25,6 +24,8 @@ import feedbacksReducer from "./slices/feedbacksSlice"; // 1. Import your feedba
 import notificationsReducer from "./slices/notificationsSlice";
 import accessReducer from "./slices/accessSlice";
 import billingReducer from "./slices/billingSlice";
+import securityReducer from "./slices/securitySlice";
+import cartsReducer from "./slices/cartsSlice";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -40,7 +41,6 @@ const rootReducer = combineReducers({
   labs: labsReducer,
   pharmacy: pharmacyReducer,
   radiology: radiologyReducer,
-  bloodBank: bloodBankReducer,
   theater: theaterReducer,
   maternity: maternityReducer,
   icd: icdReducer,
@@ -53,6 +53,8 @@ const rootReducer = combineReducers({
   notifications: notificationsReducer,
   access: accessReducer,
   billing: billingReducer,
+  security: securityReducer,
+  carts: cartsReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -74,7 +76,6 @@ export * from "./slices/emergencySlice";
 export * from "./slices/labsSlice";
 export * from "./slices/pharmacySlice";
 export * from "./slices/radiologySlice";
-export * from "./slices/bloodBankSlice";
 export * from "./slices/theaterSlice";
 export * from "./slices/maternitySlice";
 export * from "./slices/complianceSlice";
@@ -86,3 +87,5 @@ export * from "./slices/feedbacksSlice"; // 3. Export feedbacks actions/thunks
 export * from "./slices/notificationsSlice";
 export * from "./slices/accessSlice";
 export * from "./slices/billingSlice";
+export * from "./slices/securitySlice";
+export * from "./slices/cartsSlice";

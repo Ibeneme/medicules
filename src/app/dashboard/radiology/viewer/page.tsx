@@ -9,16 +9,6 @@ import { useRadiology } from "@/hooks/useRadiology";
 import RequestRow from "@/components/dashboard/radiology/RequestRow";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 
-const LINKS = [
-  { href: "/dashboard/radiology/viewer/ohif", label: "OHIF / Cornerstone" },
-  { href: "/dashboard/radiology/viewer/mpr-3d", label: "MPR & 3D" },
-  { href: "/dashboard/radiology/viewer/tools", label: "W/L Zoom Pan Measure" },
-  { href: "/dashboard/radiology/viewer/backblaze-b2", label: "B2 Streaming" },
-  { href: "/dashboard/radiology/viewer/templates", label: "Report templates" },
-  { href: "/dashboard/radiology/viewer/dictation", label: "Voice dictation" },
-  { href: "/dashboard/radiology/viewer/workflow", label: "Sign-off workflow" },
-];
-
 const STATUS_TABS = [
   { id: "completed", label: "Completed" },
   { id: "reported", label: "Reported" },
@@ -134,20 +124,6 @@ export default function ViewerHomePage() {
               </p>
             </div>
           </div>
-        </div>
-
-        {/* Feature Pills */}
-        <div className="flex flex-wrap gap-2">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="rounded-full border px-4 py-2 text-xs font-semibold transition hover:opacity-95"
-              style={{ borderColor: ui.border, backgroundColor: ui.card }}
-            >
-              {l.label}
-            </Link>
-          ))}
         </div>
 
         {/* Search Bar */}

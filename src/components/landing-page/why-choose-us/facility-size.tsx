@@ -14,7 +14,7 @@ const items: FeatureItem[] = [
     features: [
       "Quick patient registration and clinical notes",
       "Appointments and reminders in one place",
-      "Simple billing and receipts",
+      "Simple Pay Point and receipts",
       "Works on the devices you already own",
     ],
     art: "solo",
@@ -22,13 +22,13 @@ const items: FeatureItem[] = [
   {
     id: "clinics",
     title: "Clinics",
-    tagline: "Queues, scheduling & billing in one place",
+    tagline: "Queues, scheduling & Pay Point in one place",
     intro:
-      "Keep every practitioner, room and patient moving. Scheduling, the live queue and billing share one record, so the front desk and the consulting room are always in step.",
+      "Keep every practitioner, room and patient moving. Scheduling, the live queue and Pay Point share one record, so the front desk and the consulting room are always in step.",
     features: [
       "Live patient queue and triage status",
       "Scheduling across multiple practitioners",
-      "Billing and HMO claims built in",
+      "Pay Point and HMO claims built in",
       "Reports on visits and revenue",
     ],
     art: "clinic",
@@ -38,10 +38,10 @@ const items: FeatureItem[] = [
     title: "Hospitals",
     tagline: "Wards, departments & staff, fully connected",
     intro:
-      "Bring every department onto the same live data, from admissions and wards to labs, pharmacy and billing, so nothing gets lost between handovers.",
+      "Bring every department onto the same live data, from admissions and wards to labs, pharmacy and Pay Point, so nothing gets lost between handovers.",
     features: [
       "Wards, beds and admissions in one view",
-      "Lab, pharmacy and billing connected end to end",
+      "Lab, pharmacy and Pay Point connected end to end",
       "Role-based dashboards for each department",
       "Management reporting across the facility",
     ],

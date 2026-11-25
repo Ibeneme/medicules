@@ -13,6 +13,7 @@ import { validatePaystackKey, webhookUrl } from "@/lib/billing/helpers";
 import {
   Alert, BillingPage, FormField, GhostButton, Pill, PrimaryButton, SectionCard, TextInput, useBillingUI, fmtDateTime,
 } from "@/components/dashboard/billing/BillingUI";
+import PaypointOtpGate from "@/components/dashboard/security/PaypointOtpGate";
 
 function CopyBox({ label, value, hint }: { label: string; value: string; hint?: string }) {
   const { ui } = useBillingUI();
@@ -169,7 +170,7 @@ export default function GatewayPage() {
       </Alert>
 
       {gateway && (
-        <>
+        <PaypointOtpGate>
           <SectionCard title="Active mode" subtitle="Which keys are used when a patient pays online.">
             <div className="flex flex-wrap items-center gap-2">
               {(["test", "live"] as GatewayMode[]).map((m) => {
@@ -223,24 +224,26 @@ export default function GatewayPage() {
               />
             ))}
           </div>
+        </PaypointOtpGate>
+      )}
 
-          <SectionCard
-            title="Set up your Paystack dashboard"
-            subtitle="Two addresses to paste into Paystack so payments are confirmed automatically."
-            right={<ShieldCheck size={18} className="opacity-50" />}
-          >
-            <CopyBox
-              label="Webhook URL"
-              value={webhook}
-              hint="Paystack → Settings → API Keys & Webhooks → Webhook URL. Set it for both Test and Live. This is what confirms a payment even if the payer closes their browser."
-            />
-            <CopyBox
-              label="Callback URL"
-              value={callback}
-              hint="Where Paystack sends the person after they pay. Set the same address in the server's BILLING_CALLBACK_URL. Only signed-in staff can open it; the webhook above is what actually records the payment."
-            />
-          </SectionCard>
-        </>
+      {gateway && (
+        <SectionCard
+          title="Set up your Paystack dashboard"
+          subtitle="Two addresses to paste into Paystack so payments are confirmed automatically."
+          right={<ShieldCheck size={18} className="opacity-50" />}
+        >
+          <CopyBox
+            label="Webhook URL"
+            value={webhook}
+            hint="Paystack → Settings → API Keys & Webhooks → Webhook URL. Set it for both Test and Live. This is what confirms a payment even if the payer closes their browser."
+          />
+          <CopyBox
+            label="Callback URL"
+            value={callback}
+            hint="Where Paystack sends the person after they pay. Set the same address in the server's BILLING_CALLBACK_URL. Only signed-in staff can open it; the webhook above is what actually records the payment."
+          />
+        </SectionCard>
       )}
 
       <ConfirmModal state={confirm} busy={busy} onCancel={() => setConfirm(null)} onConfirm={() => confirm?.onConfirm()} ui={ui} />

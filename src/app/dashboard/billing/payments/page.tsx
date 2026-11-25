@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 import {
   clearTransaction, fetchPaymentLogs, fetchTransaction, type BillingPaymentEvent, type BillingPaymentMethod, type BillingPaymentStatus,
@@ -8,22 +9,27 @@ import {
 import { useBilling } from "@/hooks/useBilling";
 import { Modal } from "@/components/ui/items";
 import {
-  Alert, BillingPage, Chips, EmptyBox, FormField, GhostButton, Pager, PaymentStatusPill, Pill, TableCard, TextInput, Th, dayEndIso,
+  Alert, BillingPage, Chips, DateInput, EmptyBox, FormField, GhostButton, Pager, PaymentStatusPill, Pill, TableCard, Th, dayEndIso,
   dayStartIso, fmtDateTime, useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
 
 type S = "all" | BillingPaymentStatus;
 type M = "all" | BillingPaymentMethod;
+const STATUS_IDS: S[] = ["all", "pending", "success", "failed"];
 
 export default function PaymentLogPage() {
   const { facilityId, billing, dispatch, money } = useBilling();
   const { ui, border } = useBillingUI();
   const { payments, transaction, listLoading, detailLoading } = billing;
+  const searchParams = useSearchParams();
 
-  const [status, setStatus] = useState<S>("all");
+  const [status, setStatus] = useState<S>(() => {
+    const v = searchParams.get("status");
+    return (v && STATUS_IDS.includes(v as S) ? v : "all") as S;
+  });
   const [method, setMethod] = useState<M>("all");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(() => searchParams.get("from") ?? "");
+  const [to, setTo] = useState(() => searchParams.get("to") ?? "");
   const [page, setPage] = useState(1);
   const [openTx, setOpenTx] = useState<string | null>(null);
 
@@ -70,10 +76,10 @@ export default function PaymentLogPage() {
         options={[{ id: "all", label: "All" }, { id: "cash", label: "Cash" }, { id: "online", label: "Online" }]} />
       <div className="grid max-w-md gap-3 sm:grid-cols-2">
         <FormField label="From" hint={rangeBad ? "Must be before 'to'" : undefined}>
-          <TextInput type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+          <DateInput value={from} onChange={(v) => { setFrom(v); setPage(1); }} />
         </FormField>
         <FormField label="To">
-          <TextInput type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+          <DateInput value={to} onChange={(v) => { setTo(v); setPage(1); }} />
         </FormField>
       </div>
 

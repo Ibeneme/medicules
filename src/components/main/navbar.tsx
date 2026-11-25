@@ -11,6 +11,7 @@ import { T, useT, useLocale } from "@/i18n/provider";
 import MedbrainersLoader from "../atoms/loaders/Medbrainersloader";
 import { productName } from "@/constants/site";
 import Cells from "../landing-page/home/dna/cells";
+import { getAccessToken } from "@/api/services";
 
 const solutionsItems: {
   title: string;
@@ -58,12 +59,6 @@ const solutionsItems: {
     title: "Radiology",
     description: "Imaging orders, reporting & results workflow",
     href: "/solutions#radiology",
-    beta: true,
-  },
-  {
-    title: "Blood Bank",
-    description: "Donor records, inventory & transfusion tracking",
-    href: "/solutions#blood-bank",
     beta: true,
   },
   {
@@ -254,6 +249,25 @@ export default function LandingPageNavbar({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [isWhyFeaturedHovered, setIsWhyFeaturedHovered] = useState(false);
 
+  // Whether a tenant staff member is currently signed in (mb_access_token cookie
+  // present). Starts false so SSR markup matches the first client render — we
+  // only know the real auth state once we're in the browser — then flips right
+  // after mount. When logged in, the primary nav button goes straight to the
+  // dashboard instead of /get-started.
+  const [isAuthed, setIsAuthed] = useState(false);
+  useEffect(() => {
+    const checkAuth = () => setIsAuthed(!!getAccessToken());
+    checkAuth();
+    // Catches sign-in/out happening in another tab, or returning to this tab
+    // after logging in/out elsewhere.
+    window.addEventListener("focus", checkAuth);
+    document.addEventListener("visibilitychange", checkAuth);
+    return () => {
+      window.removeEventListener("focus", checkAuth);
+      document.removeEventListener("visibilitychange", checkAuth);
+    };
+  }, []);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const whyRef = useRef<HTMLDivElement>(null);
   const langDropdownRef = useRef<HTMLDivElement>(null);
@@ -379,7 +393,7 @@ export default function LandingPageNavbar({
 
   const renderActionButtons = (compact = false) => (
     <Link
-      href="/get-started"
+      href={isAuthed ? "/dashboard" : "/get-started"}
       style={{ backgroundColor: PRIMARY_COLOR }}
       className={`group inline-flex items-center gap-2 rounded-full font-semibold text-white transition-transform hover:scale-105 ${
         compact
@@ -387,7 +401,7 @@ export default function LandingPageNavbar({
           : "py-1.5 pl-5 pr-1.5 text-sm"
       }`}
     >
-      <T>Get Started</T>
+      <T>{isAuthed ? "Dashboard" : "Get Started"}</T>
       <span
         aria-hidden="true"
         className={`flex items-center justify-center rounded-full bg-white text-black transition-transform duration-200 group-hover:rotate-45 ${

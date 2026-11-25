@@ -7,7 +7,7 @@ import { useBilling } from "@/hooks/useBilling";
 import { useStaffNames } from "@/hooks/useStaffNames";
 import { ACTION_FILTERS, humanizeAction } from "@/lib/billing/helpers";
 import {
-  BillingPage, Chips, EmptyBox, FormField, Pager, Pill, SelectInput, TableCard, TextInput, Th, dayEndIso, dayStartIso, fmtDateTime, useBillingUI,
+  BillingPage, Chips, DateInput, EmptyBox, FormField, Pager, Pill, SelectInput, TableCard, Th, dayEndIso, dayStartIso, fmtDateTime, useBillingUI,
 } from "@/components/dashboard/billing/BillingUI";
 
 const ENTITY_OPTIONS = [
@@ -71,8 +71,8 @@ export default function AuditPage() {
         <FormField label="Action">
           <SelectInput value={action} onChange={(v) => { setAction(v); setPage(1); }} options={[{ value: "", label: "Any action" }, ...ACTION_FILTERS]} />
         </FormField>
-        <FormField label="From" hint={rangeBad ? "Must be before 'to'" : undefined}><TextInput type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} /></FormField>
-        <FormField label="To"><TextInput type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} /></FormField>
+        <FormField label="From" hint={rangeBad ? "Must be before 'to'" : undefined}><DateInput value={from} onChange={(v) => { setFrom(v); setPage(1); }} /></FormField>
+        <FormField label="To"><DateInput value={to} onChange={(v) => { setTo(v); setPage(1); }} /></FormField>
       </div>
 
       {auditLogs.items.length === 0 && !listLoading ? (

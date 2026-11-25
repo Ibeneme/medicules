@@ -111,7 +111,7 @@ test("plain-English descriptions", () => {
   assert.equal(describeDiscountValue({ type: "unit_price_override", value: 3000 }, fmt), "₦3,000 each");
   assert.equal(describeDiscountValue({ type: "bundle_price", value: 15000, bundleSize: 5 }, fmt), "5 for ₦15,000");
   assert.equal(describeScope({ scope: "global", departments: [], itemIds: [] }), "All services");
-  assert.equal(describeScope({ scope: "department", departments: ["consultation", "blood_bank"], itemIds: [] }), "Consultation, Blood bank");
+  assert.equal(describeScope({ scope: "department", departments: ["consultation", "pharmacy"], itemIds: [] }), "Consultation, Pharmacy");
   assert.equal(describeScope({ scope: "item", departments: [], itemIds: ["A", "B", "C", "D", "E"] }), "A, B, C +2");
   assert.equal(describeConditions({ minQuantity: 5, minFamilySize: 5, minSubtotal: 1000 }, fmt), "at least 5 units · spend ≥ ₦1,000 · family of 5+");
   assert.equal(describeConditions({}, fmt), "");
