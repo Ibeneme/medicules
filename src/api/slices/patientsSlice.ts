@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import api, { getErrorCode, getErrorMessage, type ApiSuccess } from "../services";
+import api, { getErrorBlockers, getErrorCode, getErrorMessage, type ApiSuccess } from "../services";
 import type {
   FamilyGroup,
   Patient,
@@ -363,6 +363,61 @@ export const updatePatient = createAsyncThunk(
       return data;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, "Could not update patient details"));
+    }
+  },
+);
+
+export const deletePatient = createAsyncThunk(
+  "patients/delete",
+  async (
+    {
+      facilityId,
+      patientId,
+      reason,
+      force,
+    }: { facilityId: string; patientId: string; reason?: string; force?: boolean },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.delete<ApiSuccess<{ patientId: string; alreadyDeleted?: boolean }> & { role?: string; message?: string }>(
+        `/companies/${facilityId}/patients/${patientId}`,
+        { data: { reason, force } },
+      );
+      return { ...data, patientId };
+    } catch (err) {
+      return rejectWithValue({
+        message: getErrorMessage(err, "Could not delete patient"),
+        code: getErrorCode(err),
+        blockers: getErrorBlockers(err),
+      });
+    }
+  },
+);
+
+export interface BulkDeletePatientsResultRow {
+  patientId: string;
+  success: boolean;
+  message: string;
+}
+
+export const bulkDeletePatients = createAsyncThunk(
+  "patients/bulkDelete",
+  async (
+    {
+      facilityId,
+      patientIds,
+      reason,
+      force,
+    }: { facilityId: string; patientIds: string[]; reason?: string; force?: boolean },
+    { rejectWithValue },
+  ) => {
+    try {
+      const { data } = await api.post<
+        ApiSuccess<{ results: BulkDeletePatientsResultRow[]; deletedCount: number; failedCount: number }> & { role?: string }
+      >(`/companies/${facilityId}/patients/bulk-delete`, { patientIds, reason, force });
+      return data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, "Bulk delete failed"));
     }
   },
 );
@@ -1397,6 +1452,34 @@ const patientsSlice = createSlice({
         updateAuthRole(s, a);
       })
       .addCase(updatePatient.rejected, fail);
+
+    b.addCase(deletePatient.pending, (s) => {
+      s.saving = true;
+    })
+      .addCase(deletePatient.fulfilled, (s, a) => {
+        s.saving = false;
+        s.message = (a.payload as any).message || "Patient deleted";
+        const deletedId = (a.payload as any).patientId;
+        s.list = s.list.filter((p) => p._id !== deletedId);
+        if (s.current && s.current._id === deletedId) s.current = null;
+        updateAuthRole(s, a);
+      })
+      .addCase(deletePatient.rejected, fail);
+
+    b.addCase(bulkDeletePatients.pending, (s) => {
+      s.saving = true;
+    })
+      .addCase(bulkDeletePatients.fulfilled, (s, a) => {
+        s.saving = false;
+        const { results, deletedCount } = (a.payload as any).data || { results: [], deletedCount: 0 };
+        s.message = `${deletedCount} patient${deletedCount === 1 ? "" : "s"} deleted`;
+        const deletedIds = new Set(
+          (results as BulkDeletePatientsResultRow[]).filter((r) => r.success).map((r) => r.patientId),
+        );
+        s.list = s.list.filter((p) => !deletedIds.has(String(p._id)));
+        updateAuthRole(s, a);
+      })
+      .addCase(bulkDeletePatients.rejected, fail);
 
     b.addCase(addPatientHistory.fulfilled, (s, a) => {
       s.saving = false;

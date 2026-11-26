@@ -4,19 +4,14 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import Link from "@/components/access/guarded-link";
 import {
   CalendarClock,
-  Loader2,
   Plus,
   Phone,
   Trash2,
   Building2,
-  Moon,
   Check,
   ChevronDown,
   Search,
-  Calendar,
   Clock,
-  ChevronLeft,
-  ChevronRight,
   LayoutGrid,
   GripHorizontal,
 } from "lucide-react";
@@ -40,6 +35,12 @@ import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoa
 
 import { Can } from "@/components/access/can";
 import { useAccess } from "@/hooks/useAccess";
+import {
+  CustomDropdown,
+  CustomPopupDatePicker,
+  UserAvatar,
+} from "@/components/ui/items";
+
 function personName(user: unknown): string {
   if (!user || typeof user === "string") return "Staff";
   const u = user as { firstName?: string; lastName?: string; email?: string };
@@ -52,12 +53,6 @@ function getUserId(user: unknown): string {
   if (typeof user === "string") return user;
   const u = user as { id?: string; _id?: string };
   return String(u.id || u._id || "");
-}
-
-function getProfilePicture(user: unknown): string | undefined {
-  if (!user || typeof user === "string") return undefined;
-  const u = user as { profilePicture?: string; avatar?: string };
-  return u.profilePicture || u.avatar;
 }
 
 function getStaffDetails(user: unknown) {
@@ -75,146 +70,6 @@ function getStaffDetails(user: unknown) {
     specialty: u.specialty || "",
     title: u.title || "",
   };
-}
-
-function UserAvatar({
-  user,
-  size = "sm",
-}: {
-  user: unknown;
-  size?: "sm" | "md";
-}) {
-  const name = personName(user);
-  const pic = getProfilePicture(user);
-  const initials = name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-
-  const dim = size === "md" ? "h-8 w-8 text-xs" : "h-6 w-6 text-[10px]";
-
-  return (
-    <div
-      className={`flex ${dim} shrink-0 items-center justify-center overflow-hidden rounded-lg font-bold`}
-      style={{ backgroundColor: "rgba(0,0,0,0.06)", color: PRIMARY_COLOR }}
-    >
-      {pic ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={pic} alt={name} className="h-full w-full object-cover" />
-      ) : (
-        initials || "?"
-      )}
-    </div>
-  );
-}
-
-function CustomDropdown({
-  label,
-  value,
-  options,
-  onChange,
-  placeholder = "Select...",
-  isDark,
-  colors,
-  border,
-}: {
-  label?: string;
-  value: string;
-  options: { label: string; value: string }[];
-  onChange: (val: string) => void;
-  placeholder?: string;
-  isDark: boolean;
-  colors: any;
-  border: string;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const selectedOption = options.find((o) => o.value === value);
-
-  return (
-    <div className="relative flex flex-col gap-1.5" ref={dropdownRef}>
-      {label && (
-        <label className="text-xs font-semibold opacity-70">{label}</label>
-      )}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none transition shadow-none"
-        style={{
-          backgroundColor: colors.shadeBgSecond || "transparent",
-          color: colors.text,
-          borderColor: border,
-        }}
-      >
-        <span
-          className={
-            selectedOption ? "font-medium truncate" : "opacity-40 truncate"
-          }
-        >
-          {selectedOption ? selectedOption.label : placeholder}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 opacity-60 transition-transform shrink-0 ml-2 ${
-            isOpen ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-      {isOpen && (
-        <div
-          className={`absolute top-full left-0 z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border shadow-lg ${
-            isDark ? "border-white/20 bg-[#1e1e1e]" : "border-black/15 bg-white"
-          }`}
-        >
-          {options.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold transition hover:opacity-80"
-                style={{
-                  backgroundColor: isSelected
-                    ? isDark
-                      ? "rgba(255,255,255,0.08)"
-                      : "rgba(0,0,0,0.05)"
-                    : "transparent",
-                  color: colors.text,
-                }}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && (
-                  <Check
-                    className="h-3.5 w-3.5 shrink-0 ml-2"
-                    style={{ color: PRIMARY_COLOR }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function SearchableMemberDropdown({
@@ -384,172 +239,6 @@ function SearchableMemberDropdown({
   );
 }
 
-function CustomPopupDatePicker({
-  label,
-  value,
-  onChange,
-  border,
-  colors,
-  isDark,
-}: {
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  border: string;
-  colors: any;
-  isDark: boolean;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const parsedDate = value ? new Date(value) : new Date();
-  const [currentMonth, setCurrentMonth] = useState(parsedDate.getMonth());
-  const [currentYear, setCurrentYear] = useState(parsedDate.getFullYear());
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
-  const handleSelectDay = (day: number) => {
-    const mStr = String(currentMonth + 1).padStart(2, "0");
-    const dStr = String(day).padStart(2, "0");
-    onChange(`${currentYear}-${mStr}-${dStr}`);
-    setIsOpen(false);
-  };
-
-  return (
-    <div className="relative flex flex-col gap-1.5" ref={containerRef}>
-      <label className="text-xs font-semibold opacity-70">{label}</label>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm transition text-left shadow-none"
-        style={{
-          backgroundColor: colors.shadeBgSecond,
-          borderColor: border,
-          color: colors.text,
-        }}
-      >
-        <div className="flex items-center gap-2 truncate">
-          <Calendar size={15} className="opacity-50 shrink-0" />
-          <span
-            className={value ? "font-medium text-xs" : "text-xs opacity-40"}
-          >
-            {value || "Select date..."}
-          </span>
-        </div>
-        <ChevronDown size={14} className="opacity-50 shrink-0" />
-      </button>
-
-      {isOpen && (
-        <div
-          className={`absolute top-full left-0 z-50 mt-1.5 w-72 rounded-2xl border p-4 shadow-lg ${
-            isDark ? "border-white/20 bg-[#1e1e1e]" : "border-black/15 bg-white"
-          }`}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (currentMonth === 0) {
-                  setCurrentMonth(11);
-                  setCurrentYear((y) => y - 1);
-                } else {
-                  setCurrentMonth((m) => m - 1);
-                }
-              }}
-              className="rounded-lg p-1.5 hover:opacity-80 border shadow-none"
-              style={{ borderColor: border }}
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <span className="text-xs font-bold">
-              {monthNames[currentMonth]} {currentYear}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                if (currentMonth === 11) {
-                  setCurrentMonth(0);
-                  setCurrentYear((y) => y + 1);
-                } else {
-                  setCurrentMonth((m) => m + 1);
-                }
-              }}
-              className="rounded-lg p-1.5 hover:opacity-80 border shadow-none"
-              style={{ borderColor: border }}
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold opacity-50 mb-2">
-            <span>Su</span>
-            <span>Mo</span>
-            <span>Tu</span>
-            <span>We</span>
-            <span>Th</span>
-            <span>Fr</span>
-            <span>Sa</span>
-          </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs">
-            {Array.from({ length: firstDayIndex }).map((_, i) => (
-              <div key={`empty-${i}`} />
-            ))}
-            {Array.from({ length: daysInMonth }).map((_, i) => {
-              const day = i + 1;
-              const mStr = String(currentMonth + 1).padStart(2, "0");
-              const dStr = String(day).padStart(2, "0");
-              const dateStr = `${currentYear}-${mStr}-${dStr}`;
-              const isSelected = value === dateStr;
-
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => handleSelectDay(day)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl font-semibold transition hover:opacity-80 mx-auto shadow-none"
-                  style={{
-                    backgroundColor: isSelected ? PRIMARY_COLOR : "transparent",
-                    color: isSelected ? "#fff" : colors.text,
-                  }}
-                >
-                  {day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function CustomPopupTimePicker({
   label,
   value,
@@ -582,7 +271,7 @@ function CustomPopupTimePicker({
   }, []);
 
   const hours = Array.from({ length: 24 }, (_, i) =>
-    String(i).padStart(2, "0")
+    String(i).padStart(2, "0"),
   );
   const minutes = ["00", "15", "30", "45"];
 
@@ -734,10 +423,11 @@ export default function RosterPage() {
   const { can } = useAccess();
 
   const { activeFacilityId, activeFacility, members } = useAppSelector(
-    (s) => s.facilities
+    (s) => s.facilities,
   );
   const { shifts, shiftsLoading, onCall, onCallLoading, saving } =
     useAppSelector((s) => s.staff);
+  const { user } = useAppSelector((s) => s.auth);
 
   const [tab, setTab] = useState<"roster" | "oncall">("roster");
   // Default to timetable view
@@ -818,7 +508,7 @@ export default function RosterPage() {
   const handleCardDragStart = (
     e: React.DragEvent,
     id: string,
-    type: "shift" | "oncall"
+    type: "shift" | "oncall",
   ) => {
     if (!canManage) return;
     e.stopPropagation();
@@ -828,7 +518,7 @@ export default function RosterPage() {
 
   const handleCardDropOnDay = async (
     e: React.DragEvent,
-    targetDate: string
+    targetDate: string,
   ) => {
     if (!canManage || !activeFacilityId) return;
     e.preventDefault();
@@ -841,8 +531,8 @@ export default function RosterPage() {
       if (type === "shift") {
         setLocalShifts((prev) =>
           prev.map((s) =>
-            String(s._id || s.id) === id ? { ...s, date: targetDate } : s
-          )
+            String(s._id || s.id) === id ? { ...s, date: targetDate } : s,
+          ),
         );
 
         await dispatch(
@@ -850,7 +540,7 @@ export default function RosterPage() {
             facilityId: activeFacilityId,
             shiftId: id,
             payload: { date: targetDate },
-          })
+          }),
         ).unwrap();
         dispatch(fetchShifts({ facilityId: activeFacilityId }));
       } else if (type === "oncall") {
@@ -861,7 +551,7 @@ export default function RosterPage() {
           const diffMs = oldEnd.getTime() - oldStart.getTime();
 
           const newStart = new Date(
-            `${targetDate}T${oldStart.toTimeString().slice(0, 5)}`
+            `${targetDate}T${oldStart.toTimeString().slice(0, 5)}`,
           );
           const newEnd = new Date(newStart.getTime() + diffMs);
 
@@ -873,8 +563,8 @@ export default function RosterPage() {
                     startAt: newStart.toISOString(),
                     endAt: newEnd.toISOString(),
                   }
-                : r
-            )
+                : r,
+            ),
           );
 
           await dispatch(
@@ -885,7 +575,7 @@ export default function RosterPage() {
                 startAt: newStart.toISOString(),
                 endAt: newEnd.toISOString(),
               },
-            })
+            }),
           ).unwrap();
           dispatch(fetchOnCall({ facilityId: activeFacilityId }));
         }
@@ -893,7 +583,7 @@ export default function RosterPage() {
     } catch (err: unknown) {
       notify(
         typeof err === "string" ? err : "Failed to update item date",
-        true
+        true,
       );
       dispatch(fetchShifts({ facilityId: activeFacilityId }));
       dispatch(fetchOnCall({ facilityId: activeFacilityId }));
@@ -937,7 +627,7 @@ export default function RosterPage() {
             department: shiftForm.department || undefined,
             notes: shiftForm.notes || undefined,
           },
-        })
+        }),
       ).unwrap();
       notify("Shift scheduled");
       setShowForm(false);
@@ -963,7 +653,7 @@ export default function RosterPage() {
             phoneOverride: onCallForm.phoneOverride || undefined,
             notes: onCallForm.notes || undefined,
           },
-        })
+        }),
       ).unwrap();
       notify("On-call assigned");
       setShowForm(false);
@@ -973,7 +663,8 @@ export default function RosterPage() {
     }
   };
 
-  const currentUserId = user?._id ? String(user._id) : "";
+  const currentUserId =
+    user?._id || user?.id ? String(user._id || user.id) : "";
 
   const filteredShifts = useMemo(() => {
     if (scopeFilter === "my" && currentUserId) {
@@ -1405,30 +1096,34 @@ export default function RosterPage() {
                         {s.status}
                       </span>
                       {canManage && (
-                        <Can perm="staff.write"><button
-                          type="button"
-                          title="Delete"
-                          onClick={async () => {
-                            if (!activeFacilityId) return;
-                            try {
-                              await dispatch(
-                                deleteShift({
-                                  facilityId: activeFacilityId,
-                                  shiftId: s._id || s.id!,
-                                })
-                              ).unwrap();
-                              notify("Shift removed");
-                            } catch (err: unknown) {
-                              notify(
-                                typeof err === "string" ? err : "Delete failed",
-                                true
-                              );
-                            }
-                          }}
-                          className="rounded-lg p-2 text-red-500 hover:opacity-80 shadow-none"
-                        >
-                          <Trash2 size={14} />
-                        </button></Can>
+                        <Can perm="staff.write">
+                          <button
+                            type="button"
+                            title="Delete"
+                            onClick={async () => {
+                              if (!activeFacilityId) return;
+                              try {
+                                await dispatch(
+                                  deleteShift({
+                                    facilityId: activeFacilityId,
+                                    shiftId: s._id || s.id!,
+                                  }),
+                                ).unwrap();
+                                notify("Shift removed");
+                              } catch (err: unknown) {
+                                notify(
+                                  typeof err === "string"
+                                    ? err
+                                    : "Delete failed",
+                                  true,
+                                );
+                              }
+                            }}
+                            className="rounded-lg p-2 text-red-500 hover:opacity-80 shadow-none"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </Can>
                       )}
                     </div>
                   </li>
@@ -1456,7 +1151,7 @@ export default function RosterPage() {
                 const d = new Date(dateKey);
                 const dayShifts = filteredShifts.filter(
                   (s) =>
-                    new Date(s.date).toISOString().split("T")[0] === dateKey
+                    new Date(s.date).toISOString().split("T")[0] === dateKey,
                 );
 
                 return (
@@ -1623,13 +1318,13 @@ export default function RosterPage() {
                                 deleteOnCall({
                                   facilityId: activeFacilityId,
                                   onCallId: r._id || r.id!,
-                                })
+                                }),
                               ).unwrap();
                               notify("On-call removed");
                             } catch (err: unknown) {
                               notify(
                                 typeof err === "string" ? err : "Delete failed",
-                                true
+                                true,
                               );
                             }
                           }}

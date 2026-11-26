@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { AlertTriangle, Building2, CheckCircle2, Loader2, ShieldCheck, Wallet, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  Building2,
+  CheckCircle2,
+  Loader2,
+  ShieldCheck,
+  Wallet,
+  XCircle,
+} from "lucide-react";
 import api from "@/api/services";
 import { formatMoney } from "@/constants/currencies";
 
@@ -42,7 +50,17 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Center({ icon: Icon, tone, title, hint }: { icon: any; tone: string; title: string; hint?: string }) {
+function Center({
+  icon: Icon,
+  tone,
+  title,
+  hint,
+}: {
+  icon: any;
+  tone: string;
+  title: string;
+  hint?: string;
+}) {
   return (
     <div className="space-y-3 py-6 text-center">
       <Icon size={44} className="mx-auto" style={{ color: tone }} />
@@ -52,7 +70,7 @@ function Center({ icon: Icon, tone, title, hint }: { icon: any; tone: string; ti
   );
 }
 
-export default function PublicPayPage() {
+function PublicPayContent() {
   const params = useParams<{ token: string }>();
   const token = String(params?.token ?? "");
 
@@ -67,18 +85,27 @@ export default function PublicPayPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await api.get(`/public/billing/pay/${encodeURIComponent(token)}`);
+      const res = await api.get(
+        `/public/billing/pay/${encodeURIComponent(token)}`,
+      );
       setView(res.data.data);
     } catch (e: any) {
       setView(null);
-      setLoadError(e?.response?.data?.message || "This payment link isn't working. Double-check the QR code or ask the front desk for a new one.");
+      setLoadError(
+        e?.response?.data?.message ||
+          "This payment link isn't working. Double-check the QR code or ask the front desk for a new one.",
+      );
     } finally {
       setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
-    if (token) load();
+    if (token) {
+      load();
+    } else {
+      setLoading(false);
+    }
   }, [token, load]);
 
   const pay = async () => {
@@ -86,7 +113,10 @@ export default function PublicPayPage() {
     setStarting(true);
     setStartError(null);
     try {
-      const res = await api.post(`/public/billing/pay/${encodeURIComponent(token)}/initialize`, { email: email.trim() });
+      const res = await api.post(
+        `/public/billing/pay/${encodeURIComponent(token)}/initialize`,
+        { email: email.trim() },
+      );
       const authorizationUrl = res.data?.data?.authorizationUrl;
       if (authorizationUrl) {
         window.location.href = authorizationUrl; // hand off to Paystack's own checkout
@@ -95,7 +125,10 @@ export default function PublicPayPage() {
         setStarting(false);
       }
     } catch (e: any) {
-      setStartError(e?.response?.data?.message || "Could not start the payment. Please try again.");
+      setStartError(
+        e?.response?.data?.message ||
+          "Could not start the payment. Please try again.",
+      );
       setStarting(false);
     }
   };
@@ -111,7 +144,12 @@ export default function PublicPayPage() {
   if (!view) {
     return (
       <Shell>
-        <Center icon={XCircle} tone="#ef4444" title="Link not found" hint={loadError ?? undefined} />
+        <Center
+          icon={XCircle}
+          tone="#ef4444"
+          title="Link not found"
+          hint={loadError ?? undefined}
+        />
       </Shell>
     );
   }
@@ -126,21 +164,45 @@ export default function PublicPayPage() {
       </div>
 
       {view.status === "void" ? (
-        <Center icon={XCircle} tone="#ef4444" title="This bill was cancelled" hint="There's nothing to pay here. If you think this is a mistake, please check with the front desk." />
+        <Center
+          icon={XCircle}
+          tone="#ef4444"
+          title="This bill was cancelled"
+          hint="There's nothing to pay here. If you think this is a mistake, please check with the front desk."
+        />
       ) : view.status === "paid" ? (
-        <Center icon={CheckCircle2} tone="#22c55e" title="Already fully paid" hint={`${view.invoiceNumber ? `${view.invoiceNumber} · ` : ""}${formatMoney(view.amountPaid, cur)} paid in full.`} />
+        <Center
+          icon={CheckCircle2}
+          tone="#22c55e"
+          title="Already fully paid"
+          hint={`${view.invoiceNumber ? `${view.invoiceNumber} · ` : ""}${formatMoney(view.amountPaid, cur)} paid in full.`}
+        />
       ) : view.linkExpired ? (
-        <Center icon={AlertTriangle} tone="#f59e0b" title="This link has expired" hint="Ask the front desk for a new QR code to finish payment." />
+        <Center
+          icon={AlertTriangle}
+          tone="#f59e0b"
+          title="This link has expired"
+          hint="Ask the front desk for a new QR code to finish payment."
+        />
       ) : !view.payable ? (
-        <Center icon={AlertTriangle} tone="#f59e0b" title="This bill can't be paid right now" hint="Please check with the front desk." />
+        <Center
+          icon={AlertTriangle}
+          tone="#f59e0b"
+          title="This bill can't be paid right now"
+          hint="Please check with the front desk."
+        />
       ) : (
         <div className="space-y-5">
           <div className="text-center">
             <p className="text-xs text-white/50">
               {view.patientFirstName ? `Hi ${view.patientFirstName} — ` : ""}
-              {view.invoiceNumber ? `invoice ${view.invoiceNumber}` : "your bill"}
+              {view.invoiceNumber
+                ? `invoice ${view.invoiceNumber}`
+                : "your bill"}
             </p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{formatMoney(view.balance, cur)}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">
+              {formatMoney(view.balance, cur)}
+            </p>
             <p className="mt-1 text-[11px] text-white/40">
               {view.amountPaid > 0
                 ? `${formatMoney(view.amountPaid, cur)} already paid of ${formatMoney(view.total, cur)}`
@@ -149,7 +211,10 @@ export default function PublicPayPage() {
             {view.departments.length > 0 && (
               <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
                 {view.departments.map((d) => (
-                  <span key={d} className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] capitalize text-white/70">
+                  <span
+                    key={d}
+                    className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] capitalize text-white/70"
+                  >
                     {d.replace(/_/g, " ")}
                   </span>
                 ))}
@@ -158,7 +223,9 @@ export default function PublicPayPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-white/50">Email (for your receipt)</label>
+            <label className="mb-1.5 block text-[11px] font-medium text-white/50">
+              Email (for your receipt)
+            </label>
             <input
               type="email"
               inputMode="email"
@@ -172,7 +239,9 @@ export default function PublicPayPage() {
           </div>
 
           {startError && (
-            <p className="rounded-xl bg-red-500/10 px-3 py-2.5 text-[11px] leading-relaxed text-red-400">{startError}</p>
+            <p className="rounded-xl bg-red-500/10 px-3 py-2.5 text-[11px] leading-relaxed text-red-400">
+              {startError}
+            </p>
           )}
 
           <button
@@ -181,15 +250,34 @@ export default function PublicPayPage() {
             disabled={starting || !EMAIL_RE.test(email.trim())}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-primary,#29AB29)] px-5 py-3.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {starting ? <Loader2 size={16} className="animate-spin" /> : <Wallet size={16} />}
+            {starting ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Wallet size={16} />
+            )}
             {starting ? "Starting payment…" : "Pay with Paystack"}
           </button>
 
           <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-white/30">
-            <ShieldCheck size={12} /> You'll be taken to Paystack's secure checkout to finish paying.
+            <ShieldCheck size={12} /> You'll be taken to Paystack's secure
+            checkout to finish paying.
           </p>
         </div>
       )}
     </Shell>
+  );
+}
+
+export default function PublicPayPage() {
+  return (
+    <Suspense
+      fallback={
+        <Shell>
+          <Center icon={Loader2} tone="#ffffff80" title="Loading your bill…" />
+        </Shell>
+      }
+    >
+      <PublicPayContent />
+    </Suspense>
   );
 }

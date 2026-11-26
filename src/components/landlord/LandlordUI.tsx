@@ -139,8 +139,10 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: "#ef4444",
   trialing: "#3b82f6",
   active: "#22c55e",
-  read_only: "#f59e0b",
-  locked: "#ef4444",
+  grace_period: "#f59e0b",
+  read_only: "#f97316",
+  purged: "#ef4444",
+  locked: "#ef4444", // kept for any lingering reference to the old lifecycle naming
   suspended: "#ef4444",
 };
 

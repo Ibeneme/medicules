@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import api, { getErrorMessage, type ApiSuccess } from "../services";
 import type { QueryUsersParams, UpdateProfilePayload, User } from "../types";
+import { logout } from "./authSlice";
 
 /* ── state ─────────────────────────────────────────────────── */
 export interface NotificationPreferences {
@@ -74,9 +75,13 @@ export const uploadProfilePicture = createAsyncThunk(
     try {
       const form = new FormData();
       form.append("file", file);
-      const { data } = await api.post<ApiSuccess<User>>("/users/me/profile-picture", form, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const { data } = await api.post<ApiSuccess<User>>(
+        "/users/me/profile-picture",
+        form,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        },
+      );
       return data;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, "Failed to upload image"));
@@ -89,10 +94,14 @@ export const fetchNotificationPreferences = createAsyncThunk(
   "users/fetchNotificationPreferences",
   async (_, { rejectWithValue }) => {
     try {
-      const { data } = await api.get<ApiSuccess<NotificationPreferences>>("/users/me/notification-preferences");
+      const { data } = await api.get<ApiSuccess<NotificationPreferences>>(
+        "/users/me/notification-preferences",
+      );
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Failed to load notification preferences"));
+      return rejectWithValue(
+        getErrorMessage(err, "Failed to load notification preferences"),
+      );
     }
   },
 );
@@ -102,10 +111,15 @@ export const updateNotificationPreferences = createAsyncThunk(
   "users/updateNotificationPreferences",
   async (payload: Partial<NotificationPreferences>, { rejectWithValue }) => {
     try {
-      const { data } = await api.put<ApiSuccess<NotificationPreferences>>("/users/me/notification-preferences", payload);
+      const { data } = await api.put<ApiSuccess<NotificationPreferences>>(
+        "/users/me/notification-preferences",
+        payload,
+      );
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Failed to update notification preferences"));
+      return rejectWithValue(
+        getErrorMessage(err, "Failed to update notification preferences"),
+      );
     }
   },
 );
@@ -118,7 +132,9 @@ export const unsubscribeEmails = createAsyncThunk(
       const { data } = await api.post<ApiSuccess<void>>("/users/me/unsubscribe");
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Failed to unsubscribe from emails"));
+      return rejectWithValue(
+        getErrorMessage(err, "Failed to unsubscribe from emails"),
+      );
     }
   },
 );
@@ -172,7 +188,10 @@ export const adminUpdateUser = createAsyncThunk(
     { rejectWithValue },
   ) => {
     try {
-      const { data } = await api.patch<ApiSuccess<User>>(`/users/${id}`, payload);
+      const { data } = await api.patch<ApiSuccess<User>>(
+        `/users/${id}`,
+        payload,
+      );
       return data;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, "Failed to update user"));
@@ -203,6 +222,19 @@ const usersSlice = createSlice({
       state.loading = false;
       state.error = (action.payload as string) || "Request failed";
     };
+
+    const resetUserOnLogout = (state: UsersState) => {
+      state.loading = false;
+      state.me = null;
+      state.selected = null;
+      state.notificationPreferences = null;
+      state.error = null;
+      state.message = null;
+    };
+
+    builder
+      .addCase(logout.fulfilled, resetUserOnLogout)
+      .addCase(logout.rejected, resetUserOnLogout);
 
     builder
       .addCase(fetchMe.pending, pending)
@@ -243,7 +275,8 @@ const usersSlice = createSlice({
       .addCase(updateNotificationPreferences.fulfilled, (state, action) => {
         state.loading = false;
         state.notificationPreferences = action.payload.data;
-        state.message = action.payload.message ?? "Notification preferences saved";
+        state.message =
+          action.payload.message ?? "Notification preferences saved";
       })
       .addCase(updateNotificationPreferences.rejected, rejected);
 
@@ -251,7 +284,8 @@ const usersSlice = createSlice({
       .addCase(unsubscribeEmails.pending, pending)
       .addCase(unsubscribeEmails.fulfilled, (state, action) => {
         state.loading = false;
-        state.message = action.payload.message ?? "Successfully unsubscribed from emails";
+        state.message =
+          action.payload.message ?? "Successfully unsubscribed from emails";
       })
       .addCase(unsubscribeEmails.rejected, rejected);
 

@@ -211,7 +211,18 @@ export type ApiErrorBody = {
   /** present on the Payment Gating 402s — see lib/billing/paymentGate.ts for the full `gate` shape */
   code?: string;
   gate?: unknown;
+  /** present on 409s from patients.service.ts#deletePatient when `force` wasn't set (code: "PATIENT_HAS_ACTIVE_RECORDS") */
+  blockers?: string[];
 };
+
+/** Pulls the backend's `blockers` string list (deletion-safety warnings) off an axios error response, when present. */
+export function getErrorBlockers(err: unknown): string[] | undefined {
+  if (axios.isAxiosError(err)) {
+    const body = err.response?.data as ApiErrorBody | undefined;
+    return body?.blockers;
+  }
+  return undefined;
+}
 
 /** Pulls the backend's `code` field (e.g. "PAYMENT_REQUIRED", "CONSULTATION_EXPIRED", "VITALS_STALE")
  *  off an axios error response, when present, so callers can branch on it instead of just the message. */

@@ -1,0 +1,105 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { defaultLocale, isLocale } from "@/i18n/config";
+
+/**
+ * Top-level routes that live OUTSIDE the `[lang]` folder (app/dashboard/*, app/landlord/*)
+ * rather than under app/[lang]/*. These must never be locale-rewritten/redirected, or they get
+ * rewritten to e.g. /en/landlord/login — which matches nothing (landlord/login only exists at
+ * the top level, not nested under [lang]) and falls through to app/[lang]/[...rest]'s
+ * notFound(), producing the marketing site's branded 404 page instead of the real route.
+ *
+ * Originally only "/dashboard" was excepted here (see the dashboard-404 fix below) — "/landlord"
+ * hit exactly the same bug and is now excepted too.
+ *
+ * IMPORTANT: "/auth", "/login", "/get-started", "/telehealth", "/forgot-password" and
+ * "/reset-password" must NOT be in this list. Unlike /dashboard and /landlord, those pages live
+ * UNDER app/[lang]/(auth)/* and app/[lang]/telehealth/* — they need the locale rewrite
+ * (/get-started -> /en/get-started) to resolve at all. Skipping the rewrite for them makes Next
+ * treat the first path segment ("get-started") as the `[lang]` param itself, isLocale() rejects
+ * it, and LangLayout 404s — this is the exact bug that put them here before; don't re-add them.
+ *
+ * Kept in sync with the route list components/main/ConditionalLayout.tsx already uses to decide
+ * which paths get marketing chrome — add a new top-level (non-[lang]) route to both places
+ * together.
+ */
+const STATIC_ROOTS = ["/dashboard", "/landlord"];
+
+/**
+ * Baseline security headers (CSP, frame-ancestors, etc.) — applied here rather than in a
+ * separate middleware.ts, since Next.js 16 only allows one of middleware.ts/proxy.ts and this
+ * project already uses proxy.ts.
+ *
+ * Deliberately moderate, not a hard lock-down:
+ *  - script-src/style-src keep 'unsafe-inline' because Next.js's own hydration bootstrap and a
+ *    lot of this app's inline `style={{...}}` usage depend on it; a nonce-based setup would be a
+ *    bigger, riskier change than "add security headers" should be.
+ *  - script-src/frame-src/connect-src explicitly allow Paystack's domains —
+ *    components/landing-page/pricing/pricing.tsx injects https://js.paystack.co/v1/inline.js for
+ *    the inline checkout widget; without this the CSP would silently break every payment flow.
+ *  - frame-src/img-src allow `blob:` — components/ui/ResultFilePreviews.tsx and the consultation
+ *    attachment preview render uploaded files via blob: object URLs before they're saved.
+ *  - Permissions-Policy only locks down geolocation (unused anywhere in this codebase) —
+ *    NOT camera/microphone, since components/telemedicine/TelehealthRoom.tsx calls
+ *    getUserMedia() directly for video consultations and blocking those would silently break
+ *    telehealth.
+ *
+ * I couldn't run a real Next.js build in this sandbox, so this is reviewed-but-unbuilt: after
+ * merging, load a few pages (dashboard, patient attachments, pricing/checkout, telehealth) with
+ * devtools open and check the console for CSP violations before relying on this in production.
+ */
+const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5009";
+
+function csp() {
+    return [
+        `default-src 'self'`,
+        `script-src 'self' 'unsafe-inline' https://js.paystack.co`,
+        `style-src 'self' 'unsafe-inline'`,
+        `img-src 'self' data: blob: https:`,
+        `font-src 'self' data:`,
+        `connect-src 'self' ${API_ORIGIN} ws: wss: https://api.paystack.co`,
+        `frame-src 'self' blob: https://checkout.paystack.com https://js.paystack.co`,
+        `media-src 'self' blob:`,
+        `object-src 'none'`,
+        `base-uri 'self'`,
+        `frame-ancestors 'none'`,
+    ].join("; ");
+}
+
+function withSecurityHeaders(res: NextResponse) {
+    res.headers.set("Content-Security-Policy", csp());
+    res.headers.set("X-Content-Type-Options", "nosniff");
+    res.headers.set("X-Frame-Options", "DENY");
+    res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.headers.set("Permissions-Policy", "geolocation=()");
+    return res;
+}
+
+/**
+ * FIX dashboard 404 (and now landlord 404):
+ * Old code rewrote /dashboard -> /en/dashboard, but pages are at app/dashboard
+ * (not app/[lang]/dashboard). Skipping the rewrite fixes the 404. Same reasoning extended to
+ * every path in STATIC_ROOTS.
+ */
+export function proxy(request: NextRequest) {
+    const { pathname } = request.nextUrl;
+    const first = pathname.split("/")[1];
+
+    if (STATIC_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`))) {
+        return withSecurityHeaders(NextResponse.next());
+    }
+
+    if (first === defaultLocale) {
+        const url = request.nextUrl.clone();
+        url.pathname = pathname.slice(first.length + 1) || "/";
+        return withSecurityHeaders(NextResponse.redirect(url, 308));
+    }
+    if (isLocale(first)) return withSecurityHeaders(NextResponse.next());
+
+    const url = request.nextUrl.clone();
+    url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+    return withSecurityHeaders(NextResponse.rewrite(url));
+}
+
+export const config = {
+    matcher: ["/((?!_next|api|.*\\..*).*)"],
+};

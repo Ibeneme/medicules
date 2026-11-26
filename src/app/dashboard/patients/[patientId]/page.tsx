@@ -62,6 +62,7 @@ import {
   removeFromFamilyGroup,
   fetchPatientConsultations as fetchConsultations,
   removeConsultation,
+  deletePatient,
 } from "@/api/slices";
 import { useTheme } from "@/contexts/theme-context";
 import { PRIMARY_COLOR, getUI } from "@/constants/colors";
@@ -1911,6 +1912,65 @@ export default function PatientDetailPage() {
             >
               <Edit3 size={13} /> Edit Patient
             </button></Can>
+            <Can perm="patients.delete">
+              <button
+                type="button"
+                onClick={() =>
+                  askConfirm({
+                    title: "Delete patient?",
+                    message: `${current ? `${current.firstName} ${current.lastName}` : "This patient"} will be removed from the directory. This cannot be undone.`,
+                    confirmLabel: "Delete patient",
+                    tone: "danger",
+                    onConfirm: async () => {
+                      try {
+                        const res = await dispatch(
+                          deletePatient({ facilityId, patientId })
+                        );
+                        if (deletePatient.fulfilled.match(res)) {
+                          notify("Patient deleted");
+                          router.push("/dashboard/patients");
+                        } else {
+                          const payload = res.payload as
+                            | { message?: string; code?: string; blockers?: string[] }
+                            | undefined;
+                          if (payload?.code === "PATIENT_HAS_ACTIVE_RECORDS" && payload.blockers?.length) {
+                            askConfirm({
+                              title: "Delete anyway?",
+                              message: `This patient has active records: ${payload.blockers.join("; ")}. Delete anyway? This cannot be undone.`,
+                              confirmLabel: "Delete anyway",
+                              tone: "danger",
+                              onConfirm: async () => {
+                                try {
+                                  const forced = await dispatch(
+                                    deletePatient({ facilityId, patientId, force: true })
+                                  );
+                                  if (deletePatient.fulfilled.match(forced)) {
+                                    notify("Patient deleted");
+                                    router.push("/dashboard/patients");
+                                  } else {
+                                    notify(errText((forced.payload as any)?.message, "Failed to delete patient"), true);
+                                  }
+                                } catch (e: unknown) {
+                                  notify(errText(e, "Failed to delete patient"), true);
+                                }
+                              },
+                            });
+                          } else {
+                            notify(payload?.message || "Failed to delete patient", true);
+                          }
+                        }
+                      } catch (e: unknown) {
+                        notify(errText(e, "Failed to delete patient"), true);
+                      }
+                    },
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 outline-none focus:outline-none"
+                style={{ backgroundColor: "#dc2626" }}
+              >
+                <Trash2 size={13} /> Delete
+              </button>
+            </Can>
             <span
               className="rounded-full px-3 py-1.5 text-[11px] font-medium"
               style={{ backgroundColor: ui.card }}

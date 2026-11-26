@@ -58,6 +58,11 @@ export const ROUTE_RULES: Rule[] = [
   r(new RegExp(`${D}workspace/?$`), null),
   r(new RegExp(`${D}workspace/create/?$`), null),
   r(new RegExp(`${D}workspace/subscriptions`), null),
+  // This facility's own SaaS plan/billing (switch/renew/payment history) — an administrative
+  // concern, same gate as the other facility-wide admin screens above.
+  r(new RegExp(`${D}subscription(?:/|$)`), "settings.manage"),
+  // Old path — now just a client-side redirect to /dashboard/subscription (see that page).
+  r(new RegExp(`${D}subscribe(?:/|$)`), "settings.manage"),
 
   /* ── overview ── */
   r(new RegExp(`${D}dashboard(?:/|$)`), "dashboard.view"),

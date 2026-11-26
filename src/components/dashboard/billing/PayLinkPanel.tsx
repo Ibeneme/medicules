@@ -31,7 +31,7 @@ export default function PayLinkPanel({ invoiceId, payable }: { invoiceId: string
     if (!link) return setQr(null);
     const gen = ++generation.current;
     QRCode.toDataURL(link.url, { width: 280, margin: 1 })
-      .then((dataUrl) => {
+      .then((dataUrl: any) => {
         if (generation.current === gen) setQr(dataUrl);
       })
       .catch(() => {

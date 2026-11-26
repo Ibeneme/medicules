@@ -79,7 +79,7 @@ export default function AiDiagnosticsPage() {
   const [localError, setLocalError] = useState<string | null>(null);
 
   const dd = { isDark, colors, border };
-  const blocked = !access.enabled || !access.allowed || !access.providerReady;
+  const blocked = !access.enabled || !access.allowed || !access.planHasAi || access.outOfCredits || !access.providerReady;
   const showPregnancy = patient ? patient.gender === "female" : sex === "female";
 
   const submit = () => {

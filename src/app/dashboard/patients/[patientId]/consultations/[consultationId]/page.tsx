@@ -104,7 +104,9 @@ export default function ConsultationDetailPage() {
   const [conDiagnosis, setConDiagnosis] = useState("");
   const [conIcd, setConIcd] = useState("");
   const [conSummary, setConSummary] = useState("");
-  const [conStatus, setConStatus] = useState<"open" | "completed">("open");
+  const [conStatus, setConStatus] = useState<
+    "open" | "completed" | "inview" | "cancelled"
+  >("open");
   const [conDepartment, setConDepartment] = useState("");
 
   // Vitals

@@ -93,7 +93,7 @@ export default function AiInteractionsPage() {
   const [includeAi, setIncludeAi] = useState(true);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const blocked = !access.enabled || !access.allowed;
+  const blocked = !access.enabled || !access.allowed || !access.planHasAi || access.outOfCredits;
   const setRow = (i: number, patch: Partial<Row>) => setRows((r) => r.map((x, k) => (k === i ? { ...x, ...patch } : x)));
 
   const submit = () => {

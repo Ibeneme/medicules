@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { landlordApi } from "@/lib/landlord/landlord-api";
-import { useLandlordUI, Card, PageHeader, Th } from "@/components/landlord/LandlordUI";
+import { useTheme } from "@/contexts/theme-context";
 
 type LogRow = {
   _id: string;
@@ -16,57 +16,107 @@ type LogRow = {
 };
 
 export default function AuditLogsPage() {
-  const ui = useLandlordUI();
+  const { colors } = useTheme();
   const [rows, setRows] = useState<LogRow[]>([]);
 
   useEffect(() => {
-    landlordApi.get("/audit-logs", { params: { limit: 100 } }).then((res) => setRows(res.data.data.rows));
+    landlordApi
+      .get("/audit-logs", { params: { limit: 100 } })
+      .then((res) => setRows(res.data.data.rows));
   }, []);
 
   return (
-    <div>
-      <PageHeader ui={ui} title="Audit Logs" />
-      <Card ui={ui} className="!p-0 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b" style={{ borderColor: ui.border }}>
-              <Th ui={ui}>When</Th>
-              <Th ui={ui}>Actor</Th>
-              <Th ui={ui}>Action</Th>
-              <Th ui={ui}>Target</Th>
-              <Th ui={ui}>Reason</Th>
-              <Th ui={ui}>IP</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r._id} className="border-b" style={{ borderColor: ui.border }}>
-                <td className="whitespace-nowrap px-3 py-2" style={{ color: ui.muted }}>
-                  {new Date(r.createdAt).toLocaleString()}
-                </td>
-                <td className="px-3 py-2">{r.actorEmail}</td>
-                <td className="px-3 py-2">{r.action}</td>
-                <td className="px-3 py-2" style={{ color: ui.muted }}>
-                  {r.targetType ? `${r.targetType}:${r.targetId}` : "—"}
-                </td>
-                <td className="px-3 py-2" style={{ color: ui.muted }}>
-                  {r.reason || "—"}
-                </td>
-                <td className="px-3 py-2" style={{ color: ui.muted }}>
-                  {r.ip}
-                </td>
+    <div
+      className="min-h-screen p-4 md:p-6"
+      style={{ backgroundColor: colors.shadeBgSecond }}
+    >
+      <div className="mx-auto max-w-[1400px] space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: colors.text }}>
+            Audit Logs
+          </h1>
+          <p className="text-sm" style={{ color: colors.text, opacity: 0.5 }}>
+            Every sensitive action taken by a landlord admin, in order.
+          </p>
+        </div>
+
+        <div
+          className="overflow-hidden rounded-2xl"
+          style={{
+            backgroundColor: colors.bg,
+            border: `1px solid ${colors.border}`,
+          }}
+        >
+          <table className="w-full text-sm">
+            <thead>
+              <tr
+                style={{
+                  borderBottom: `1px solid ${colors.border}`,
+                  color: colors.text,
+                  opacity: 0.45,
+                }}
+              >
+                <th className="px-4 py-3 text-left font-medium">When</th>
+                <th className="px-4 py-3 text-left font-medium">Actor</th>
+                <th className="px-4 py-3 text-left font-medium">Action</th>
+                <th className="px-4 py-3 text-left font-medium">Target</th>
+                <th className="px-4 py-3 text-left font-medium">Reason</th>
+                <th className="px-4 py-3 text-left font-medium">IP</th>
               </tr>
-            ))}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-sm" style={{ color: ui.muted }}>
-                  No audit entries yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </Card>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr
+                  key={r._id}
+                  style={{ borderBottom: `1px solid ${colors.border}` }}
+                >
+                  <td
+                    className="whitespace-nowrap px-4 py-2.5"
+                    style={{ color: colors.text, opacity: 0.6 }}
+                  >
+                    {new Date(r.createdAt).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-2.5" style={{ color: colors.text }}>
+                    {r.actorEmail}
+                  </td>
+                  <td className="px-4 py-2.5" style={{ color: colors.text }}>
+                    {r.action}
+                  </td>
+                  <td
+                    className="px-4 py-2.5"
+                    style={{ color: colors.text, opacity: 0.6 }}
+                  >
+                    {r.targetType ? `${r.targetType}:${r.targetId}` : "—"}
+                  </td>
+                  <td
+                    className="px-4 py-2.5"
+                    style={{ color: colors.text, opacity: 0.6 }}
+                  >
+                    {r.reason || "—"}
+                  </td>
+                  <td
+                    className="px-4 py-2.5"
+                    style={{ color: colors.text, opacity: 0.6 }}
+                  >
+                    {r.ip}
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-10 text-center text-sm"
+                    style={{ color: colors.text, opacity: 0.45 }}
+                  >
+                    No audit entries yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

@@ -63,6 +63,7 @@ import { CustomDropdown } from "@/components/ui/items";
 
 import { Can } from "@/components/access/can";
 import { useAccess } from "@/hooks/useAccess";
+
 const MEDICAL_DEPARTMENTS = [
   "Cardiology",
   "Emergency Medicine",
@@ -221,14 +222,16 @@ function LogoCropModal({
           >
             Cancel
           </button>
-          <Can perm="settings.manage"><button
-            type="button"
-            onClick={handleDone}
-            className="rounded-xl px-4 py-2 text-xs font-semibold text-white"
-            style={{ backgroundColor: colors.primary }}
-          >
-            Apply & Save Logo
-          </button></Can>
+          <Can perm="settings.manage">
+            <button
+              type="button"
+              onClick={handleDone}
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-white"
+              style={{ backgroundColor: colors.primary }}
+            >
+              Apply & Save Logo
+            </button>
+          </Can>
         </div>
       </div>
     </div>
@@ -298,7 +301,7 @@ export default function ActiveFacilityPage() {
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [leaveBusy, setLeaveBusy] = useState(false);
   const [selectedMember, setSelectedMember] = useState<FacilityMember | null>(
-    null
+    null,
   );
   const [memberBusy, setMemberBusy] = useState(false);
 
@@ -310,7 +313,6 @@ export default function ActiveFacilityPage() {
     return m?.role || user?.role;
   }, [activeFacility, list, facilityId, user?.role]);
 
-  // permission-based (was: role in FACILITY_ADMIN_ROLES)
   const { can, isOwner: isOwnerByAccess, isSuperAdmin } = useAccess();
   const canMembers = can("members.manage");
   const canSettings = can("settings.manage");
@@ -323,7 +325,7 @@ export default function ActiveFacilityPage() {
       String(
         typeof activeFacOwner === "object"
           ? (activeFacOwner as any)._id || (activeFacOwner as any).id
-          : activeFacOwner
+          : activeFacOwner,
       ) === String(user._id)) ||
     isOwnerByAccess ||
     isSuperAdmin;
@@ -388,6 +390,37 @@ export default function ActiveFacilityPage() {
     }
   }, [current, activeFacility]);
 
+  const currentFacilityPendingInvites: OutgoingInvite[] = useMemo(() => {
+    return outgoingInvites || [];
+  }, [outgoingInvites]);
+
+  const roleOptions = useMemo(
+    () =>
+      FACILITY_ROLES.filter((r) => r !== "ceo").map((r) => ({
+        label: formatRole(r).toUpperCase(),
+        value: r,
+      })),
+    [],
+  );
+
+  /** Full roles & access, as selectable cards — not a dropdown — so whoever is inviting can see
+   *  what each role actually grants before picking one for the new member. */
+  const inviteRoleCards = useMemo(() => {
+    const builtIn = accessRoles.filter((r) => r.isSystem && r.key !== "ceo");
+    if (builtIn.length) {
+      return builtIn.map((r) => ({
+        key: r.key as UserRole,
+        label: r.name || formatRole(r.key).toUpperCase(),
+        description: r.description,
+      }));
+    }
+    return roleOptions.map((o) => ({
+      key: o.value,
+      label: o.label,
+      description: undefined as string | undefined,
+    }));
+  }, [accessRoles, roleOptions]);
+
   const toast = (msg: string, isError = false) => {
     setLocalMsgIsError(isError);
     setLocalMsg(msg);
@@ -431,7 +464,7 @@ export default function ActiveFacilityPage() {
             countryCode: inviteForm.countryCode.trim(),
             phone: inviteForm.phone.replace(/[\s\-()]/g, "").trim(),
           },
-        })
+        }),
       ).unwrap();
       toast("Invitation sent successfully");
       setInviteForm({
@@ -462,14 +495,14 @@ export default function ActiveFacilityPage() {
           facilityId,
           inviteId: inv.id,
           email: inv.email,
-        })
+        }),
       ).unwrap();
       toast(`Invitation resent to ${inv.email}`);
       dispatch(fetchOutgoingInvites(facilityId));
     } catch (err: unknown) {
       toast(
         typeof err === "string" ? err : "Failed to resend invitation",
-        true
+        true,
       );
     } finally {
       setInviteBusy(false);
@@ -485,14 +518,14 @@ export default function ActiveFacilityPage() {
           facilityId,
           inviteId: inv.id,
           email: inv.email,
-        })
+        }),
       ).unwrap();
       toast(`Invitation to ${inv.email} retracted`);
       dispatch(fetchOutgoingInvites(facilityId));
     } catch (err: unknown) {
       toast(
         typeof err === "string" ? err : "Failed to retract invitation",
-        true
+        true,
       );
     } finally {
       setInviteBusy(false);
@@ -505,7 +538,7 @@ export default function ActiveFacilityPage() {
     dispatch(clearCurrentMemberDetail());
     try {
       await dispatch(
-        fetchFacilityMemberDetail({ facilityId, memberId: m.id })
+        fetchFacilityMemberDetail({ facilityId, memberId: m.id }),
       ).unwrap();
     } catch {
       // modal still shows list-level fields if detail fails
@@ -541,11 +574,11 @@ export default function ActiveFacilityPage() {
               country: editForm.country.trim() || undefined,
             },
           },
-        })
+        }),
       ).unwrap();
       if (logoFile) {
         await dispatch(
-          uploadFacilityLogo({ facilityId, file: logoFile })
+          uploadFacilityLogo({ facilityId, file: logoFile }),
         ).unwrap();
         setLogoFile(null);
       }
@@ -595,7 +628,10 @@ export default function ActiveFacilityPage() {
     setMemberBusy(true);
     try {
       await dispatch(
-        transferFacilityOwnership({ facilityId, newOwnerId: selectedMember.id })
+        transferFacilityOwnership({
+          facilityId,
+          newOwnerId: selectedMember.id,
+        }),
       ).unwrap();
       await dispatch(fetchFacility(facilityId));
       await dispatch(fetchFacilityMembers(facilityId));
@@ -604,16 +640,12 @@ export default function ActiveFacilityPage() {
     } catch (err: unknown) {
       toast(
         typeof err === "string" ? err : "Could not transfer ownership",
-        true
+        true,
       );
     } finally {
       setMemberBusy(false);
     }
   };
-
-  const currentFacilityPendingInvites: OutgoingInvite[] = useMemo(() => {
-    return outgoingInvites || [];
-  }, [outgoingInvites]);
 
   if (initialLoading) {
     return (
@@ -692,28 +724,11 @@ export default function ActiveFacilityPage() {
       ? (current.owner as any)._id || (current.owner as any).id
       : current.owner
     : activeFacility?.owner
-    ? typeof activeFacility.owner === "object"
-      ? (activeFacility.owner as any)._id || (activeFacility.owner as any).id
-      : activeFacility.owner
-    : null;
+      ? typeof activeFacility.owner === "object"
+        ? (activeFacility.owner as any)._id || (activeFacility.owner as any).id
+        : activeFacility.owner
+      : null;
 
-  const roleOptions = FACILITY_ROLES.filter((r) => r !== "ceo").map((r) => ({
-    label: formatRole(r).toUpperCase(),
-    value: r,
-  }));
-  /** Full roles & access, as selectable cards — not a dropdown — so whoever is inviting can see
-   *  what each role actually grants before picking one for the new member. */
-  const inviteRoleCards = useMemo(() => {
-    const builtIn = accessRoles.filter((r) => r.isSystem && r.key !== "ceo");
-    if (builtIn.length) {
-      return builtIn.map((r) => ({
-        key: r.key as UserRole,
-        label: r.name || formatRole(r.key).toUpperCase(),
-        description: r.description,
-      }));
-    }
-    return roleOptions.map((o) => ({ key: o.value, label: o.label, description: undefined as string | undefined }));
-  }, [accessRoles]);
   const departmentOptions = MEDICAL_DEPARTMENTS.map((dept) => ({
     label: dept,
     value: dept,
@@ -801,8 +816,8 @@ export default function ActiveFacilityPage() {
                 ? "border-red-500/30 bg-red-500/12 text-[#f87171]"
                 : "border-red-600/20 bg-red-600/[0.07] text-[#dc2626]"
               : isDark
-              ? "border-white/[0.15]"
-              : "border-black/[0.1]"
+                ? "border-white/[0.15]"
+                : "border-black/[0.1]"
           }`}
           style={{
             ...(!bannerIsError && {
@@ -1082,16 +1097,18 @@ export default function ActiveFacilityPage() {
                     />
                   </label>
                   {logoPreview && (
-                    <Can perm="settings.manage"><button
-                      type="button"
-                      onClick={() => {
-                        setLogoFile(null);
-                        setLogoPreview(null);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs text-red-500 hover:underline"
-                    >
-                      <Trash2 className="h-3 w-3" /> Remove logo
-                    </button></Can>
+                    <Can perm="settings.manage">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLogoFile(null);
+                          setLogoPreview(null);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs text-red-500 hover:underline"
+                      >
+                        <Trash2 className="h-3 w-3" /> Remove logo
+                      </button>
+                    </Can>
                   )}
                 </div>
               </div>
@@ -1422,41 +1439,45 @@ export default function ActiveFacilityPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Can perm="members.manage"><button
-                        type="button"
-                        disabled={inviteBusy}
-                        onClick={() =>
-                          handleResendInvite({ id: invId, email: invEmail })
-                        }
-                        className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
-                        style={{
-                          borderColor: isDark
-                            ? "rgba(255,255,255,0.15)"
-                            : "rgba(0,0,0,0.15)",
-                          backgroundColor: colors.shadeBgSecond,
-                        }}
-                        title="Resend Invitation"
-                      >
-                        <Send className="h-3 w-3" />
-                        <span className="hidden sm:inline">Resend</span>
-                      </button></Can>
-                      <Can perm="members.manage"><button
-                        type="button"
-                        disabled={inviteBusy}
-                        onClick={() =>
-                          handleRetractInvite({ id: invId, email: invEmail })
-                        }
-                        className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-500 transition hover:opacity-80"
-                        style={{
-                          borderColor: isDark
-                            ? "rgba(239,68,68,0.35)"
-                            : "rgba(220,38,38,0.25)",
-                        }}
-                        title="Retract Invitation"
-                      >
-                        <X className="h-3 w-3" />
-                        <span className="hidden sm:inline">Retract</span>
-                      </button></Can>
+                      <Can perm="members.manage">
+                        <button
+                          type="button"
+                          disabled={inviteBusy}
+                          onClick={() =>
+                            handleResendInvite({ id: invId, email: invEmail })
+                          }
+                          className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
+                          style={{
+                            borderColor: isDark
+                              ? "rgba(255,255,255,0.15)"
+                              : "rgba(0,0,0,0.15)",
+                            backgroundColor: colors.shadeBgSecond,
+                          }}
+                          title="Resend Invitation"
+                        >
+                          <Send className="h-3 w-3" />
+                          <span className="hidden sm:inline">Resend</span>
+                        </button>
+                      </Can>
+                      <Can perm="members.manage">
+                        <button
+                          type="button"
+                          disabled={inviteBusy}
+                          onClick={() =>
+                            handleRetractInvite({ id: invId, email: invEmail })
+                          }
+                          className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold text-red-500 transition hover:opacity-80"
+                          style={{
+                            borderColor: isDark
+                              ? "rgba(239,68,68,0.35)"
+                              : "rgba(220,38,38,0.25)",
+                          }}
+                          title="Retract Invitation"
+                        >
+                          <X className="h-3 w-3" />
+                          <span className="hidden sm:inline">Retract</span>
+                        </button>
+                      </Can>
                     </div>
                   </div>
                 );
@@ -1474,14 +1495,16 @@ export default function ActiveFacilityPage() {
             <span className="font-normal opacity-50">({members.length})</span>
           </h3>
           {(canMembers || isOwner) && !inviteOpen && (
-            <Can perm="members.manage"><button
-              type="button"
-              onClick={() => setInviteOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white"
-              style={{ backgroundColor: colors.primary }}
-            >
-              <UserPlus className="h-3.5 w-3.5" /> Invite
-            </button></Can>
+            <Can perm="members.manage">
+              <button
+                type="button"
+                onClick={() => setInviteOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white"
+                style={{ backgroundColor: colors.primary }}
+              >
+                <UserPlus className="h-3.5 w-3.5" /> Invite
+              </button>
+            </Can>
           )}
         </div>
 
@@ -1761,7 +1784,7 @@ export default function ActiveFacilityPage() {
                       ? new Date(
                           currentMemberDetail?.joinedAt ||
                             selectedMember.joinedAt ||
-                            ""
+                            "",
                         ).toLocaleDateString()
                       : "—"}
                   </p>
@@ -1802,7 +1825,9 @@ export default function ActiveFacilityPage() {
                 <p className="opacity-50 mb-0.5 text-[11px]">Role</p>
                 <p className="flex items-center gap-1.5 text-sm font-semibold">
                   <Shield className="h-3.5 w-3.5" />
-                  {formatRole(String(selectedMember.role || "staff")).toUpperCase()}
+                  {formatRole(
+                    String(selectedMember.role || "staff"),
+                  ).toUpperCase()}
                 </p>
               </div>
               <Can perm="access.manage">
@@ -1820,28 +1845,32 @@ export default function ActiveFacilityPage() {
               {isOwner &&
                 resolvedOwnerId &&
                 String(selectedMember.id) !== String(resolvedOwnerId) && (
-                  <Can perm="settings.manage"><button
-                    type="button"
-                    disabled={memberBusy}
-                    onClick={handleTransferOwnership}
-                    className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${borderCls}`}
-                  >
-                    <Crown className="h-4 w-4" /> Transfer ownership to this
-                    member
-                  </button></Can>
+                  <Can perm="settings.manage">
+                    <button
+                      type="button"
+                      disabled={memberBusy}
+                      onClick={handleTransferOwnership}
+                      className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${borderCls}`}
+                    >
+                      <Crown className="h-4 w-4" /> Transfer ownership to this
+                      member
+                    </button>
+                  </Can>
                 )}
               {resolvedOwnerId &&
                 String(selectedMember.id) !== String(resolvedOwnerId) && (
-                  <Can perm="members.manage"><button
-                    type="button"
-                    disabled={memberBusy}
-                    onClick={() => handleRemoveMember(selectedMember.id)}
-                    className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold text-red-500 ${
-                      isDark ? "border-red-500/30" : "border-red-600/20"
-                    }`}
-                  >
-                    <UserMinus className="h-4 w-4" /> Remove from facility
-                  </button></Can>
+                  <Can perm="members.manage">
+                    <button
+                      type="button"
+                      disabled={memberBusy}
+                      onClick={() => handleRemoveMember(selectedMember.id)}
+                      className={`flex items-center gap-2 rounded-xl border p-3 text-xs font-semibold text-red-500 ${
+                        isDark ? "border-red-500/30" : "border-red-600/20"
+                      }`}
+                    >
+                      <UserMinus className="h-4 w-4" /> Remove from facility
+                    </button>
+                  </Can>
                 )}
             </div>
           </div>

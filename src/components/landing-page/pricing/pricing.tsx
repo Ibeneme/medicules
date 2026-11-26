@@ -1,19 +1,27 @@
 "use client";
 
 import { PRIMARY_COLOR } from "@/constants/colors";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "@/i18n/link";
 import Image from "next/image";
 import { T, useT, useLocale } from "@/i18n/provider";
 import { productName } from "@/constants/site";
+import {
+  fetchPublicPricingPlans,
+  type PublicPricingPlan,
+} from "@/lib/landlord/public-pricing-api";
+import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 
 /* Where "Custom" plan enquiries are sent. Change to your real admin inbox. */
 const ADMIN_EMAIL = `admin@${productName}.com`;
 
 /** Builds the "Custom plan" mailto link in the visitor's language. */
-const buildCustomMailto = (t: (text: string) => string) =>
-  `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(
-    t("Custom Plan Enquiry")
+const buildCustomMailto = (
+  t: (text: string) => string,
+  to: string = ADMIN_EMAIL,
+) =>
+  `mailto:${to}?subject=${encodeURIComponent(
+    t("Custom Plan Enquiry"),
   )}&body=${encodeURIComponent(
     [
       t("Hello " + productName + " team,"),
@@ -28,134 +36,79 @@ const buildCustomMailto = (t: (text: string) => string) =>
       "",
       t("Anything else we should know:"),
       "",
-    ].join("\n")
+    ].join("\n"),
   )}`;
 
-/* Annual billing discount (10% off 12 months of monthly price) */
-const YEARLY_DISCOUNT_PERCENT = 10;
-/* Set to false if extra seats should NOT get the annual discount */
-const DISCOUNT_SEATS_ON_ANNUAL = true;
 /* Most extra seats a user can add */
 const MAX_EXTRA_SEATS = 30;
+/* Set to false if extra seats should NOT get the longer-duration discount */
+const DISCOUNT_SEATS_ON_ANNUAL = true;
 
-/* ---------- Paystack inline checkout ---------- */
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    PaystackPop?: any;
-  }
+interface DisplayDuration {
+  key: string;
+  label: string;
+  months: number;
+  price: number; // total price for this duration
+  discountPercent?: number;
 }
-
-const loadPaystack = () =>
-  new Promise<void>((resolve, reject) => {
-    if (window.PaystackPop) return resolve();
-    const s = document.createElement("script");
-    s.src = "https://js.paystack.co/v1/inline.js";
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Could not load Paystack"));
-    document.body.appendChild(s);
-  });
 
 interface SeatAddOn {
   includedSeats: number | string; // number or "Unlimited"
-  single: number; // NGN per extra seat per month
+  single: number; // per extra seat per month
   bundleQty: number; // seats in a pack
-  bundlePrice: number; // NGN per pack per month
+  bundlePrice: number; // per pack per month
 }
 
 interface Plan {
   id: string;
   name: string;
   description: string;
-  priceMonthly?: number; // NGN per month (omitted for custom)
   custom?: boolean;
   popular?: boolean;
   badge?: string;
+  durations: DisplayDuration[]; // empty for custom plans
   seatAddOn?: SeatAddOn;
   features: string[];
   cta: string;
+  customContactEmail?: string;
 }
 
-const plans: Plan[] = [
-  {
-    id: "core",
-    name: `${productName} Core`,
-    description:
-      "Full access to every core hospital module. Everything a clinic or hospital needs to run paperless, from front desk to billing.",
-    priceMonthly: 70_000,
-    seatAddOn: {
-      includedSeats: 10,
-      single: 10_000,
-      bundleQty: 3,
-      bundlePrice: 20_000,
-    },
-    features: [
-      "Complete Patient EMR & Medical History",
-      "Front Desk & Appointment Scheduling",
-      "Consultation & Doctor Notes Portal",
-      "Inpatient Ward & Bed Management",
-      "Integrated Laboratory & Diagnostic Workflows",
-      "Pharmacy Stock, Prescriptions & Audits",
-      "Automated HMO Claims & Pay Point Pipeline",
-      "Patient Pay Point & Cashier Receipts",
-      "WhatsApp Patient Appointment Notifications",
-      "Role-Based Permissions & Audit Logs",
-      "Daily Operations & Financial Summaries",
-      "Up to 10 Care Team Seats",
-      "Priority Email, Chat & Phone Support",
-    ],
-    cta: "Start 7-Day Free Trial",
-  },
-  {
-    id: "intelligence",
-    name: `${productName} Intelligence`,
-    description:
-      "Everything in Core with generous base seats, plus AI analysis, predictive insights, and enterprise-grade control for large hospitals.",
-    priceMonthly: 150_000,
-    popular: true,
-    badge: "Includes AI Analysis",
-    seatAddOn: {
-      includedSeats: 25,
-      single: 10_000,
-      bundleQty: 3,
-      bundlePrice: 20_000,
-    },
-    features: [
-      `Everything in ${productName} Core`,
-      "25 Care Team Seats Included",
-      "AI Clinical Analysis & Diagnostic Insights",
-      "AI-Assisted Triage & Patient Risk Flagging",
-      "Predictive Drug Stock & Demand Forecasting",
-      "AI HMO Claim Validation & Denial Prediction",
-      "Custom BI Dashboards & Report Builder",
-      "Multi-Branch & Multi-Facility Management",
-      "Custom Medical Equipment & LIS/PACS Integrations",
-      "Open API Access & Webhooks",
-      "Legacy Paper Record Digitization Service",
-      "Advanced Encryption & HIPAA / NDPR Compliance",
-      "Dedicated Healthcare Account Manager",
-      "On-Site Staff Training & 24/7 SLA",
-    ],
-    cta: "Start 7-Day Free Trial",
-  },
-  {
-    id: "custom",
-    name: "Custom",
-    description:
-      "For hospital networks and public health systems with special requirements. Tell us what you need and we will build a plan around it.",
-    custom: true,
-    features: [
-      `Everything in ${productName} Intelligence`,
-      "Tailored Modules & Workflows",
-      "Dedicated On-Premise or Private Cloud Deployment",
-      "Custom Integrations With Your Existing Systems",
-      "Bulk Pricing for Multi-Facility Networks",
-      "Custom Data Migration & Onboarding Plan",
-      "Custom SLA & Dedicated Support Team",
-    ],
-    cta: "Email Admin",
-  },
-];
+/** Maps a plan fetched from the Landlord's live pricing API into the display shape. */
+function mapApiPlan(p: PublicPricingPlan, index: number): Plan {
+  const durations: DisplayDuration[] = (p.durations || []).map((d) => ({
+    key: d.key,
+    label: d.label,
+    months: d.months,
+    price: d.price,
+    discountPercent: d.discountPercent,
+  }));
+
+  const seatAddOn: SeatAddOn | undefined =
+    p.extraSeatConfig && p.extraSeatConfig.enabled
+      ? {
+          includedSeats: p.extraSeatConfig.includedSeats,
+          single: p.extraSeatConfig.extraSeatPrice,
+          bundleQty: p.extraSeatConfig.bundleSeatCount || 1,
+          bundlePrice:
+            p.extraSeatConfig.bundleSeatPrice ??
+            p.extraSeatConfig.extraSeatPrice,
+        }
+      : undefined;
+
+  return {
+    id: p.code || String(index),
+    name: p.name,
+    description: p.description || p.tagline || "",
+    custom: p.isCustomPricing,
+    popular: Boolean(p.badge) && !p.isCustomPricing,
+    badge: p.badge,
+    durations,
+    seatAddOn,
+    features: p.features || [],
+    cta: p.ctaText || (p.isCustomPricing ? "Email Admin" : "Start Free Trial"),
+    customContactEmail: p.customContactEmail,
+  };
+}
 
 /* ---------- Pricing helpers ---------- */
 
@@ -171,12 +124,12 @@ const formatNairaJSX = (
   n: number,
   locale: string,
   nairaClassName = "text-base font-normal",
-  decimalClassName = "text-xs font-normal"
+  decimalClassName = "text-xs font-normal",
 ) => {
   const rounded = Math.round(n);
   const formattedNumber = rounded
     .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, locale === "fr" ? "\u202f" : ",");
+    .replace(/\B(?=(\d{3})+(?!\d))/g, locale === "fr" ? " " : ",");
 
   return locale === "fr" ? (
     <>
@@ -194,21 +147,18 @@ const formatNairaJSX = (
   );
 };
 
-const fullYear = (monthly: number) => monthly * 12;
-const yearlyPrice = (monthly: number) =>
-  Math.round((fullYear(monthly) * (100 - YEARLY_DISCOUNT_PERCENT)) / 100);
+/** Picks the "monthly" duration (shortest) and the "long" duration (longest, e.g. annual) from a plan's durations. */
+function pickDurations(durations: DisplayDuration[]) {
+  if (!durations.length) return { monthly: undefined, long: undefined };
+  const sorted = [...durations].sort((a, b) => a.months - b.months);
+  const monthly = sorted.find((d) => d.months === 1) || sorted[0];
+  const long = sorted[sorted.length - 1];
+  return { monthly, long: long.months > monthly.months ? long : undefined };
+}
 
 /* Monthly cost of n extra seats: packs first, then single seats */
 const seatCostMonthly = (n: number, a: SeatAddOn) =>
   Math.floor(n / a.bundleQty) * a.bundlePrice + (n % a.bundleQty) * a.single;
-
-/* Cost of extra seats for chosen billing period */
-const seatCostForPeriod = (monthlyCost: number, yearly: boolean) =>
-  !yearly
-    ? monthlyCost
-    : DISCOUNT_SEATS_ON_ANNUAL
-    ? yearlyPrice(monthlyCost)
-    : fullYear(monthlyCost);
 
 export default function PricingPage() {
   const t = useT();
@@ -217,39 +167,73 @@ export default function PricingPage() {
   const naira = (
     n: number,
     nairaClass = "text-xl font-medium",
-    decimalClass = "text-xs font-normal"
+    decimalClass = "text-xs font-normal",
   ) => formatNairaJSX(n, locale, nairaClass, decimalClass);
 
-  const pct = `${YEARLY_DISCOUNT_PERCENT}${locale === "fr" ? "\u00a0" : ""}%`;
-  const CUSTOM_MAILTO = buildCustomMailto(t);
   const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
-    "annual"
+    "monthly",
   );
 
   const [coreExtraSeats, setCoreExtraSeats] = useState(0);
   const [intelligenceExtraSeats, setIntelligenceExtraSeats] = useState(0);
 
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    fetchPublicPricingPlans()
+      .then((apiPlans) => {
+        if (cancelled) return;
+        if (apiPlans && apiPlans.length > 0) {
+          setPlans(apiPlans.map(mapApiPlan));
+        }
+      })
+      .catch(() => {
+        // Leave plans empty if the live pricing endpoint is unreachable.
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const isYearly = billingCycle === "annual";
+
+  // Use the first non-custom plan's long-duration discount as the headline "Save X%" badge text.
+  const headlineDiscountPlan = plans.find(
+    (p) => !p.custom && pickDurations(p.durations).long,
+  );
+  const headlineLong = headlineDiscountPlan
+    ? pickDurations(headlineDiscountPlan.durations).long
+    : undefined;
+  const headlineDiscountPercent = headlineLong?.discountPercent ?? 0;
+  const pct = `${headlineDiscountPercent}${locale === "fr" ? " " : ""}%`;
 
   const handleCoreSeats = (value: number) => {
     if (Number.isNaN(value)) return;
     setCoreExtraSeats(
-      Math.min(MAX_EXTRA_SEATS, Math.max(0, Math.floor(value)))
+      Math.min(MAX_EXTRA_SEATS, Math.max(0, Math.floor(value))),
     );
   };
 
   const handleIntelligenceSeats = (value: number) => {
     if (Number.isNaN(value)) return;
     setIntelligenceExtraSeats(
-      Math.min(MAX_EXTRA_SEATS, Math.max(0, Math.floor(value)))
+      Math.min(MAX_EXTRA_SEATS, Math.max(0, Math.floor(value))),
     );
   };
 
   return (
     <div
-      className="w-full bg-black text-white selection:text-white"
+      className="relative w-full bg-black text-white selection:text-white"
       style={{ backgroundColor: PRIMARY_COLOR }}
     >
+      {isLoading && <DarkBlurOverlayLoader />}
+
       {/* ---------- Hero Section ---------- */}
       <section className="relative w-full min-h-[50vh] bg-black text-white flex flex-col items-center justify-center pt-32 pb-16 px-6 overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 z-0 opacity-30 pointer-events-none">
@@ -321,27 +305,50 @@ export default function PricingPage() {
                 <span>
                   <T>Annual Billing</T>
                 </span>
-                <span
-                  style={
-                    billingCycle === "annual"
-                      ? { backgroundColor: PRIMARY_COLOR, color: "#ffffff" }
-                      : {
-                          backgroundColor: `${PRIMARY_COLOR}33`,
-                          color: "#ffffff",
-                        }
-                  }
-                  className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap"
-                >
-                  <T>Save</T> {pct}
-                </span>
+                {headlineDiscountPercent > 0 && (
+                  <span
+                    style={
+                      billingCycle === "annual"
+                        ? { backgroundColor: PRIMARY_COLOR, color: "#ffffff" }
+                        : {
+                            backgroundColor: `${PRIMARY_COLOR}33`,
+                            color: "#ffffff",
+                          }
+                    }
+                    className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap"
+                  >
+                    <T>Save</T> {pct}
+                  </span>
+                )}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
             {plans.map((plan) => {
-              const monthly = plan.priceMonthly ?? 0;
-              const price = isYearly ? yearlyPrice(monthly) : monthly;
+              const { monthly: monthlyDuration, long: longDuration } =
+                pickDurations(plan.durations);
+              const activeDuration = isYearly
+                ? longDuration || monthlyDuration
+                : monthlyDuration;
+
+              const price = activeDuration?.price ?? 0;
+              const months = activeDuration?.months ?? 1;
+              const fullPriceForPeriod = monthlyDuration
+                ? monthlyDuration.price * months
+                : price;
+              const discountPercent = isYearly
+                ? (activeDuration?.discountPercent ??
+                  (fullPriceForPeriod > 0
+                    ? Math.round(
+                        ((fullPriceForPeriod - price) / fullPriceForPeriod) *
+                          100,
+                      )
+                    : 0))
+                : 0;
+              const periodPct = `${discountPercent}${
+                locale === "fr" ? " " : ""
+              }%`;
 
               const addOn = plan.seatAddOn;
               const isCore = plan.id === "core";
@@ -355,15 +362,29 @@ export default function PricingPage() {
               const extraMonthly = addOn
                 ? seatCostMonthly(currentExtraSeats, addOn)
                 : 0;
-              const extraForPeriod = seatCostForPeriod(extraMonthly, isYearly);
+              const extraForPeriod = !isYearly
+                ? extraMonthly
+                : DISCOUNT_SEATS_ON_ANNUAL && fullPriceForPeriod > 0
+                  ? Math.round(
+                      (extraMonthly * months * (100 - discountPercent)) / 100,
+                    )
+                  : extraMonthly * months;
               const payTotal = price + extraForPeriod;
+              const fullTotalForPeriod =
+                (monthlyDuration ? monthlyDuration.price * months : price) +
+                extraMonthly * months;
+
+              const customMailto = buildCustomMailto(
+                t,
+                plan.customContactEmail || ADMIN_EMAIL,
+              );
 
               const ctaClass = `w-full text-center py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 mb-8 mt-6 inline-flex items-center justify-center ${
                 plan.popular
                   ? "text-white hover:opacity-90"
                   : plan.custom
-                  ? "bg-white text-black hover:opacity-90"
-                  : "bg-white/10 text-white hover:bg-white/15 border border-white/10"
+                    ? "bg-white text-black hover:opacity-90"
+                    : "bg-white/10 text-white hover:bg-white/15 border border-white/10"
               }`;
 
               return (
@@ -423,7 +444,7 @@ export default function PricingPage() {
                             {naira(
                               payTotal,
                               "text-xl sm:text-2xl font-semibold mx-0.5",
-                              "text-sm sm:text-base font-bold text-white/70"
+                              "text-sm sm:text-base font-bold text-white/70",
                             )}
                           </span>
                           <span className="text-white/50 text-sm mb-1">
@@ -436,34 +457,36 @@ export default function PricingPage() {
                               <p className="text-xs text-white/40">
                                 <span className="line-through">
                                   {naira(
-                                    fullYear(monthly + extraMonthly),
+                                    fullTotalForPeriod,
                                     "text-xs font-normal",
-                                    "text-[10px] font-normal"
+                                    "text-[10px] font-normal",
                                   )}
                                 </span>{" "}
                                 ·{" "}
                                 {naira(
-                                  payTotal / 12,
+                                  payTotal / Math.max(1, months),
                                   "text-xs font-normal",
-                                  "text-[10px] font-normal"
+                                  "text-[10px] font-normal",
                                 )}{" "}
                                 <T>per month, billed annually</T>
                               </p>
-                              <span
-                                style={{
-                                  backgroundColor: `${PRIMARY_COLOR}33`,
-                                  color: "#ffffff",
-                                }}
-                                className="mt-2 inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full"
-                              >
-                                <T>You save</T>{" "}
-                                {naira(
-                                  fullYear(monthly + extraMonthly) - payTotal,
-                                  "text-xs font-semibold",
-                                  "text-[10px] font-semibold"
-                                )}{" "}
-                                ({pct})
-                              </span>
+                              {discountPercent > 0 && (
+                                <span
+                                  style={{
+                                    backgroundColor: `${PRIMARY_COLOR}33`,
+                                    color: "#ffffff",
+                                  }}
+                                  className="mt-2 inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full"
+                                >
+                                  <T>You save</T>{" "}
+                                  {naira(
+                                    fullTotalForPeriod - payTotal,
+                                    "text-xs font-semibold",
+                                    "text-[10px] font-semibold",
+                                  )}{" "}
+                                  ({periodPct})
+                                </span>
+                              )}
                             </>
                           ) : (
                             <p className="text-xs text-white/40">
@@ -477,7 +500,7 @@ export default function PricingPage() {
 
                   {plan.custom ? (
                     <a
-                      href={CUSTOM_MAILTO}
+                      href={customMailto}
                       style={{ backgroundColor: "#ffffff", color: "#000000" }}
                       className={ctaClass}
                     >
@@ -534,14 +557,14 @@ export default function PricingPage() {
                         {naira(
                           addOn.single,
                           "text-xs font-normal",
-                          "text-[10px] font-normal"
+                          "text-[10px] font-normal",
                         )}{" "}
                         <T>per extra seat, or</T> {addOn.bundleQty}{" "}
                         <T>seats for</T>{" "}
                         {naira(
                           addOn.bundlePrice,
                           "text-xs font-normal",
-                          "text-[10px] font-normal"
+                          "text-[10px] font-normal",
                         )}{" "}
                         <T>/ month</T>.
                       </p>
@@ -590,7 +613,7 @@ export default function PricingPage() {
                             {naira(
                               price,
                               "text-xs font-normal",
-                              "text-[10px] font-normal"
+                              "text-[10px] font-normal",
                             )}
                           </dd>
                         </div>
@@ -602,7 +625,7 @@ export default function PricingPage() {
                             {naira(
                               extraForPeriod,
                               "text-xs font-normal",
-                              "text-[10px] font-normal"
+                              "text-[10px] font-normal",
                             )}
                           </dd>
                         </div>
@@ -615,7 +638,7 @@ export default function PricingPage() {
                             {naira(
                               payTotal,
                               "text-sm font-semibold",
-                              "text-xs font-semibold"
+                              "text-xs font-semibold",
                             )}
                           </dd>
                         </div>
@@ -644,7 +667,7 @@ export default function PricingPage() {
               </T>{" "}
               <T>Need help migrating paper patient files or HMO contracts?</T>{" "}
               <a
-                href={CUSTOM_MAILTO}
+                href={buildCustomMailto(t)}
                 style={{ color: PRIMARY_COLOR }}
                 className="hover:underline whitespace-nowrap font-medium"
               >

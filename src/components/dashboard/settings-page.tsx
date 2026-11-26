@@ -36,6 +36,9 @@ import {
   Trash2,
   Clock,
   Crown,
+  Sparkles,
+  Coins,
+  Plus,
 } from "lucide-react";
 import { PRIMARY_COLOR } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
@@ -51,11 +54,19 @@ import {
   logout,
   clearUsersError,
   clearAuthError,
+  fetchAiSettings,
+  updateAiSettings,
+  fetchAiCreditBalance,
+  fetchAiCreditBundles,
+  fetchAiCreditTransactions,
+  initializeAiCreditTopup,
+  verifyAiCreditTopup,
 } from "@/api/slices";
 import { useTheme } from "@/contexts/theme-context";
 import { ToggleSwitch } from "@/components/ui/items";
+import { useFacilityId } from "@/hooks/useFacilityId";
 
-type TabId = "personal" | "notifications" | "security" | "permissions";
+type TabId = "personal" | "notifications" | "security" | "permissions" | "ai";
 
 const ACTION_LABELS: Record<string, string> = {
   view: "can view",
@@ -269,8 +280,60 @@ export default function SettingsPage() {
   const tabParam = parseTab(searchParams.get("tab"));
   const [tab, setTab] = useState<TabId>(tabParam);
 
+  // ── AI & Credits tab ───────────────────────────────────────────────────────
+  const { facilityId } = useFacilityId();
+  const {
+    settings: aiSettings,
+    settingsLoading: aiSettingsLoading,
+    credits: aiCredits,
+    creditsLoading: aiCreditsLoading,
+    bundles: aiBundles,
+    transactions: aiTransactions,
+  } = useAppSelector((s) => s.ai);
+  const [topupBusy, setTopupBusy] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (tab === "ai" && facilityId) {
+      dispatch(fetchAiSettings({ facilityId }));
+      dispatch(fetchAiCreditBalance({ facilityId }));
+      dispatch(fetchAiCreditBundles({ facilityId }));
+      dispatch(fetchAiCreditTransactions({ facilityId }));
+    }
+  }, [tab, facilityId, dispatch]);
+
+  // Returning from a Paystack top-up redirect (?ref=...) — verify it, then refresh the balance and
+  // drop the query param so a refresh doesn't re-verify an already-settled reference.
+  useEffect(() => {
+    const ref = searchParams.get("ref");
+    if (tab === "ai" && facilityId && ref) {
+      dispatch(verifyAiCreditTopup({ facilityId, reference: ref })).finally(() => {
+        dispatch(fetchAiCreditBalance({ facilityId }));
+        dispatch(fetchAiCreditTransactions({ facilityId }));
+        router.replace("/dashboard/settings?tab=ai");
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, facilityId]);
+
+  const toggleAiSetting = (key: "enabled" | "voiceConsultationEnabled", value: boolean) => {
+    if (!facilityId || !aiSettings) return;
+    dispatch(updateAiSettings({ facilityId, payload: { [key]: value } }));
+  };
+
+  const startTopup = async (credits: number) => {
+    if (!facilityId) return;
+    setTopupBusy(credits);
+    try {
+      const res = await dispatch(initializeAiCreditTopup({ facilityId, credits })).unwrap();
+      window.location.href = res.data.authorizationUrl;
+    } catch {
+      setTopupBusy(null);
+    }
+  };
+
   const [isEditing, setIsEditing] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Active info tooltip id in Permissions tab
   const [activeInfoId, setActiveInfoId] = useState<string | null>(null);
@@ -397,9 +460,10 @@ export default function SettingsPage() {
   }, [activeAccess]);
 
   useEffect(() => {
+    if (isLoggingOut) return;
     dispatch(fetchMe());
     dispatch(fetchNotificationPreferences());
-  }, [dispatch]);
+  }, [dispatch, isLoggingOut]);
 
   // Sync notification preferences state when fetched from backend
   useEffect(() => {
@@ -554,12 +618,16 @@ export default function SettingsPage() {
   };
 
   const onLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
     dispatch(clearAuthError());
     try {
       await dispatch(logout()).unwrap();
-      router.push("/en/login");
-    } catch {
-      router.push("/en/login");
+    } catch (err) {
+      console.error("[SETTINGS] logout failed", err);
+    } finally {
+      setIsLogoutModalOpen(false);
+      router.replace("/en/login");
     }
   };
 
@@ -573,7 +641,8 @@ export default function SettingsPage() {
     dispatch(clearUsersError());
     try {
       await dispatch(deleteAccount({ password: deletePassword })).unwrap();
-      router.push("/en/login");
+      setIsDeleteModalOpen(false);
+      router.replace("/en/login");
     } catch (err) {
       console.error("[SETTINGS] deleteAccount failed", err);
       setIsDeletingAccount(false);
@@ -635,6 +704,11 @@ export default function SettingsPage() {
                 id: "permissions" as const,
                 label: "Permissions",
                 icon: Shield,
+              },
+              {
+                id: "ai" as const,
+                label: "AI & Credits",
+                icon: Sparkles,
               },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
@@ -1596,7 +1670,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setIsLogoutModalOpen(true)}
-                    disabled={busy}
+                    disabled={busy || isLoggingOut}
                     className="w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-red-600 px-5 text-sm font-semibold hover:bg-white/90 disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
                   >
                     <LogOut size={16} />
@@ -1865,6 +1939,122 @@ export default function SettingsPage() {
                   )}
                 </div>
               )}
+            </div>
+          )}
+
+          {tab === "ai" && (
+            <div
+              className="rounded-2xl border p-4 sm:p-6 lg:p-8 space-y-6"
+              style={{
+                backgroundColor: colors.shadeBg,
+                borderColor: theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
+              }}
+            >
+              <div>
+                <h2 className="text-base font-semibold">AI features</h2>
+                <p className="mt-1 text-xs sm:text-sm opacity-70">
+                  Turn AI-assisted tools on or off for everyone in this facility, and manage your Medicules AI Credits.
+                </p>
+              </div>
+
+              {aiSettingsLoading && !aiSettings ? (
+                <div className="flex items-center gap-2 text-xs opacity-60">
+                  <Loader2 size={14} className="animate-spin" /> Loading AI settings…
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <ToggleSwitch
+                    checked={aiSettings?.enabled !== false}
+                    onChange={(v: boolean) => toggleAiSetting("enabled", v)}
+                    label="AI features enabled"
+                  />
+                  <ToggleSwitch
+                    checked={aiSettings?.voiceConsultationEnabled !== false}
+                    onChange={(v: boolean) => toggleAiSetting("voiceConsultationEnabled", v)}
+                    label="Voice-to-consultation AI assist"
+                  />
+                </div>
+              )}
+
+              <div
+                className="rounded-xl border p-4 space-y-3"
+                style={{ borderColor: theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)" }}
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Coins size={15} style={{ color: PRIMARY_COLOR }} /> Medicules AI Credits
+                </div>
+                {aiCreditsLoading && !aiCredits ? (
+                  <div className="flex items-center gap-2 text-xs opacity-60">
+                    <Loader2 size={14} className="animate-spin" /> Loading balance…
+                  </div>
+                ) : !aiCredits?.withAi ? (
+                  <p className="text-xs opacity-60">
+                    Your current plan doesn&apos;t include AI. Upgrade to a plan with AI enabled to get a weekly credit allowance and use AI features.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      <div>
+                        <p className="opacity-55">Weekly</p>
+                        <p className="text-base font-semibold">{aiCredits.weeklyBalance.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="opacity-55">Purchased</p>
+                        <p className="text-base font-semibold">{aiCredits.purchasedBalance.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="opacity-55">Total</p>
+                        <p className="text-base font-semibold">{aiCredits.totalBalance.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <p className="opacity-55">Resets</p>
+                        <p className="text-base font-semibold">
+                          {new Date(aiCredits.nextWeeklyResetAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="mb-2 text-xs font-medium opacity-70">Top up credits</p>
+                      <div className="flex flex-wrap gap-2">
+                        {aiBundles.map((b) => (
+                          <button
+                            key={b.credits}
+                            type="button"
+                            disabled={topupBusy !== null}
+                            onClick={() => startTopup(b.credits)}
+                            className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition hover:opacity-80 disabled:opacity-50"
+                            style={{ borderColor: theme === "dark" ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.12)" }}
+                          >
+                            {topupBusy === b.credits ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+                            {b.credits.toLocaleString()} credits — ₦{b.amount.toLocaleString()}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-[11px] opacity-50">
+                        Top-up pricing is {aiCredits.topupMarkupMultiplier}x the underlying AI usage cost. Your weekly plan allowance isn&apos;t marked up.
+                      </p>
+                    </div>
+
+                    {aiTransactions.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-xs font-medium opacity-70">Recent activity</p>
+                        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                          {aiTransactions.slice(0, 20).map((t) => (
+                            <div key={t._id} className="flex items-center justify-between text-[11px] opacity-70">
+                              <span className="truncate pr-2">{t.description || t.type.replace(/_/g, " ")}</span>
+                              <span className={`shrink-0 font-medium ${t.credits < 0 ? "text-red-500" : "text-emerald-500"}`}>
+                                {t.credits > 0 ? "+" : ""}
+                                {t.credits.toLocaleString()}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -2243,7 +2433,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setIsLogoutModalOpen(false)}
-                disabled={busy}
+                disabled={isLoggingOut}
                 className="h-10 px-4 rounded-xl text-xs font-semibold border opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
                 style={{
                   borderColor:
@@ -2258,15 +2448,15 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={onLogout}
-                disabled={busy}
+                disabled={isLoggingOut}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 px-5 text-xs font-semibold text-white disabled:opacity-50 transition-colors cursor-pointer shadow-sm"
               >
-                {busy ? (
+                {isLoggingOut ? (
                   <Loader2 size={15} className="animate-spin" />
                 ) : (
                   <LogOut size={15} />
                 )}
-                {busy ? "Signing out…" : "Yes, Log Out"}
+                {isLoggingOut ? "Signing out…" : "Yes, Log Out"}
               </button>
             </div>
           </div>

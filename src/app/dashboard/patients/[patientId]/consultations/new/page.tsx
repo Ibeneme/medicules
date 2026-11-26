@@ -36,6 +36,8 @@ import {
   loadAttachments,
   deleteAttachments,
 } from "@/lib/attachment-store";
+import { VoiceConsultationRecorder } from "@/components/ai/voice-consultation-recorder";
+import type { VoiceConsultationResult } from "@/api/slices";
 
 import { Can } from "@/components/access/can";
 const inputCls =
@@ -515,6 +517,46 @@ export default function NewConsultationPage() {
     setDraftToDelete(null);
   };
 
+  // Pre-fills the form from the AI voice-assist transcript's extracted fields. Note: recommendedTests
+  // can't be merged directly into conTests — that list is tied to the lab catalog (catalogId/code/price
+  // for billing) which the AI has no access to — so AI-suggested tests are folded into the notes
+  // field instead, as a prompt for the clinician to add them from the catalog themselves if relevant.
+  const applyVoiceFields = (fields: VoiceConsultationResult["fields"]) => {
+    if (fields.title) setConTitle(fields.title);
+    if (fields.complaint) setConComplaint(fields.complaint);
+    if (fields.diagnosis) setConDiagnosis(fields.diagnosis);
+    if (fields.icdSuggestions?.[0]?.code) setConIcd(fields.icdSuggestions[0].code);
+
+    const extraNotes = [
+      fields.notes,
+      fields.recommendedTests.length
+        ? `AI-suggested tests: ${fields.recommendedTests.map((t) => t.name).join(", ")}`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    if (extraNotes) setConNotes((prev) => (prev ? `${prev}\n${extraNotes}` : extraNotes));
+
+    const v = fields.vitals;
+    if (v?.temperatureC != null) setConTemp(String(v.temperatureC));
+    if (v?.spo2 != null) setConSpo2(String(v.spo2));
+    if (v?.pulse != null) setConPulse(String(v.pulse));
+    if (v?.bpSystolic != null) setConSys(String(v.bpSystolic));
+    if (v?.bpDiastolic != null) setConDia(String(v.bpDiastolic));
+
+    if (fields.recommendedDrugs.length) {
+      setConDrugs((prev) => [
+        ...prev,
+        ...fields.recommendedDrugs.map((d) => ({
+          name: d.name,
+          dosage: d.dosage,
+          frequency: d.frequency,
+          instructions: d.instructions,
+        })),
+      ]);
+    }
+  };
+
   const handleOpenPreview = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmissionError(null);
@@ -822,6 +864,8 @@ export default function NewConsultationPage() {
             </div>
           </div>
         )}
+
+        <VoiceConsultationRecorder patientId={patientId} onApply={applyVoiceFields} />
 
         <form className="space-y-6" onSubmit={handleOpenPreview}>
           <div

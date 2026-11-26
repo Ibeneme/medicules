@@ -97,7 +97,7 @@ export default function AiSummaryPage() {
   const [includeAi, setIncludeAi] = useState(true);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const blocked = !access.enabled || !access.allowed;
+  const blocked = !access.enabled || !access.allowed || !access.planHasAi || access.outOfCredits;
 
   const submit = () => {
     setLocalError(null);

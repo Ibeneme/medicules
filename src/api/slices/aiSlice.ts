@@ -5,14 +5,50 @@ import api, { getErrorMessage, type ApiSuccess } from "../services";
 /*  Types — mirror api/src/modules/ai (service responses + route bodies)      */
 /* -------------------------------------------------------------------------- */
 
-export type AiFeature = "diagnosis_helper" | "record_summary" | "risk_scoring" | "medication_safety";
+export type AiFeature = "diagnosis_helper" | "record_summary" | "risk_scoring" | "medication_safety" | "voice_consultation";
+
+export interface AiCreditBalance {
+  withAi: boolean;
+  weeklyBalance: number;
+  weeklyAllowance: number;
+  purchasedBalance: number;
+  totalBalance: number;
+  nextWeeklyResetAt: string;
+  creditUsdValue: number;
+  topupMarkupMultiplier: number;
+}
 
 export interface AiStatus {
   enabled: boolean;
   aiProviderConfigured: boolean;
   model: string | null;
   yourAccess: Record<AiFeature, boolean>;
+  credits: AiCreditBalance | null;
   notes: string[];
+}
+
+export interface AiWorkspaceSettings {
+  enabled: boolean;
+  voiceConsultationEnabled: boolean;
+}
+
+export interface AiCreditBundle {
+  credits: number;
+  amount: number;
+  currency: string;
+  underlyingUsdCost: number;
+}
+
+export interface AiCreditTransaction {
+  _id: string;
+  type: "weekly_grant" | "usage" | "topup_purchase" | "adjustment";
+  credits: number;
+  usdCost?: number;
+  feature?: string;
+  description?: string;
+  weeklyBalanceAfter: number;
+  purchasedBalanceAfter: number;
+  createdAt: string;
 }
 
 export interface AiVitals {
@@ -184,6 +220,25 @@ export interface MedicationResult {
   disclaimer: string;
 }
 
+export interface VoiceConsultationResult {
+  transcript: string;
+  durationSeconds: number;
+  fields: {
+    title: string;
+    complaint: string;
+    diagnosis?: string;
+    icdSearchTerm?: string;
+    icdSuggestions: Array<{ code: string; title: string }>;
+    notes?: string;
+    vitals?: AiVitals;
+    recommendedTests: Array<{ name: string; reason?: string }>;
+    recommendedDrugs: Array<{ name: string; dosage?: string; frequency?: string; instructions?: string }>;
+    confidence: "high" | "medium" | "low";
+    limitations: string[];
+  };
+  disclaimer: string;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  State                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -203,6 +258,13 @@ export interface AiState {
   summary: AiRun<SummaryResult>;
   risk: AiRun<RiskResult>;
   interactions: AiRun<MedicationResult>;
+  voice: AiRun<VoiceConsultationResult>;
+  settings: AiWorkspaceSettings | null;
+  settingsLoading: boolean;
+  credits: AiCreditBalance | null;
+  creditsLoading: boolean;
+  bundles: AiCreditBundle[];
+  transactions: AiCreditTransaction[];
 }
 
 const initialState: AiState = {
@@ -212,6 +274,13 @@ const initialState: AiState = {
   summary: idle(),
   risk: idle(),
   interactions: idle(),
+  voice: idle(),
+  settings: null,
+  settingsLoading: false,
+  credits: null,
+  creditsLoading: false,
+  bundles: [],
+  transactions: [],
 };
 
 /* -------------------------------------------------------------------------- */
@@ -257,11 +326,72 @@ export const runAiMedicationCheck = mk<{ facilityId: string; payload: Medication
   async ({ facilityId, payload }) => (await api.post(`${base(facilityId)}/interactions`, payload, { timeout: 90_000 })).data,
 );
 
+export const runVoiceConsultation = mk<
+  { facilityId: string; patientId?: string; audio: Blob; filename: string },
+  VoiceConsultationResult
+>("voiceConsultation", "Could not transcribe or process this recording", async ({ facilityId, patientId, audio, filename }) => {
+  const form = new FormData();
+  form.append("audio", audio, filename);
+  const qs = patientId ? `?patientId=${encodeURIComponent(patientId)}` : "";
+  return (
+    await api.post(`${base(facilityId)}/voice-consultation${qs}`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120_000,
+    })
+  ).data;
+});
+
+/* ── Workspace AI toggle ── */
+export const fetchAiSettings = mk<{ facilityId: string }, AiWorkspaceSettings>(
+  "fetchSettings",
+  "Could not load AI settings",
+  async ({ facilityId }) => (await api.get(`${base(facilityId)}/settings`)).data,
+);
+
+export const updateAiSettings = mk<{ facilityId: string; payload: Partial<AiWorkspaceSettings> }, AiWorkspaceSettings>(
+  "updateSettings",
+  "Could not update AI settings",
+  async ({ facilityId, payload }) => (await api.patch(`${base(facilityId)}/settings`, payload)).data,
+);
+
+/* ── Medicules AI Credits ── */
+const creditsBase = (facilityId: string) => `/companies/${facilityId}/ai-credits`;
+
+export const fetchAiCreditBalance = mk<{ facilityId: string }, AiCreditBalance>(
+  "fetchCreditBalance",
+  "Could not load AI credit balance",
+  async ({ facilityId }) => (await api.get(`${creditsBase(facilityId)}/balance`)).data,
+);
+
+export const fetchAiCreditBundles = mk<{ facilityId: string }, AiCreditBundle[]>(
+  "fetchCreditBundles",
+  "Could not load credit top-up options",
+  async ({ facilityId }) => (await api.get(`${creditsBase(facilityId)}/topup/bundles`)).data,
+);
+
+export const fetchAiCreditTransactions = mk<{ facilityId: string }, AiCreditTransaction[]>(
+  "fetchCreditTransactions",
+  "Could not load AI credit history",
+  async ({ facilityId }) => (await api.get(`${creditsBase(facilityId)}/transactions`)).data,
+);
+
+export const initializeAiCreditTopup = mk<
+  { facilityId: string; credits: number },
+  { authorizationUrl: string; reference: string; credits: number; amount: number }
+>("initializeCreditTopup", "Could not start the top-up payment", async ({ facilityId, credits }) =>
+  (await api.post(`${creditsBase(facilityId)}/topup/initialize`, { credits })).data);
+
+export const verifyAiCreditTopup = mk<{ facilityId: string; reference: string }, { status: string }>(
+  "verifyCreditTopup",
+  "Could not verify the top-up payment",
+  async ({ facilityId, reference }) => (await api.get(`${creditsBase(facilityId)}/topup/verify/${encodeURIComponent(reference)}`)).data,
+);
+
 /* -------------------------------------------------------------------------- */
 /*  Slice                                                                     */
 /* -------------------------------------------------------------------------- */
 
-type RunKey = "diagnostics" | "summary" | "risk" | "interactions";
+type RunKey = "diagnostics" | "summary" | "risk" | "interactions" | "voice";
 
 const aiSlice = createSlice({
   name: "ai",
@@ -275,6 +405,7 @@ const aiSlice = createSlice({
       s.summary = idle();
       s.risk = idle();
       s.interactions = idle();
+      s.voice = idle();
     },
   },
   extraReducers: (b) => {
@@ -300,6 +431,33 @@ const aiSlice = createSlice({
     wire<SummaryResult>(runAiSummary, "summary");
     wire<RiskResult>(runAiRiskScoring, "risk");
     wire<MedicationResult>(runAiMedicationCheck, "interactions");
+    wire<VoiceConsultationResult>(runVoiceConsultation, "voice");
+
+    b.addCase(fetchAiSettings.pending, (s) => void (s.settingsLoading = true))
+      .addCase(fetchAiSettings.fulfilled, (s, a) => {
+        s.settingsLoading = false;
+        s.settings = a.payload.data;
+      })
+      .addCase(fetchAiSettings.rejected, (s) => void (s.settingsLoading = false));
+
+    b.addCase(updateAiSettings.fulfilled, (s, a) => {
+      s.settings = a.payload.data;
+    });
+
+    b.addCase(fetchAiCreditBalance.pending, (s) => void (s.creditsLoading = true))
+      .addCase(fetchAiCreditBalance.fulfilled, (s, a) => {
+        s.creditsLoading = false;
+        s.credits = a.payload.data;
+      })
+      .addCase(fetchAiCreditBalance.rejected, (s) => void (s.creditsLoading = false));
+
+    b.addCase(fetchAiCreditBundles.fulfilled, (s, a) => {
+      s.bundles = a.payload.data;
+    });
+
+    b.addCase(fetchAiCreditTransactions.fulfilled, (s, a) => {
+      s.transactions = a.payload.data;
+    });
   },
 });
 

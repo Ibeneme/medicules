@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { PRIMARY_COLOR } from "@/constants/colors";
 
@@ -8,7 +9,7 @@ type Colors = { text: string; shadeBg: string; shadeBgSecond?: string };
 type Props = {
   open: boolean;
   title: string;
-  description?: string;
+  description?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
@@ -50,7 +51,7 @@ export default function ConfirmModal({
           </button>
         </div>
         {description && (
-          <p className="mt-3 text-sm opacity-70 leading-relaxed">{description}</p>
+          <div className="mt-3 text-sm opacity-70 leading-relaxed">{description}</div>
         )}
         <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button

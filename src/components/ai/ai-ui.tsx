@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, Info, Loader2, Search, UserRound, X } from "lucide-react";
+import { AlertTriangle, CreditCard, Info, Loader2, Search, UserRound, X } from "lucide-react";
+import Link from "next/link";
 import { PRIMARY_COLOR } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import {
@@ -68,6 +69,7 @@ export function useAiAccess(feature: AiFeature) {
     if (facilityId) dispatch(fetchAiStatus({ facilityId }));
   }, [dispatch, facilityId]);
 
+  const credits = status?.credits ?? null;
   return {
     status,
     loaded: status !== null,
@@ -75,10 +77,24 @@ export function useAiAccess(feature: AiFeature) {
     providerReady: status?.aiProviderConfigured ?? true,
     // Until status arrives, don't block the user; the API enforces roles anyway.
     allowed: status ? status.yourAccess?.[feature] !== false : true,
+    credits,
+    /** AI isn't part of this company's current plan at all — needs a plan upgrade, not a top-up. */
+    planHasAi: credits ? credits.withAi : true,
+    /** On an AI-enabled plan, but this week's allowance + any purchased credits are both used up. */
+    outOfCredits: credits ? credits.withAi && credits.totalBalance <= 0 : false,
   };
 }
 
-export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "error"; children: ReactNode }) {
+export function Notice({
+  tone = "info",
+  children,
+  action,
+}: {
+  tone?: "info" | "warn" | "error";
+  children: ReactNode;
+  /** Optional inline CTA — used by the "pay to proceed" credits/plan notices below. */
+  action?: { label: string; href: string };
+}) {
   const color = tone === "error" ? "#dc2626" : tone === "warn" ? "#d97706" : "#0ea5e9";
   const Icon = tone === "info" ? Info : AlertTriangle;
   return (
@@ -88,7 +104,18 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "
       role={tone === "error" ? "alert" : undefined}
     >
       <Icon size={15} className="mt-0.5 shrink-0" />
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">
+        <div>{children}</div>
+        {action && (
+          <Link
+            href={action.href}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90"
+            style={{ backgroundColor: color }}
+          >
+            <CreditCard size={12} /> {action.label}
+          </Link>
+        )}
+      </div>
     </div>
   );
 }
@@ -106,6 +133,28 @@ export function AccessNotices({
       {!access.enabled && <Notice tone="error">AI Health Insights is switched off on this server.</Notice>}
       {access.loaded && access.enabled && !access.allowed && (
         <Notice tone="warn">Your role in this facility isn&apos;t permitted to use this tool.</Notice>
+      )}
+      {/* "Pay to proceed" — distinct from the role notice above: the user IS allowed to use this
+          tool, but the facility either isn't on an AI-enabled plan, or has run out of AI credits
+          for the week and hasn't topped up. Either way, the fix is to pay, not a permission
+          change, so this gets its own notice + CTA straight to where that payment happens. */}
+      {access.loaded && access.enabled && access.allowed && !access.planHasAi && (
+        <Notice
+          tone="warn"
+          action={{ label: "Upgrade plan", href: "/dashboard/subscription" }}
+        >
+          AI tools aren&apos;t included in this facility&apos;s current plan. Pay to upgrade to a plan with AI
+          enabled to use this.
+        </Notice>
+      )}
+      {access.loaded && access.enabled && access.allowed && access.planHasAi && access.outOfCredits && (
+        <Notice
+          tone="warn"
+          action={{ label: "Top up AI credits", href: "/dashboard/settings?tab=ai" }}
+        >
+          This facility is out of Medicules AI Credits for this week. Pay to top up credits to keep
+          using AI features right away.
+        </Notice>
       )}
       {access.loaded && !access.providerReady && (
         <Notice tone="warn">

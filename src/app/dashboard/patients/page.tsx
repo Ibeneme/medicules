@@ -11,18 +11,26 @@ import {
   Loader2,
   Plus,
   Search,
+  Trash2,
   UserCheck,
   UserMinus,
   Users,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
-import { fetchMyFacilities, fetchPatients } from "@/api/slices";
+import {
+  bulkDeletePatients,
+  deletePatient,
+  fetchMyFacilities,
+  fetchPatients,
+} from "@/api/slices";
 import { useTheme } from "@/contexts/theme-context";
 import { PRIMARY_COLOR } from "@/constants/colors";
-import { CustomDropdown } from "@/components/ui/items";
+import { CustomDropdown, ToggleSwitch } from "@/components/ui/items";
 import { UserAvatar } from "@/components/ui";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 import PageGuide, { GuideItem } from "@/components/ui/PageGuide";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import { useToast } from "@/contexts/toast-context";
 
 type UI = {
   isDark: boolean;
@@ -117,6 +125,140 @@ export default function PatientDirectoryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const limit = 10;
+
+  const { showToast } = useToast();
+
+  // ── Delete (single & bulk) ────────────────────────────────────────────────
+  // Selection mode is OFF by default — the per-row checkbox column and the bulk action bar only
+  // ever appear after the "Select to delete" toggle (top-right of the title row) is switched on.
+  // Turning it off clears whatever was selected, for a clean re-entry next time.
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  function toggleSelectMode(on: boolean) {
+    setSelectMode(on);
+    if (!on) setSelectedIds(new Set());
+  }
+  const [confirmState, setConfirmState] = useState<{
+    mode: "single" | "bulk";
+    patientIds: string[];
+    patientLabel?: string;
+    force: boolean;
+    blockers?: string[];
+  } | null>(null);
+
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll(ids: string[]) {
+    setSelectedIds((prev) => {
+      const allSelected = ids.length > 0 && ids.every((id) => prev.has(id));
+      return allSelected ? new Set() : new Set(ids);
+    });
+  }
+
+  function requestDelete(patientId: string, label: string) {
+    setConfirmState({
+      mode: "single",
+      patientIds: [patientId],
+      patientLabel: label,
+      force: false,
+    });
+  }
+
+  function requestBulkDelete() {
+    if (selectedIds.size === 0) return;
+    setConfirmState({
+      mode: "bulk",
+      patientIds: [...selectedIds],
+      force: false,
+    });
+  }
+
+  async function handleConfirmDelete() {
+    if (!confirmState || !activeFacilityId) return;
+    setDeleteBusy(true);
+    try {
+      if (confirmState.mode === "single") {
+        const res = await dispatch(
+          deletePatient({
+            facilityId: activeFacilityId,
+            patientId: confirmState.patientIds[0],
+            force: confirmState.force,
+          })
+        );
+        if (deletePatient.fulfilled.match(res)) {
+          showToast("Patient deleted.", "success");
+          setSelectedIds((prev) => {
+            const next = new Set(prev);
+            next.delete(confirmState.patientIds[0]);
+            return next;
+          });
+          setConfirmState(null);
+        } else {
+          // The backend returns a 409 with `code: "PATIENT_HAS_ACTIVE_RECORDS"` and a `blockers` list
+          // when a delete is attempted without `force` and the patient has open consultations or
+          // unpaid invoices — surface those and let the user explicitly retry with force.
+          const payload = res.payload as
+            | { message?: string; code?: string; blockers?: string[] }
+            | undefined;
+          if (payload?.code === "PATIENT_HAS_ACTIVE_RECORDS" && payload.blockers?.length) {
+            setConfirmState({ ...confirmState, force: true, blockers: payload.blockers });
+          } else {
+            showToast(payload?.message || "Could not delete patient", "error");
+            setConfirmState(null);
+          }
+        }
+      } else {
+        const res = await dispatch(
+          bulkDeletePatients({
+            facilityId: activeFacilityId,
+            patientIds: confirmState.patientIds,
+            force: confirmState.force,
+          })
+        );
+        if (bulkDeletePatients.fulfilled.match(res)) {
+          const { deletedCount, failedCount, results } = res.payload.data;
+          if (failedCount === 0) {
+            showToast(
+              `${deletedCount} patient${deletedCount === 1 ? "" : "s"} deleted.`,
+              "success"
+            );
+            setConfirmState(null);
+          } else {
+            const blockers = results
+              .filter((r) => !r.success)
+              .map((r) => r.message);
+            setConfirmState((prev) =>
+              prev ? { ...prev, blockers, force: true } : prev
+            );
+            showToast(
+              `${deletedCount} deleted, ${failedCount} could not be deleted.`,
+              failedCount > 0 && deletedCount === 0 ? "error" : "success"
+            );
+          }
+          setSelectedIds((prev) => {
+            const next = new Set(prev);
+            for (const r of results) {
+              if (r.success) next.delete(r.patientId);
+            }
+            return next;
+          });
+        } else {
+          showToast(String(res.payload), "error");
+        }
+      }
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
 
   // Define page-specific guide hints here
   const patientDirectoryGuideItems: GuideItem[] = [
@@ -276,13 +418,26 @@ export default function PatientDirectoryPage() {
                   : "New here? Click to view full guide & details"}
               </button>
             </div>
-            <Link
-              href="/dashboard/patients/register"
-              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
-              style={{ backgroundColor: PRIMARY_COLOR }}
-            >
-              <Plus size={14} /> Register patient
-            </Link>
+            <div className="flex flex-col items-end gap-2">
+              <Link
+                href="/dashboard/patients/register"
+                className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+                style={{ backgroundColor: PRIMARY_COLOR }}
+              >
+                <Plus size={14} /> Register patient
+              </Link>
+              <div
+                className="flex items-center gap-2 rounded-full px-3 py-1.5"
+                style={{ backgroundColor: ui.card }}
+              >
+                <Trash2 size={13} className="opacity-50" />
+                <ToggleSwitch
+                  checked={selectMode}
+                  onChange={toggleSelectMode}
+                  label="Select to delete"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Summary */}
@@ -369,6 +524,33 @@ export default function PatientDirectoryPage() {
             />
           </div>
 
+          {/* Bulk action bar — only ever shown once "Select to delete" is switched on AND something is selected */}
+          {selectMode && selectedIds.size > 0 && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 rounded-full px-5 py-3"
+              style={{ backgroundColor: ui.card }}
+            >
+              <span className="text-xs font-medium opacity-70">
+                {selectedIds.size} patient{selectedIds.size === 1 ? "" : "s"} selected
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedIds(new Set())}
+                  className="rounded-full px-4 py-2 text-xs font-medium opacity-70 transition hover:opacity-100"
+                >
+                  Clear selection
+                </button>
+                <button
+                  onClick={requestBulkDelete}
+                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                  style={{ backgroundColor: "#dc2626" }}
+                >
+                  <Trash2 size={13} /> Delete selected
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Table Container */}
           <div
             className="rounded-[28px] p-3 sm:p-5 space-y-4"
@@ -391,6 +573,22 @@ export default function PatientDirectoryPage() {
                         className="text-xs opacity-50 border-b"
                         style={{ borderColor: ui.border }}
                       >
+                        {selectMode && (
+                          <th className="px-3 pb-3 w-8">
+                            <input
+                              type="checkbox"
+                              aria-label="Select all patients on this page"
+                              checked={
+                                filteredList.length > 0 &&
+                                filteredList.every((p) => selectedIds.has(String(p._id)))
+                              }
+                              onChange={() =>
+                                toggleSelectAll(filteredList.map((p) => String(p._id)))
+                              }
+                              className="h-3.5 w-3.5 cursor-pointer align-middle"
+                            />
+                          </th>
+                        )}
                         <th className="px-3 pb-3 font-medium">Patient</th>
                         <th className="px-3 pb-3 font-medium">MRN</th>
                         <th className="px-3 pb-3 font-medium hidden sm:table-cell">
@@ -400,7 +598,7 @@ export default function PatientDirectoryPage() {
                           Contact
                         </th>
                         <th className="px-3 pb-3 font-medium">Status</th>
-                        <th className="px-3 pb-3 w-8" />
+                        <th className="px-3 pb-3 w-16" />
                       </tr>
                     </thead>
                     <tbody>
@@ -409,6 +607,7 @@ export default function PatientDirectoryPage() {
                           STATUS_STYLE[p.status as string] ||
                           STATUS_STYLE.inactive;
                         const age = calculateAge(p.dateOfBirth);
+                        const pid = String(p._id);
                         return (
                           <tr
                             key={p._id || p.mrn}
@@ -417,6 +616,20 @@ export default function PatientDirectoryPage() {
                             }
                             className="cursor-pointer transition hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                           >
+                            {selectMode && (
+                              <td
+                                className="px-3 py-3.5"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${p.firstName} ${p.lastName}`}
+                                  checked={selectedIds.has(pid)}
+                                  onChange={() => toggleSelected(pid)}
+                                  className="h-3.5 w-3.5 cursor-pointer align-middle"
+                                />
+                              </td>
+                            )}
                             <td className="px-3 py-3.5">
                               <div className="flex items-center gap-3">
                                 <UserAvatar user={p} size="sm" />
@@ -459,8 +672,25 @@ export default function PatientDirectoryPage() {
                                 {p.status || "—"}
                               </span>
                             </td>
-                            <td className="px-3 py-3.5 opacity-40 text-right">
-                              <ChevronRight size={16} />
+                            <td className="px-3 py-3.5 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    requestDelete(
+                                      pid,
+                                      `${p.firstName || ""} ${p.lastName || ""}`.trim() ||
+                                        p.mrn ||
+                                        "this patient"
+                                    );
+                                  }}
+                                  title="Delete patient"
+                                  className="rounded-lg p-1.5 opacity-40 transition hover:opacity-100 hover:text-[#dc2626]"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                                <ChevronRight size={16} className="opacity-40" />
+                              </div>
                             </td>
                           </tr>
                         );
@@ -519,6 +749,46 @@ export default function PatientDirectoryPage() {
           ui={ui}
         />
       </div>
+
+      <ConfirmModal
+        open={!!confirmState}
+        title={
+          confirmState?.mode === "single"
+            ? `Delete ${confirmState.patientLabel || "this patient"}?`
+            : `Delete ${confirmState?.patientIds.length || 0} patients?`
+        }
+        description={
+          confirmState?.blockers?.length ? (
+            <>
+              <span className="block mb-2 font-medium" style={{ color: "#dc2626" }}>
+                {confirmState.mode === "single"
+                  ? "This patient has active records:"
+                  : "Some selected patients could not be deleted:"}
+              </span>
+              <ul className="list-disc pl-4 space-y-0.5 text-xs opacity-80">
+                {confirmState.blockers.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+              <span className="block mt-2 text-xs opacity-70">
+                Delete anyway? This cannot be undone.
+              </span>
+            </>
+          ) : confirmState?.mode === "single" ? (
+            "This will remove the patient from the directory. This cannot be undone."
+          ) : (
+            "This will remove the selected patients from the directory. This cannot be undone."
+          )
+        }
+        confirmLabel={confirmState?.blockers?.length ? "Delete anyway" : "Delete"}
+        cancelLabel="Cancel"
+        danger
+        busy={deleteBusy}
+        isDark={isDark}
+        colors={colors}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   );
 }

@@ -724,6 +724,12 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
+    category: "Administration & Pay Point",
+    label: "Subscription",
+    href: "/dashboard/subscription",
+    icon: <CreditCard size={16} />,
+  },
+  {
     label: "Facilities & Companies",
     icon: <Building2 size={16} />,
     children: [

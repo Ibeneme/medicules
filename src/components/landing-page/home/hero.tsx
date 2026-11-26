@@ -30,7 +30,7 @@ export default function Hero() {
       <div className="absolute inset-0 z-0 bg-black/70 pointer-events-none" />
 
       <div className="relative mt-14 z-10 max-w-7xl w-full mx-auto px-6 md:px-12 flex flex-col items-start text-left">
-        <h1 className="text-5xl md:text-7xl lg:text-7xl font-bold tracking-tight leading-[1.1] max-w-4xl font-lufga text-white">
+        <h1 className="text-4xl md:text-6xl lg:text-6xl font-bold tracking-tight leading-[1.1] max-w-4xl font-lufga text-white">
           <T>Your Modern Operating System for Healthcare (EMR)</T>
           <span style={{ color: PRIMARY_COLOR }}>.</span>
         </h1>
