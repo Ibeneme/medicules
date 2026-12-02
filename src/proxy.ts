@@ -49,6 +49,14 @@ const STATIC_ROOTS = ["/dashboard", "/landlord"];
  */
 const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5009";
 
+// Origins allowed to embed Medicules in an iframe (BT portfolio preview).
+const ALLOWED_FRAME_ANCESTORS = [
+  "'self'",
+  "https://www.boringthinkers.com",
+  "https://boringthinkers.com",
+  "http://localhost:5173",
+].join(" ");
+
 function csp() {
     return [
         `default-src 'self'`,
@@ -61,14 +69,15 @@ function csp() {
         `media-src 'self' blob:`,
         `object-src 'none'`,
         `base-uri 'self'`,
-        `frame-ancestors 'none'`,
+        `frame-ancestors ${ALLOWED_FRAME_ANCESTORS}`,
     ].join("; ");
 }
 
 function withSecurityHeaders(res: NextResponse) {
     res.headers.set("Content-Security-Policy", csp());
     res.headers.set("X-Content-Type-Options", "nosniff");
-    res.headers.set("X-Frame-Options", "DENY");
+    // X-Frame-Options removed — CSP frame-ancestors above handles framing control
+    // with multi-origin support. X-Frame-Options only supports a single origin.
     res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     res.headers.set("Permissions-Policy", "geolocation=()");
     return res;
