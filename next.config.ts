@@ -22,6 +22,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "frame-ancestors 'self' https://www.boringthinkers.com https://boringthinkers.com http://localhost:5173",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
