@@ -22,7 +22,8 @@ import { defaultLocale, isLocale } from "@/i18n/config";
  * which paths get marketing chrome — add a new top-level (non-[lang]) route to both places
  * together.
  */
-const STATIC_ROOTS = ["/dashboard", "/landlord"];
+const SHOP_HOSTS = (process.env.SHOP_HOSTS ?? "shop.medicules.com,shop.localhost").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+const STATIC_ROOTS = ["/dashboard", "/landlord", "/shop"]; // /shop = public pharmacy storefronts
 
 /**
  * Baseline security headers (CSP, frame-ancestors, etc.) — applied here rather than in a
@@ -63,7 +64,7 @@ function csp() {
         `script-src 'self' 'unsafe-inline' https://js.paystack.co`,
         `style-src 'self' 'unsafe-inline'`,
         `img-src 'self' data: blob: https:`,
-        `font-src 'self' data:`,
+        `font-src 'self' data: https://www.pickars.com`,
         `connect-src 'self' ${API_ORIGIN} ws: wss: https://api.paystack.co`,
         `frame-src 'self' blob: https://checkout.paystack.com https://js.paystack.co`,
         `media-src 'self' blob:`,
@@ -92,6 +93,59 @@ function withSecurityHeaders(res: NextResponse) {
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const first = pathname.split("/")[1];
+
+    // Storefront domain: shop.medicules.com/<store-link> serves /shop/<store-link>.
+    // Set SHOP_HOSTS (comma separated) to the shop domain(s); shop.localhost works in development.
+    const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+    if (SHOP_HOSTS.includes(host)) {
+        // shop.medicules.com → the online-store landing page
+        if (!first) {
+            const url = request.nextUrl.clone();
+            url.pathname = "/shop";
+            return withSecurityHeaders(NextResponse.rewrite(url));
+        }
+        // shop.medicules.com/shop/<store> → shop.medicules.com/<store> (one address per store)
+        if (first === "shop") {
+            const url = request.nextUrl.clone();
+            url.pathname = pathname.replace(/^\/shop/, "") || "/";
+            return withSecurityHeaders(NextResponse.redirect(url, 308));
+        }
+        const rest = pathname.split("/").slice(2).filter(Boolean);
+        const ogImage = rest.length === 2 && rest[1] === "opengraph-image"; // product share picture
+        if (!/^[a-z0-9-]{2,60}$/.test(first) || (rest.length > 1 && !ogImage) || rest.some((x) => !/^[a-zA-Z0-9_-]{1,64}$/.test(x)))
+            return withSecurityHeaders(NextResponse.rewrite(new URL("/404", request.url)));
+        const url = request.nextUrl.clone();
+        url.pathname = `/shop/${[first, ...rest].join("/")}`;
+        return withSecurityHeaders(NextResponse.rewrite(url));
+    }
+
+    // "Set up your store" button (from the shop landing page, another domain that can't see our sign-in):
+    // signed in → store setup, otherwise → sign up.
+    if (pathname === "/start-store") {
+        const hasSession = request.cookies.has("mb_access_token") || request.cookies.has("mb_refresh_token");
+        const url = request.nextUrl.clone();
+        url.search = "";
+        url.pathname = hasSession ? "/dashboard/pharmacy/setup" : "/get-started";
+        if (hasSession) url.searchParams.set("tab", "store");
+        return withSecurityHeaders(NextResponse.redirect(url));
+    }
+
+    // In production the stores live on the shop domain: medicules.com/shop/<store> → shop.medicules.com/<store>
+    const shopUrl = process.env.NEXT_PUBLIC_SHOP_URL?.replace(/\/$/, "");
+    if (shopUrl && process.env.NODE_ENV === "production" && (pathname === "/shop" || pathname.startsWith("/shop/"))) {
+        return withSecurityHeaders(NextResponse.redirect(new URL(`${shopUrl}${pathname.replace(/^\/shop/, "") || "/"}${request.nextUrl.search}`), 308));
+    }
+
+    // Dashboard needs a session: with no tokens at all, go to sign-in before rendering anything.
+    if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+        const hasSession = request.cookies.has("mb_access_token") || request.cookies.has("mb_refresh_token");
+        if (!hasSession) {
+            const url = request.nextUrl.clone();
+            url.pathname = "/login";
+            url.search = `?next=${encodeURIComponent(pathname)}`;
+            return withSecurityHeaders(NextResponse.redirect(url));
+        }
+    }
 
     if (STATIC_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`))) {
         return withSecurityHeaders(NextResponse.next());

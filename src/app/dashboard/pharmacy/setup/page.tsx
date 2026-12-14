@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { StoreSetup } from "@/components/pharmacy/StoreSetup";
 import { Settings, Save } from "lucide-react";
 import { fetchPharmacySetup, savePharmacySetup } from "@/api/slices";
 import { usePharmacy } from "@/hooks/usePharmacy";
@@ -22,6 +24,42 @@ import {
 } from "@/components/dashboard/pharmacy/PharmacyUI";
 
 export default function PharmacySetupPage() {
+  return (
+    <Suspense>
+      <SetupTabs />
+    </Suspense>
+  );
+}
+
+function SetupTabs() {
+  const tab = useSearchParams().get("tab") === "store" ? "store" : "general";
+  const router = useRouter();
+  const tabs = (
+    <div className="mb-5 inline-flex rounded-full border p-1" role="tablist">
+      {([["general", "General"], ["store", "Online Store"]] as const).map(([k, l]) => (
+        <button
+          key={k}
+          role="tab"
+          aria-selected={tab === k}
+          onClick={() => router.replace(k === "store" ? "?tab=store" : "?")}
+          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${tab === k ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900" : "opacity-60"}`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === "store")
+    return (
+      <div>
+        <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-4 md:px-6">{tabs}</div>
+        <StoreSetup />
+      </div>
+    );
+  return <GeneralSetup tabs={tabs} />;
+}
+
+function GeneralSetup({ tabs }: { tabs: React.ReactNode }) {
   const { dispatch, facilityId, pharmacy, act } = usePharmacy();
   const { ui, isDark, colors, border } = usePharmacyUI();
   const { setup, saving, listLoading } = pharmacy;
@@ -96,6 +134,7 @@ export default function PharmacySetupPage() {
       icon={Settings}
       loading={listLoading && !setup}
     >
+      {tabs}
       <form onSubmit={submit} className="space-y-5">
         <SectionCard title="Pharmacy details">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

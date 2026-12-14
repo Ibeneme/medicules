@@ -42,7 +42,25 @@ export interface PublicPricingPlan {
   sortOrder: number;
 }
 
+/** Plans come from the API's public catalog (/plans) — the same catalog the in-app subscription page uses. */
 export async function fetchPublicPricingPlans(): Promise<PublicPricingPlan[]> {
-  const res = await axios.get(`${API_CONFIG.BASE_URL}/landlord-public/pricing`, { timeout: API_CONFIG.TIMEOUT_MS });
-  return res.data?.data || [];
+  const res = await axios.get(`${API_CONFIG.BASE_URL}/plans`, { timeout: API_CONFIG.TIMEOUT_MS });
+  const trialDays: number = res.data?.trialDays ?? 14;
+  const plans: any[] = res.data?.plans ?? [];
+  return plans.map((p, i) => ({
+    id: p.tier,
+    code: p.tier,
+    name: p.name,
+    tagline: p.tagline,
+    description: p.tagline,
+    badge: p.popular ? "Most popular" : undefined,
+    ctaText: `Start ${trialDays}-day free trial`,
+    trialDurationDays: trialDays,
+    currency: "NGN",
+    isCustomPricing: false,
+    durations: [{ key: "monthly", label: "Monthly", months: 1, price: p.priceNairaMonthly } as PublicPricingDuration],
+    features: [...(p.perks ?? p.highlights ?? []), ...(p.comingSoon ?? []).map((c: string) => `${c} (coming soon)`)],
+    meta: {},
+    sortOrder: i,
+  }));
 }

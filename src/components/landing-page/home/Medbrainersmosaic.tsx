@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 import {
   PRIMARY_COLOR,
@@ -294,7 +295,7 @@ export default function MedBrainersMosaic() {
               style={{ backgroundColor: PRIMARY_COLOR }}
               className="group mt-8 inline-flex items-center gap-3 rounded-full py-2 pl-8 pr-2 text-base font-semibold text-white transition-transform hover:scale-105 sm:mt-10"
             >
-              <T>Get Started</T>
+              <StartLabel />
               <span
                 aria-hidden="true"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg text-black transition-transform duration-200 group-hover:rotate-45"

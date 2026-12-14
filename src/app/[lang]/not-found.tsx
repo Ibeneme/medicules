@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 
 
@@ -49,7 +50,7 @@ export default function NotFound() {
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-7 text-sm font-semibold text-white/90 transition-all hover:bg-white/10 sm:w-auto"
           >
             <span>
-              <T>Get Started</T>
+              <StartLabel />
             </span>
             <ArrowRight
               className="h-4 w-4 pointer-events-none text-white/70"

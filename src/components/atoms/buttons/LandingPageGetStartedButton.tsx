@@ -4,6 +4,7 @@ import React from "react";
 import Link from "@/i18n/link";
 import { mailto } from "@/constants/site";
 import { T } from "@/i18n/provider";
+import { StartLabel } from "@/components/atoms/StartLabel";
 import { PRIMARY_COLOR } from "@/constants/colors";
 
 interface LandingPageGetStartedButtonProps {
@@ -18,7 +19,7 @@ interface LandingPageGetStartedButtonProps {
 export default function LandingPageGetStartedButton({
   href = "/get-started",
   className = "",
-  children = "Get Started",
+  children = <StartLabel />,
   showOnlyOne = false,
   primaryButton = "get-started",
   align = "center",
@@ -59,7 +60,7 @@ export default function LandingPageGetStartedButton({
           className={`hover:opacity-90 ${sharedButtonClasses} ${className}`}
         >
           <span>
-            <T>{children}</T>
+            {typeof children === "string" ? <T>{children}</T> : children}
           </span>
           <svg
             className="w-4 h-4 shrink-0"
@@ -90,7 +91,7 @@ export default function LandingPageGetStartedButton({
         className={`hover:opacity-90 ${sharedButtonClasses} ${className}`}
       >
         <span className="truncate">
-          <T>{children}</T>
+          {typeof children === "string" ? <T>{children}</T> : children}
         </span>
         <svg
           className="w-4 h-4 shrink-0"

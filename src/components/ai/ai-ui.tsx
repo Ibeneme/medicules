@@ -16,6 +16,7 @@ import {
 import type { Patient } from "@/api/types";
 import { useFacilityId } from "@/hooks/useFacilityId";
 import PageFrame, { inputCls, labelCls, useInputStyle, usePageUI } from "@/components/dashboard/PageFrame";
+import AiUpgradeNotice from "@/components/ai/AiUpgradeNotice";
 import type { GuideItem } from "@/components/ui/PageGuide";
 
 export const AI_HOME = "/dashboard/dashboard";
@@ -209,6 +210,7 @@ export function AiPage({
       loading={loading}
       loadingText={loadingText}
     >
+      <AiUpgradeNotice className="mb-4" />
       {children}
     </PageFrame>
   );

@@ -1,5 +1,9 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import api, { getErrorMessage, type ApiSuccess } from "../services";
+import { createAction, createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import api, { getErrorMessage, parseAiQuotaError, type AiQuotaCode, type ApiSuccess } from "../services";
+
+/** Raised (as a side action) by any AI thunk that the server rejects for plan/quota reasons. */
+export const aiQuotaHit = createAction<{ code: AiQuotaCode; message: string }>("ai/quotaHit");
+export const clearAiQuota = createAction("ai/clearQuota");
 
 /* -------------------------------------------------------------------------- */
 /*  Types — mirror api/src/modules/ai (service responses + route bodies)      */
@@ -265,6 +269,8 @@ export interface AiState {
   creditsLoading: boolean;
   bundles: AiCreditBundle[];
   transactions: AiCreditTransaction[];
+  /** Set when the server rejects an AI call for plan/quota reasons; drives the inline upgrade prompt. */
+  quota: { code: AiQuotaCode; message: string } | null;
 }
 
 const initialState: AiState = {
@@ -281,6 +287,7 @@ const initialState: AiState = {
   creditsLoading: false,
   bundles: [],
   transactions: [],
+  quota: null,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -290,10 +297,14 @@ const initialState: AiState = {
 const base = (facilityId: string) => `/companies/${facilityId}/ai`;
 
 function mk<A, T>(type: string, fallback: string, fn: (arg: A) => Promise<ApiSuccess<T>>) {
-  return createAsyncThunk<ApiSuccess<T>, A, { rejectValue: string }>(`ai/${type}`, async (arg, { rejectWithValue }) => {
+  return createAsyncThunk<ApiSuccess<T>, A, { rejectValue: string }>(`ai/${type}`, async (arg, { rejectWithValue, dispatch }) => {
     try {
       return await fn(arg);
     } catch (err) {
+      // Surface plan/quota rejections (402/403/429) as a shared inline upgrade prompt,
+      // while still rejecting with the one-line message for per-screen error text.
+      const quota = parseAiQuotaError(err);
+      if (quota) dispatch(aiQuotaHit(quota));
       return rejectWithValue(getErrorMessage(err, fallback));
     }
   });
@@ -418,6 +429,7 @@ const aiSlice = createSlice({
 
     const wire = <T,>(thunk: any, key: RunKey) => {
       b.addCase(thunk.pending, (s: AiState) => {
+        s.quota = null; // clear any prior upgrade prompt when a new run starts
         s[key] = { data: null, loading: true, error: null } as never;
       })
         .addCase(thunk.fulfilled, (s: AiState, a: { payload: ApiSuccess<T> }) => {
@@ -427,6 +439,9 @@ const aiSlice = createSlice({
           s[key] = { data: null, loading: false, error: a.payload || "Request failed" } as never;
         });
     };
+    b.addCase(aiQuotaHit, (s, a) => void (s.quota = a.payload));
+    b.addCase(clearAiQuota, (s) => void (s.quota = null));
+
     wire<DiagnosisResult>(runAiDiagnosis, "diagnostics");
     wire<SummaryResult>(runAiSummary, "summary");
     wire<RiskResult>(runAiRiskScoring, "risk");

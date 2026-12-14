@@ -13,7 +13,8 @@ function redirectToLogin() {
   // Prevent infinite loops if already on the login page
   if (window.location.pathname.includes("/login")) return;
 
-  window.location.href = "/login"; // Change to "/(auth)/login" or your exact router path if needed
+  const next = window.location.pathname.startsWith("/dashboard") ? `?next=${encodeURIComponent(window.location.pathname)}` : "";
+  window.location.replace(`/login${next}`);
 }
 
 /* ── token & cookie helpers ────────────────────────────────── */
@@ -33,6 +34,29 @@ export function setTokens(access: string, refresh?: string) {
   if (refresh) {
     Cookies.set(API_CONFIG.REFRESH_TOKEN_KEY, refresh, { secure: true, sameSite: "strict" });
   }
+}
+
+/** Seconds until the access token expires (JWT "exp"); null if missing/unreadable. */
+export function accessTokenTtl(): number | null {
+  const t = getAccessToken();
+  if (!t) return null;
+  try {
+    const p = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof p.exp === "number" ? p.exp - Date.now() / 1000 : null;
+  } catch {
+    return -1; // malformed → treat as expired
+  }
+}
+
+/** Sign out everywhere: clear tokens, tell other tabs, go to sign-in. */
+export function forceLogout() {
+  clearTokens();
+  try {
+    new BroadcastChannel("mb-auth").postMessage("logout");
+  } catch {
+    /* old browsers */
+  }
+  redirectToLogin();
 }
 
 export function clearTokens() {
@@ -248,4 +272,22 @@ export function getErrorMessage(err: unknown, fallback = "Something went wrong")
   }
   if (err instanceof Error) return err.message;
   return fallback;
+}
+
+/** AI plan-gating / quota codes the server raises from subscriptionService.assertAiAllowed. */
+export type AiQuotaCode = "SUBSCRIPTION_REQUIRED" | "PLAN_UPGRADE_REQUIRED" | "AI_QUOTA_EXCEEDED";
+const AI_QUOTA_CODES: AiQuotaCode[] = ["SUBSCRIPTION_REQUIRED", "PLAN_UPGRADE_REQUIRED", "AI_QUOTA_EXCEEDED"];
+
+/**
+ * If an error is one of the AI plan-gating / quota rejections (402/403/429 with a known code),
+ * return its code + message so the UI can show an inline upgrade prompt; otherwise null.
+ */
+export function parseAiQuotaError(err: unknown): { code: AiQuotaCode; message: string } | null {
+  if (!axios.isAxiosError(err)) return null;
+  const body = err.response?.data as ApiErrorBody | undefined;
+  const code = body?.code as AiQuotaCode | undefined;
+  if (code && AI_QUOTA_CODES.includes(code)) {
+    return { code, message: body?.message || "Your plan doesn't allow this AI action right now." };
+  }
+  return null;
 }

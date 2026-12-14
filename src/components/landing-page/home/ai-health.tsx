@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 import { PRIMARY_COLOR } from "@/constants/colors";
 import { T, useT } from "@/i18n/provider";
@@ -527,7 +528,7 @@ export default function HealthMeetsAI() {
             href="/get-started"
             className="group mt-6 inline-flex items-center gap-3 rounded-full bg-neutral-950 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100"
           >
-            <T>Get Started</T>
+            <StartLabel />
             <span
               aria-hidden="true"
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm text-neutral-950 transition-transform duration-200 group-hover:rotate-45 motion-reduce:transition-none motion-reduce:group-hover:rotate-0"

@@ -13,9 +13,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { DEFAULT_PRIMARY_COLOR } from "@/constants/colors";
 import {
+  Baby,
+  ScanLine,
+  Settings2,
   LayoutDashboard,
   Users,
   CalendarCheck,
+  HeartPulse,
   Stethoscope,
   Pill,
   FlaskConical,
@@ -50,6 +54,7 @@ import {
   RotateCcw,
   MessageSquareCode,
   Database,
+  ShoppingBag,
 } from "lucide-react";
 import { useTheme } from "@/contexts/theme-context";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
@@ -74,8 +79,11 @@ import { useAccess } from "@/hooks/useAccess";
 import AccessProvider from "@/components/access/access-provider";
 import RouteGuard from "@/components/access/route-guard";
 import { FloatingCartDock } from "@/components/dashboard/floating-carts/FloatingCartDock";
+import { SupportChatWidget } from "@/components/support/SupportChatWidget";
 import type { Need } from "@/lib/access/permissions";
 import { filterNav } from "@/lib/access/filter-nav";
+import { SessionGuard } from "@/components/auth/SessionGuard";
+import { useCompanyFeatures } from "@/hooks/useCompanyFeatures";
 
 // ─── Cookie Helper Utilities ─────────────────────────────────
 const setCookie = (name: string, value: string, days = 365) => {
@@ -299,6 +307,76 @@ const NAV_ITEMS: NavItem[] = [
     icon: <Bell size={16} />,
   },
   {
+    category: "Front Office",
+    label: "Front Desk",
+    href: "/dashboard/frontdesk",
+    icon: <CalendarCheck size={16} />,
+  },
+  {
+    label: "Triage & Vitals",
+    href: "/dashboard/triage",
+    icon: <HeartPulse size={16} />,
+  },
+  {
+    label: "Doctor Workspace",
+    href: "/dashboard/doctor",
+    icon: <Stethoscope size={16} />,
+  },
+  {
+    category: "Clinical Care",
+    label: "Emergency / ER",
+    href: "/dashboard/care/emergency",
+    icon: <Siren size={16} />,
+  },
+  {
+    label: "Maternity & ANC",
+    href: "/dashboard/care/maternity",
+    icon: <Baby size={16} />,
+  },
+  {
+    label: "Surgical Theatre",
+    href: "/dashboard/care/theatre",
+    icon: <Scissors size={16} />,
+  },
+  {
+    label: "Inpatients & Wards",
+    href: "/dashboard/care/wards",
+    icon: <BedDouble size={16} />,
+  },
+  {
+    label: "Pharmacy",
+    href: "/dashboard/care/pharmacy",
+    icon: <Pill size={16} />,
+  },
+  {
+    label: "Online Store",
+    href: "/dashboard/care/pharmacy/orders",
+    icon: <ShoppingBag size={16} />,
+  },
+  {
+    label: "Laboratory",
+    href: "/dashboard/care/lab",
+    icon: <FlaskConical size={16} />,
+  },
+  {
+    label: "Radiology",
+    href: "/dashboard/care/radiology",
+    icon: <ScanLine size={16} />,
+  },
+  {
+    label: "Advanced setup",
+    icon: <Settings2 size={16} />,
+    children: [
+      { label: "Drug Inventory & Stock", href: "/dashboard/pharmacy/inventory" },
+      { label: "Drug Catalog & Pricing", href: "/dashboard/pharmacy/catalog" },
+      { label: "Purchase Orders", href: "/dashboard/pharmacy/purchase-orders" },
+      { label: "Pharmacy Setup", href: "/dashboard/pharmacy/setup" },
+      { label: "Lab Test Catalog", href: "/dashboard/labs/catalog" },
+      { label: "Ward & Bed Setup", href: "/dashboard/wards" },
+      { label: "Theatre Rooms", href: "/dashboard/theater/rooms" },
+    ],
+  },
+  {
     label: "Telemedicine & Virtual",
     icon: <Video size={16} />,
     isComingSoon: false,
@@ -355,339 +433,12 @@ const NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    label: "Inpatient & Wards",
-    icon: <BedDouble size={16} />,
-    children: [
-      { label: "Ward & Bed Management", href: "/dashboard/wards" },
-      { label: "Bed Board", href: "/dashboard/wards/beds" },
-      { label: "Admission Requests", href: "/dashboard/wards/requests" },
-      { label: "Admissions & Transfers", href: "/dashboard/wards/admissions" },
-      { label: "Nursing Care Plans", href: "/dashboard/wards/nursing" },
-      { label: "Discharge Summaries", href: "/dashboard/wards/discharges" },
-    ],
-  },
-  {
-    label: "Consultation & SOAP",
-    icon: <Stethoscope size={16} />,
-    children: [
-      { label: "Consultations", href: "/dashboard/consultations" },
-      { label: "Vitals & Biometrics", href: "/dashboard/consultations/vitals" },
-      { label: "Diagnoses & ICD-11", href: "/dashboard/clinical/diagnoses" },
-    ],
-  },
-  {
-    category: "Diagnostics & Pharmacy",
-    label: "Laboratory & Pathology",
-    icon: <FlaskConical size={16} />,
-    children: [
-      { label: "Laboratory", href: "/dashboard/labs" },
-      { label: "Lab Cart & Pay", href: "/dashboard/labs/cart" },
-      { label: "Lab Requests", href: "/dashboard/labs/requests" },
-      { label: "Collection Queue", href: "/dashboard/labs/queue" },
-      { label: "Specimen Tracking", href: "/dashboard/labs/specimens" },
-      { label: "Results Verification", href: "/dashboard/labs/results" },
-      { label: "Pathology Catalog", href: "/dashboard/labs/catalog" },
-    ],
-  },
-  {
-    label: "Radiology & PACS",
-    icon: <FileScan size={16} />,
-    children: [
-      { label: "Radiology Queue", href: "/dashboard/radiology/requests" },
-      { label: "Radiology Results", href: "/dashboard/radiology/results" },
-      { label: "Create X-Ray", href: "/dashboard/radiology/create" },
-      { label: "Radiology Cart & Pay", href: "/dashboard/radiology/cart" },
-    ],
-  },
-  {
-    label: "Pharmacy & Dispensary",
-    icon: <Pill size={16} />,
-    children: [
-      { label: "Pharmacy Guide", href: "/dashboard/pharmacy/guide" },
-      { label: "Pharmacy Dashboard", href: "/dashboard/pharmacy" },
-      { label: "Pharmacy Cart & Pay", href: "/dashboard/pharmacy/cart" },
-      {
-        label: "e-Prescriptions Queue",
-        href: "/dashboard/pharmacy/prescriptions",
-      },
-      { label: "Dispensing & Refills", href: "/dashboard/pharmacy/dispense" },
-      {
-        label: "Drug Inventory & Stock",
-        children: [
-          {
-            label: "Drug Inventory & Stock",
-            href: "/dashboard/pharmacy/inventory",
-          },
-          {
-            label: "Drug Catalog & Pricing",
-            href: "/dashboard/pharmacy/catalog",
-          },
-          { label: "Batches & Expiry", href: "/dashboard/pharmacy/expiry" },
-          { label: "Low Stock Alerts", href: "/dashboard/pharmacy/low-stock" },
-        ],
-      },
-      {
-        label: "Procurement & Supply",
-        children: [
-          {
-            label: "Purchase Orders",
-            href: "/dashboard/pharmacy/purchase-orders",
-          },
-          { label: "Goods Received", href: "/dashboard/pharmacy/receiving" },
-          { label: "Suppliers", href: "/dashboard/pharmacy/suppliers" },
-          {
-            label: "Returns & Adjustments",
-            href: "/dashboard/pharmacy/adjustments",
-          },
-        ],
-      },
-      {
-        label: "Compliance & Safety",
-        children: [
-          {
-            label: "Controlled Substances Log",
-            href: "/dashboard/pharmacy/controlled",
-          },
-        ],
-      },
-      {
-        label: "Administration & Reports",
-        children: [
-          { label: "Pharmacy Reports", href: "/dashboard/pharmacy/reports" },
-          { label: "Pharmacy Setup", href: "/dashboard/pharmacy/setup" },
-        ],
-      },
-    ],
-  },
-  {
-    category: "Specialty Care",
-    label: "Maternal & Child Health",
-    icon: <Activity size={16} />,
-    children: [
-      { label: "Maternity Dashboard", href: "/dashboard/maternal" },
-      {
-        label: "Antenatal Care",
-        children: [
-          {
-            label: "ANC Registration",
-            href: "/dashboard/maternal/anc/register",
-          },
-          {
-            label: "ANC Visits & Follow-ups",
-            href: "/dashboard/maternal/anc/visits",
-          },
-          {
-            label: "High-Risk Pregnancies",
-            href: "/dashboard/maternal/anc/high-risk",
-          },
-          {
-            label: "Antenatal Scans & Labs",
-            href: "/dashboard/maternal/anc/investigations",
-          },
-        ],
-      },
-      {
-        label: "Labour & Delivery",
-        children: [
-          { label: "Labour Ward Board", href: "/dashboard/maternal/labour" },
-          {
-            label: "Partograph",
-            href: "/dashboard/maternal/labour/partograph",
-          },
-          { label: "Delivery Records", href: "/dashboard/maternal/delivery" },
-          {
-            label: "Caesarean Section Log",
-            href: "/dashboard/maternal/delivery/caesarean",
-          },
-        ],
-      },
-      {
-        label: "Postnatal Care",
-        children: [
-          { label: "Postnatal Visits", href: "/dashboard/maternal/postnatal" },
-          {
-            label: "Family Planning",
-            href: "/dashboard/maternal/family-planning",
-          },
-        ],
-      },
-      {
-        label: "Newborn & Neonatal",
-        children: [
-          { label: "Newborn Registry", href: "/dashboard/maternal/newborn" },
-          { label: "NICU / SCBU", href: "/dashboard/maternal/nicu" },
-          {
-            label: "Newborn Screening",
-            href: "/dashboard/maternal/newborn/screening",
-          },
-        ],
-      },
-      {
-        label: "Child Health",
-        children: [
-          {
-            label: "Immunization Schedule",
-            href: "/dashboard/maternal/immunization",
-          },
-          { label: "Growth Monitoring", href: "/dashboard/maternal/growth" },
-          {
-            label: "Paediatric Clinic",
-            href: "/dashboard/maternal/paediatrics",
-          },
-          {
-            label: "Nutrition Programme",
-            href: "/dashboard/maternal/nutrition",
-          },
-        ],
-      },
-      {
-        label: "Maternal & Child Reports",
-        href: "/dashboard/maternal/reports",
-      },
-    ],
-  },
-  {
-    label: "Emergency & ER",
-    icon: <Siren size={16} />,
-    children: [
-      { label: "ER Dashboard", href: "/dashboard/emergency" },
-      {
-        label: "Arrival & Triage",
-        children: [
-          {
-            label: "Emergency Registration",
-            href: "/dashboard/emergency/register",
-          },
-          { label: "Triage Board", href: "/dashboard/emergency/triage" },
-          {
-            label: "Ambulance & Dispatch",
-            href: "/dashboard/emergency/ambulance",
-          },
-        ],
-      },
-      {
-        label: "Active Emergency Care",
-        children: [
-          { label: "ER Patient Tracker", href: "/dashboard/emergency/tracker" },
-          { label: "Resuscitation Bay", href: "/dashboard/emergency/resus" },
-          { label: "Emergency Orders", href: "/dashboard/emergency/orders" },
-          {
-            label: "Observation Unit",
-            href: "/dashboard/emergency/observation",
-          },
-        ],
-      },
-      {
-        label: "Critical Incidents",
-        children: [
-          { label: "Trauma Cases", href: "/dashboard/emergency/trauma" },
-          {
-            label: "Mass Casualty Mode",
-            href: "/dashboard/emergency/mass-casualty",
-          },
-          {
-            label: "Medico-Legal Cases",
-            href: "/dashboard/emergency/medico-legal",
-          },
-        ],
-      },
-      {
-        label: "Disposition",
-        children: [
-          { label: "ER Admissions", href: "/dashboard/emergency/admissions" },
-          {
-            label: "Referrals & Transfers",
-            href: "/dashboard/emergency/referrals",
-          },
-          { label: "ER Discharges", href: "/dashboard/emergency/discharges" },
-        ],
-      },
-      { label: "ER Reports", href: "/dashboard/emergency/reports" },
-    ],
-  },
-  {
-    label: "Surgical Theater",
-    icon: <Scissors size={16} />,
-    children: [
-      { label: "Theatre Dashboard", href: "/dashboard/theater" },
-      {
-        label: "Scheduling",
-        children: [
-          { label: "Surgery Requests", href: "/dashboard/theater/requests" },
-          { label: "Theatre Schedule", href: "/dashboard/theater/schedule" },
-          {
-            label: "Theatre Rooms & Availability",
-            href: "/dashboard/theater/rooms",
-          },
-          { label: "Surgical Teams", href: "/dashboard/theater/teams" },
-        ],
-      },
-      {
-        label: "Pre-Operative",
-        children: [
-          { label: "Pre-op Assessment", href: "/dashboard/theater/pre-op" },
-          {
-            label: "Anaesthesia Review",
-            href: "/dashboard/theater/anaesthesia",
-          },
-          { label: "Consent Forms", href: "/dashboard/theater/consent" },
-          {
-            label: "Surgical Safety Checklist",
-            href: "/dashboard/theater/checklist",
-          },
-        ],
-      },
-      {
-        label: "Intra-Operative",
-        children: [
-          {
-            label: "Operation Notes",
-            href: "/dashboard/theater/operation-notes",
-          },
-          {
-            label: "Anaesthesia Record",
-            href: "/dashboard/theater/anaesthesia-record",
-          },
-          {
-            label: "Instrument & Swab Count",
-            href: "/dashboard/theater/counts",
-          },
-          {
-            label: "Implants & Consumables",
-            href: "/dashboard/theater/implants",
-          },
-        ],
-      },
-      {
-        label: "Post-Operative",
-        children: [
-          {
-            label: "Recovery Room (PACU)",
-            href: "/dashboard/theater/recovery",
-          },
-          { label: "Post-op Orders", href: "/dashboard/theater/post-op" },
-          {
-            label: "Surgical Complications",
-            href: "/dashboard/theater/complications",
-          },
-        ],
-      },
-      {
-        label: "Theatre Operations",
-        children: [
-          { label: "Sterilization (CSSD)", href: "/dashboard/theater/cssd" },
-          { label: "Theatre Inventory", href: "/dashboard/theater/inventory" },
-        ],
-      },
-      { label: "Surgical Reports", href: "/dashboard/theater/reports" },
-    ],
-  },
-  {
     category: "Administration & Pay Point",
     label: "Pay Point",
     icon: <Receipt size={16} />,
     children: [
       { label: "Pay Point Overview", href: "/dashboard/billing" },
+      { label: "HMO & Insurance", href: "/dashboard/hmo" },
       { label: "New Sale (POS)", href: "/dashboard/billing/pos" },
       { label: "Patient Invoices & POS", href: "/dashboard/billing/invoices" },
       { label: "Service Price Catalog", href: "/dashboard/billing/catalog" },
@@ -1366,10 +1117,16 @@ function SidebarContent({
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { canPath, canNeed, can } = useAccess();
-  const navItems = React.useMemo(
-    () => filterNav(NAV_ITEMS, canPath, canNeed),
-    [canPath, canNeed],
-  );
+  const { features } = useCompanyFeatures();
+  const navItems = React.useMemo(() => {
+    // optional modules the clinic hasn't switched on stay out of the menu
+    const hidden = features?.hmo ? [] : ["/dashboard/hmo"];
+    const prune = (items: typeof NAV_ITEMS): typeof NAV_ITEMS =>
+      items
+        .filter((i: any) => !hidden.includes(i.href))
+        .map((i: any) => (i.children ? { ...i, children: prune(i.children) } : i));
+    return filterNav(prune(NAV_ITEMS), canPath, canNeed);
+  }, [canPath, canNeed, features?.hmo]);
 
   const { user } = useAppSelector((state) => state.auth);
   const { me } = useAppSelector((state) => state.users);
@@ -2876,6 +2633,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </div>
 
       <FloatingCartDock />
+      <SupportChatWidget />
+      <SessionGuard />
     </div>
   );
 }

@@ -64,6 +64,21 @@ export const ROUTE_RULES: Rule[] = [
   // Old path — now just a client-side redirect to /dashboard/subscription (see that page).
   r(new RegExp(`${D}subscribe(?:/|$)`), "settings.manage"),
 
+  /* ── Phase-1 rebuild: Front Desk check-in/queue + Doctor Workspace.
+     Page access only; the server enforces every write (check-in, SOAP, orders). ── */
+  r(new RegExp(`${D}frontdesk(?:/|$)`), "appointments.view"),
+  r(new RegExp(`${D}triage(?:/|$)`), "vitals.view"),
+  r(new RegExp(`${D}doctor(?:/|$)`), "consultations.view"),
+  /* unified clinical care boards */
+  r(new RegExp(`${D}care/emergency(?:/|$)`), "emergency.view"),
+  r(new RegExp(`${D}care/maternity(?:/|$)`), "maternity.view"),
+  r(new RegExp(`${D}care/theatre(?:/|$)`), "theater.view"),
+  r(new RegExp(`${D}care/wards(?:/|$)`), "wards.view"),
+  r(new RegExp(`${D}hmo(?:/|$)`), "billing.view"),
+  r(new RegExp(`${D}care/pharmacy(?:/|$)`), "pharmacy.view"),
+  r(new RegExp(`${D}care/lab(?:/|$)`), "labs.view"),
+  r(new RegExp(`${D}care/radiology(?:/|$)`), "radiology.view"),
+
   /* ── overview ── */
   r(new RegExp(`${D}dashboard(?:/|$)`), "dashboard.view"),
   r(new RegExp(`${D}reports(?:/|$)`), "dashboard.view"),
