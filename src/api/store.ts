@@ -5,6 +5,8 @@
 import { configureStore } from "@reduxjs/toolkit";
 import rootReducer from "./slices";
 import { API_CONFIG } from "./config";
+import { DAY, removeCookie, setCookie } from "@/utils/cookies";
+import { storeRemove, storeSet } from "@/utils/browser-store";
 
 export const store = configureStore({
   reducer: rootReducer,
@@ -24,12 +26,11 @@ if (typeof window !== "undefined") {
     last = activeFacilityId;
     try {
       if (activeFacilityId) {
-        localStorage.setItem(
-          API_CONFIG.ACTIVE_FACILITY_KEY,
-          JSON.stringify({ activeFacilityId, activeFacility }),
-        );
+        // cookies hold ~4 KB: keep the details only when they fit
+        const full = JSON.stringify({ activeFacilityId, activeFacility });
+        setCookie(API_CONFIG.ACTIVE_FACILITY_KEY, full.length < 3000 ? full : JSON.stringify({ activeFacilityId, activeFacility: null }), { maxAge: 30 * DAY });
       } else {
-        localStorage.removeItem(API_CONFIG.ACTIVE_FACILITY_KEY);
+        removeCookie(API_CONFIG.ACTIVE_FACILITY_KEY);
       }
     } catch {
       /* storage unavailable (private mode / quota): ignore */
@@ -38,7 +39,7 @@ if (typeof window !== "undefined") {
 }
 
 /* Remember the last known permissions so the first paint after a reload is correct.
-   (Kept in localStorage — the user cookie is limited to ~4KB and can't hold this.) */
+   (Kept in the on-device store: too big for a cookie.) */
 if (typeof window !== "undefined") {
   let lastAccess: unknown;
   store.subscribe(() => {
@@ -50,9 +51,9 @@ if (typeof window !== "undefined") {
       const userId = u?._id || u?.id;
       // tagged with the user id so a different person logging in on this browser never inherits it
       if (userId && Object.keys(byFacility).length) {
-        localStorage.setItem(API_CONFIG.ACCESS_KEY, JSON.stringify({ userId, byFacility }));
+        void storeSet(API_CONFIG.ACCESS_KEY, JSON.stringify({ userId, byFacility }));
       } else {
-        localStorage.removeItem(API_CONFIG.ACCESS_KEY);
+        void storeRemove(API_CONFIG.ACCESS_KEY);
       }
     } catch {
       /* ignore */

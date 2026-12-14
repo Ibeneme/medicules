@@ -7,6 +7,7 @@ import { ShoppingCart, X } from "lucide-react";
 import { useTheme } from "@/contexts/theme-context";
 import { useAppSelector } from "@/api/hooks";
 import { useFloatingCarts, type CartBucket, type CartKind } from "@/hooks/useFloatingCarts";
+import { getJsonCookie, setJsonCookie } from "@/utils/cookies";
 
 /* ───────────────────────── position persistence ───────────────────────── */
 
@@ -17,9 +18,8 @@ function posKey(userId: string) {
 function loadPos(userId: string): { x: number; y: number } {
   if (typeof window === "undefined") return { x: 0, y: 0 };
   try {
-    const raw = window.localStorage.getItem(posKey(userId));
-    if (!raw) return { x: 0, y: 0 };
-    const parsed = JSON.parse(raw);
+    const parsed = getJsonCookie<{ x: number; y: number }>(posKey(userId));
+    if (!parsed) return { x: 0, y: 0 };
     return { x: Number(parsed.x) || 0, y: Number(parsed.y) || 0 };
   } catch {
     return { x: 0, y: 0 };
@@ -29,7 +29,7 @@ function loadPos(userId: string): { x: number; y: number } {
 function savePos(userId: string, pos: { x: number; y: number }) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(posKey(userId), JSON.stringify(pos));
+    setJsonCookie(posKey(userId), pos, { category: "preferences" });
   } catch {
     /* best effort */
   }

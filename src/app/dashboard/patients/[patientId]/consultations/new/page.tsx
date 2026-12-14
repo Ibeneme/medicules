@@ -40,6 +40,7 @@ import { VoiceConsultationRecorder } from "@/components/ai/voice-consultation-re
 import type { VoiceConsultationResult } from "@/api/slices";
 
 import { Can } from "@/components/access/can";
+import { storeGet, storeRemove, storeSet } from "@/utils/browser-store";
 const inputCls =
   "w-full rounded-2xl border px-4 py-3 text-sm outline-none focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20";
 
@@ -184,25 +185,24 @@ export default function NewConsultationPage() {
 
   /* restore drafts list, the text autosave AND the autosaved attachments */
   useEffect(() => {
-    const savedDrafts = localStorage.getItem(STORAGE_KEY);
-    if (savedDrafts) {
-      try {
-        setDrafts(JSON.parse(savedDrafts));
-      } catch (e) {
-        console.error("Failed to parse consultation drafts", e);
-      }
-    }
-    const savedAutosave = localStorage.getItem(AUTO_SAVE_KEY);
-    if (savedAutosave) {
-      try {
-        const parsed = JSON.parse(savedAutosave);
-        handleLoadDraft(parsed);
-      } catch (e) {
-        console.error("Failed to parse consultation autosave", e);
-      }
-    }
-
     let cancelled = false;
+    void Promise.all([storeGet<string>(STORAGE_KEY), storeGet<string>(AUTO_SAVE_KEY)]).then(([savedDrafts, savedAutosave]) => {
+      if (cancelled) return;
+      if (savedDrafts) {
+        try {
+          setDrafts(JSON.parse(savedDrafts));
+        } catch (e) {
+          console.error("Failed to parse consultation drafts", e);
+        }
+      }
+      if (savedAutosave) {
+        try {
+          handleLoadDraft(JSON.parse(savedAutosave));
+        } catch (e) {
+          console.error("Failed to parse consultation autosave", e);
+        }
+      }
+    });
     loadAttachments(AUTO_BUCKET)
       .then((files) => {
         if (!cancelled && files.length > 0) replaceAttachments(files);
@@ -246,7 +246,7 @@ export default function NewConsultationPage() {
       conDrugs,
     };
     const handler = setTimeout(() => {
-      localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(currentFormData));
+      void storeSet(AUTO_SAVE_KEY, JSON.stringify(currentFormData));
       setLastAutoSaved(new Date().toLocaleTimeString());
     }, 1000);
     return () => clearTimeout(handler);
@@ -439,9 +439,9 @@ export default function NewConsultationPage() {
 
     setActiveDraftId(id);
     setDrafts(updatedDrafts);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDrafts));
+    void storeSet(STORAGE_KEY, JSON.stringify(updatedDrafts));
 
-    /* the files themselves go to IndexedDB (localStorage can't hold files) */
+    /* the files themselves go to IndexedDB (the on-device store keeps text only) */
     try {
       await saveAttachments(
         draftBucket(id),
@@ -509,7 +509,7 @@ export default function NewConsultationPage() {
     if (!draftToDelete) return;
     const filtered = drafts.filter((d) => d.id !== draftToDelete.id);
     setDrafts(filtered);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    void storeSet(STORAGE_KEY, JSON.stringify(filtered));
     deleteAttachments(draftBucket(draftToDelete.id)).catch(() => {});
     if (activeDraftId === draftToDelete.id) {
       setActiveDraftId(null);
@@ -655,12 +655,12 @@ export default function NewConsultationPage() {
       }
 
       /* submitted: clear the autosave + the used draft (text AND files) */
-      localStorage.removeItem(AUTO_SAVE_KEY);
+      void storeRemove(AUTO_SAVE_KEY);
       deleteAttachments(AUTO_BUCKET).catch(() => {});
       if (activeDraftId) {
         const filtered = drafts.filter((d) => d.id !== activeDraftId);
         setDrafts(filtered);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+        void storeSet(STORAGE_KEY, JSON.stringify(filtered));
         deleteAttachments(draftBucket(activeDraftId)).catch(() => {});
       }
       setShowPreviewModal(false);

@@ -6,6 +6,7 @@ import axios, {
 import Cookies from "js-cookie";
 import { API_CONFIG } from "./config";
 import { emitPaymentGate, isPaymentRequiredBody } from "@/lib/billing/paymentGate";
+import { storeRemove } from "@/utils/browser-store";
 
 /* ── redirection helper ────────────────────────────────────── */
 function redirectToLogin() {
@@ -65,11 +66,8 @@ export function clearTokens() {
   Cookies.remove(API_CONFIG.REFRESH_TOKEN_KEY);
   Cookies.remove(API_CONFIG.USER_KEY);
   Cookies.remove(API_CONFIG.ACTIVE_FACILITY_KEY);
-  try {
-    localStorage.removeItem(API_CONFIG.ACCESS_KEY); // cached permissions belong to the signed-out user
-  } catch {
-    /* ignore */
-  }
+  // on-device data belongs to the signed-out user: permissions, drafts and cached lists
+  void storeRemove(API_CONFIG.ACCESS_KEY);
 }
 
 /* ── axios instance ────────────────────────────────────────── */

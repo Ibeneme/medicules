@@ -7,6 +7,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Cropper from "react-easy-crop";
 import {
@@ -731,6 +732,19 @@ export default function SettingsPage() {
                 </button>
               );
             })}
+            <Link
+              href="/dashboard/settings/trash"
+              className="group flex shrink-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm opacity-70 transition-all hover:opacity-100 lg:border-transparent lg:py-2.5"
+              style={{ borderColor: theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)", color: colors.text }}
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ backgroundColor: theme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
+                <Trash2 size={15} />
+              </span>
+              <span className="min-w-0">
+                <span className="block whitespace-nowrap">Trash</span>
+                <span className="hidden text-xs font-normal opacity-60 lg:block">Restore deleted records</span>
+              </span>
+            </Link>
           </nav>
         </aside>
 
@@ -1681,9 +1695,10 @@ export default function SettingsPage() {
                   <span>Delete Account & Practitioner Profile</span>
                 </div>
                 <p className="text-xs opacity-75 leading-relaxed">
-                  Permanently delete your account. Note that you will lose
-                  access to all company hospitals, hospital networks, patient
-                  charts, and medical records you are a part of or created.
+                  Deactivate your account and schedule it for deletion. You are
+                  signed out straight away, but nothing is removed for 90 days:
+                  sign in or use the link in our email to restore it any time
+                  before then.
                 </p>
                 <div>
                   <button
@@ -2134,7 +2149,7 @@ export default function SettingsPage() {
                   <AlertTriangle size={20} />
                 </div>
                 <h3 className="text-base font-bold text-red-600 dark:text-red-400">
-                  Permanently Delete Account
+                  Delete your account?
                 </h3>
               </div>
               <button
@@ -2148,12 +2163,16 @@ export default function SettingsPage() {
 
             <div className="space-y-3 text-xs opacity-80 leading-relaxed">
               <p>
-                You are about to permanently delete your account. You will{" "}
-                <strong className="text-red-500">
-                  lose all access to companies and hospitals
-                </strong>{" "}
-                you are a part of or created.
+                Your account will be <strong>deactivated now</strong> and{" "}
+                <strong className="text-red-500">permanently deleted in 90 days</strong>{" "}
+                ({new Date(Date.now() + 90 * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}).
               </p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>You are signed out everywhere and can&apos;t sign in until you reactivate.</li>
+                <li>Clinical notes, prescriptions and audit history you created stay with the hospital.</li>
+                <li>In the last 14 days we email you every day with a one-click link to keep your account.</li>
+                <li>After 90 days your personal details are removed for good. This can&apos;t be undone.</li>
+              </ul>
               <p>
                 To proceed, verify your account password and enter the email OTP
                 code sent to (

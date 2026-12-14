@@ -28,6 +28,7 @@ import type {
   Priority,
   ContrastType,
 } from "@/api/slices/radiologySlice";
+import { storeGet, storeRemove, storeSet } from "@/utils/browser-store";
 
 interface ToggleSwitchProps {
   checked: boolean;
@@ -209,20 +210,27 @@ export default function OrderEntryPage() {
     const loadedForms: Record<string, OrderFormState> = {};
     const targets = hasBatch ? patientIds : [MANUAL_KEY];
 
-    targets.forEach((id) => {
-      const saved = localStorage.getItem(`radiology_order_draft_${id}`);
-      if (saved) {
-        try {
-          loadedForms[id] = JSON.parse(saved);
-        } catch (e) {
-          console.error("Failed to parse draft for patient", id, e);
+    let off = false;
+    void Promise.all(targets.map((id) => storeGet<string>(`radiology_order_draft_${id}`))).then((vals) => {
+      if (off) return;
+      targets.forEach((id, i) => {
+        const saved = vals[i];
+        if (saved) {
+          try {
+            loadedForms[id] = JSON.parse(saved);
+          } catch (e) {
+            console.error("Failed to parse draft for patient", id, e);
+          }
         }
+      });
+
+      if (Object.keys(loadedForms).length > 0) {
+        setForms((prev) => ({ ...prev, ...loadedForms }));
       }
     });
-
-    if (Object.keys(loadedForms).length > 0) {
-      setForms((prev) => ({ ...prev, ...loadedForms }));
-    }
+    return () => {
+      off = true;
+    };
   }, [hasBatch, patientIds]);
 
   const currentForm = forms[activeTabId] || DEFAULT_FORM;
@@ -237,7 +245,7 @@ export default function OrderEntryPage() {
       };
 
       // Automatically persist to localStorage on every change
-      localStorage.setItem(
+      void storeSet(
         `radiology_order_draft_${activeTabId}`,
         JSON.stringify(updatedForm)
       );
@@ -255,7 +263,7 @@ export default function OrderEntryPage() {
 
   // Close a tab = remove that patient from the batch & clear storage draft
   const closeTab = (patientId: string) => {
-    localStorage.removeItem(`radiology_order_draft_${patientId}`);
+    void storeRemove(`radiology_order_draft_${patientId}`);
     const remaining = patientIds.filter((id) => id !== patientId);
     setForms((prev) => {
       const next = { ...prev };
@@ -339,7 +347,7 @@ export default function OrderEntryPage() {
           });
 
           if (result?.meta?.requestStatus === "fulfilled") {
-            localStorage.removeItem(`radiology_order_draft_${pId}`);
+            void storeRemove(`radiology_order_draft_${pId}`);
             router.push("/dashboard/radiology/requests");
           }
         } finally {
@@ -402,7 +410,7 @@ export default function OrderEntryPage() {
     }
 
     targets.forEach((id) => {
-      localStorage.removeItem(`radiology_order_draft_${id}`);
+      void storeRemove(`radiology_order_draft_${id}`);
     });
 
     router.push("/dashboard/radiology/requests");
