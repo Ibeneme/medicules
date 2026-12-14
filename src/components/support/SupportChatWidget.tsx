@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
-import { ArrowLeft, Headset, Loader2, MessageSquarePlus, Send, Star, X } from "lucide-react";
+import { ArrowLeft, BookOpen, ChevronRight, Headset, Loader2, MessageSquarePlus, MessagesSquare, Send, Sparkles, Star, X } from "lucide-react";
+import { AI_SUGGESTIONS, HELP_TOPICS, type GuideTopic } from "./helpGuides";
 import api, { getAccessToken, getErrorMessage } from "@/api/services";
 import { API_CONFIG } from "@/api/config";
 import { useFacilityId } from "@/hooks/useFacilityId";
@@ -43,7 +44,13 @@ export function SupportChatWidget() {
   const { facilityId } = useFacilityId();
   const { colors, primaryColor } = useTheme();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"list" | "new" | "chat">("list");
+  const [view, setView] = useState<"home" | "ai" | "guides" | "list" | "new" | "chat">("home");
+  const [topic, setTopic] = useState<GuideTopic | null>(null);
+  const [openGuide, setOpenGuide] = useState<number | null>(null);
+  const [aiMsgs, setAiMsgs] = useState<{ role: "user" | "assistant"; text: string; escalate?: boolean }[]>([]);
+  const [aiDraft, setAiDraft] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const aiEnd = useRef<HTMLDivElement>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [active, setActive] = useState<Ticket | null>(null);
   const [draft, setDraft] = useState("");
@@ -80,6 +87,29 @@ export function SupportChatWidget() {
     };
     addEventListener("pointermove", move); addEventListener("pointerup", up);
   }
+  async function askAi(q: string) {
+    const question = q.trim();
+    if (!question || aiBusy || !facilityId) return;
+    const history = aiMsgs.slice(-6).map(({ role, text }) => ({ role, text }));
+    setAiMsgs((m) => [...m, { role: "user", text: question }]);
+    setAiDraft("");
+    setAiBusy(true);
+    try {
+      const r = await api.post(`/companies/${facilityId}/support/ask`, { question, history });
+      setAiMsgs((m) => [...m, { role: "assistant", text: r.data.data.answer, escalate: r.data.data.escalate }]);
+    } catch (e) {
+      setAiMsgs((m) => [...m, { role: "assistant", text: getErrorMessage(e, "Sorry, I couldn't answer that right now. You can ask our team instead."), escalate: true }]);
+    } finally {
+      setAiBusy(false);
+      setTimeout(() => aiEnd.current?.scrollIntoView({ behavior: "smooth" }), 50);
+    }
+  }
+  function askPerson() {
+    const lastQ = [...aiMsgs].reverse().find((m) => m.role === "user")?.text ?? "";
+    setNt({ subject: lastQ.slice(0, 120), category: "training", message: lastQ });
+    setView("new");
+  }
+
   const endRef = useRef<HTMLDivElement>(null);
   const activeId = useRef<string | null>(null);
   activeId.current = active?._id ?? null;
@@ -213,15 +243,104 @@ export function SupportChatWidget() {
         <div className="fixed inset-0 z-[70] flex flex-col border shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[85vh] sm:w-[380px] sm:rounded-2xl" style={{ ...panel, zIndex: 2147483647 /* above the floating cart dock */ }}>
           {/* header */}
           <div className="flex items-center gap-2 rounded-t-2xl px-4 py-3 text-white" style={{ background: primaryColor }}>
-            {view !== "list" && (
-              <button onClick={() => { setView("list"); setActive(null); setErr(null); }} aria-label="Back"><ArrowLeft size={18} /></button>
+            {view !== "home" && (
+              <button onClick={() => { if (view === "guides" && topic) { setTopic(null); setOpenGuide(null); } else { setView(view === "chat" || view === "new" ? "list" : "home"); } setActive(null); setErr(null); }} aria-label="Back"><ArrowLeft size={18} /></button>
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate font-semibold">{view === "chat" && active ? active.subject : view === "new" ? "New conversation" : "Medicules Support"}</div>
-              <div className="truncate text-xs opacity-80">{view === "chat" && active ? `${active.number} · ${STATUS[active.status][0]}` : "We usually reply within a few hours"}</div>
+              <div className="truncate font-semibold">{view === "chat" && active ? active.subject : view === "new" ? "New conversation" : view === "ai" ? "Ask AI" : view === "guides" ? (topic?.title ?? "Quick guides") : view === "list" ? "Talk to our team" : "Medicules Help"}</div>
+              <div className="truncate text-xs opacity-80">{view === "chat" && active ? `${active.number} · ${STATUS[active.status][0]}` : view === "ai" ? "Instant answers about using Medicules" : view === "guides" ? "Step-by-step how-tos" : "We usually reply within a few hours"}</div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close help chat"><X size={18} /></button>
           </div>
+
+          {/* home */}
+          {view === "home" && (
+            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+              <p className="text-sm opacity-70">How can we help? Pick an option, or tap a guide below.</p>
+              {[
+                { v: "ai" as const, icon: <Sparkles size={18} />, t: "Ask AI", d: "Get an instant answer to any how-to question" },
+                { v: "guides" as const, icon: <BookOpen size={18} />, t: "Quick guides", d: "Step-by-step help for every part of Medicules" },
+                { v: "list" as const, icon: <MessagesSquare size={18} />, t: "Talk to our team", d: unread ? `${unread} unread repl${unread === 1 ? "y" : "ies"}` : "Message a person at Medicules" },
+              ].map((o) => (
+                <button key={o.v} onClick={() => { setView(o.v); setTopic(null); }} className="flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition hover:bg-neutral-500/5" style={{ borderColor: colors.border }}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ background: primaryColor }}>{o.icon}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{o.t}</span><span className="block text-xs opacity-60">{o.d}</span></span>
+                  <ChevronRight size={16} className="opacity-50" />
+                </button>
+              ))}
+              <div className="pt-2 text-xs font-semibold uppercase tracking-wide opacity-50">Popular</div>
+              {HELP_TOPICS.flatMap((t) => t.guides.slice(0, 1).map((g) => ({ t, g }))).slice(0, 5).map(({ t, g }) => (
+                <button key={g.q} onClick={() => { setView("guides"); setTopic(t); setOpenGuide(t.guides.indexOf(g)); }} className="flex w-full items-center justify-between gap-2 border-b py-2.5 text-left text-sm" style={{ borderColor: colors.border }}>
+                  {g.q} <ChevronRight size={14} className="opacity-40" />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* quick guides */}
+          {view === "guides" && (
+            <div className="flex-1 overflow-y-auto p-3">
+              {!topic ? (
+                HELP_TOPICS.map((t) => (
+                  <button key={t.id} onClick={() => { setTopic(t); setOpenGuide(null); }} className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-3 text-left text-sm hover:bg-neutral-500/5">
+                    <span><span className="font-semibold">{t.title}</span><span className="ml-2 text-xs opacity-50">{t.guides.length} guides</span></span>
+                    <ChevronRight size={16} className="opacity-50" />
+                  </button>
+                ))
+              ) : (
+                <div className="space-y-2">
+                  {topic.guides.map((g, i) => (
+                    <div key={g.q} className="rounded-xl border" style={{ borderColor: colors.border }}>
+                      <button onClick={() => setOpenGuide(openGuide === i ? null : i)} className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left text-sm font-semibold">
+                        {g.q} <ChevronRight size={15} className={`shrink-0 opacity-50 transition ${openGuide === i ? "rotate-90" : ""}`} />
+                      </button>
+                      {openGuide === i && (
+                        <div className="px-3 pb-3 text-sm">
+                          <ol className="list-decimal space-y-1.5 pl-5 opacity-90">{g.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+                          {g.tip && <p className="mt-2 rounded-lg px-2.5 py-2 text-xs" style={{ background: `${primaryColor}14` }}>Tip: {g.tip}</p>}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  <button onClick={() => setView("ai")} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold" style={{ color: primaryColor }}>
+                    <Sparkles size={15} /> Still stuck? Ask AI
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ask AI */}
+          {view === "ai" && (
+            <div className="flex flex-1 flex-col overflow-hidden">
+              <div className="flex-1 space-y-3 overflow-y-auto p-3">
+                {aiMsgs.length === 0 && (
+                  <div className="space-y-2">
+                    <p className="text-sm opacity-70">Ask anything about using Medicules. Please don&apos;t type patient details here.</p>
+                    {AI_SUGGESTIONS.map((q) => (
+                      <button key={q} onClick={() => askAi(q)} className="block w-full rounded-xl border px-3 py-2 text-left text-sm hover:bg-neutral-500/5" style={{ borderColor: colors.border }}>{q}</button>
+                    ))}
+                  </div>
+                )}
+                {aiMsgs.map((m, i) => (
+                  <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm" style={m.role === "user" ? { background: primaryColor, color: "#fff" } : { border: `1px solid ${colors.border}`, background: `${primaryColor}0d` }}>
+                      {m.text}
+                      {m.role === "assistant" && (
+                        <button onClick={askPerson} className="mt-2 block text-xs font-semibold underline opacity-80">{m.escalate ? "Ask our team about this" : "Not helpful? Ask our team"}</button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {aiBusy && <div className="flex items-center gap-2 text-xs opacity-60"><Loader2 size={14} className="animate-spin" /> Thinking…</div>}
+                <div ref={aiEnd} />
+              </div>
+              <form onSubmit={(e) => { e.preventDefault(); askAi(aiDraft); }} className="flex gap-2 border-t p-3" style={{ borderColor: colors.border }}>
+                <input value={aiDraft} onChange={(e) => setAiDraft(e.target.value)} maxLength={800} placeholder="e.g. How do I add a drug?" className="min-w-0 flex-1 rounded-xl border bg-transparent px-3 py-2 text-sm outline-none" style={{ borderColor: colors.border }} />
+                <button type="submit" disabled={aiBusy || !aiDraft.trim()} className="grid w-10 shrink-0 place-items-center rounded-xl text-white disabled:opacity-50" style={{ background: primaryColor }} aria-label="Ask"><Send size={16} /></button>
+              </form>
+            </div>
+          )}
 
           {/* list */}
           {view === "list" && (
