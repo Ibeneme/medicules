@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { ShopFromPath } from "@/components/shop/ShopFromPath";
 import { ThemeProvider } from "@/contexts/theme-context";
 import ReduxProvider from "@/components/providers/redux-provider";
 import ConditionalLayout from "@/components/main/ConditionalLayout";
@@ -156,7 +158,14 @@ function buildJsonLd(lang: Locale) {
 
 export default async function LangLayout({ children, params }: LayoutProps) {
   const { lang } = await params;
-  if (!isLocale(lang)) notFound();
+  // Not a language: on the shop domain this is a store link (shop.medicules.com/<store>), which
+  // Vercel sends here instead of to /shop/<store>. Decide per request; anything else is a 404.
+  if (!isLocale(lang))
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#efefef]" />}>
+        <StoreOrNotFound slug={lang} />
+      </Suspense>
+    );
 
   // Double backslash so the output really contains the text \u003c,
   // which stops "</script>" from breaking out of the JSON-LD tag.
@@ -181,4 +190,13 @@ export default async function LangLayout({ children, params }: LayoutProps) {
       </ReduxProvider>
     </>
   );
+}
+
+const SHOP_HOSTS = (process.env.SHOP_HOSTS ?? "shop.medicules.com,shop.localhost").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+
+async function StoreOrNotFound({ slug }: { slug: string }) {
+  const h = await headers();
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0].split(":")[0].trim().toLowerCase();
+  if (!SHOP_HOSTS.includes(host) || !/^[a-z0-9-]{2,60}$/.test(slug)) notFound();
+  return <ShopFromPath />;
 }
