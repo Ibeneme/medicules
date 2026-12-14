@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { API_CONFIG } from "@/api/config";
 import { fetchMyAccess, hydrateAccess } from "@/api/slices/accessSlice";
+import { storeGet } from "@/utils/browser-store";
 
 const FOCUS_REFRESH_MS = 60_000;
 const FORBIDDEN_THROTTLE_MS = 10_000;
@@ -32,14 +33,15 @@ export default function AccessProvider() {
   useEffect(() => {
     if (hydrated.current || !userId) return;
     hydrated.current = true;
-    try {
-      const raw = localStorage.getItem(API_CONFIG.ACCESS_KEY);
+    void storeGet<string>(API_CONFIG.ACCESS_KEY).then((raw) => {
       if (!raw) return;
-      const cached = JSON.parse(raw) as { userId?: string; byFacility?: Record<string, any> };
-      if (cached.userId === userId && cached.byFacility) dispatch(hydrateAccess(cached.byFacility));
-    } catch {
-      /* ignore corrupt cache */
-    }
+      try {
+        const cached = JSON.parse(raw) as { userId?: string; byFacility?: Record<string, any> };
+        if (cached.userId === userId && cached.byFacility) dispatch(hydrateAccess(cached.byFacility));
+      } catch {
+        /* ignore corrupt cache */
+      }
+    });
   }, [userId, dispatch]);
 
   // 2) load for the active facility

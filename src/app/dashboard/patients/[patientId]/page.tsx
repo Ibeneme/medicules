@@ -77,6 +77,7 @@ import { ConfirmModal, ConfirmState, Modal } from "@/components/ui/items";
 
 import { Can } from "@/components/access/can";
 import { useAccess } from "@/hooks/useAccess";
+import { storeGet, storeSet } from "@/utils/browser-store";
 /* -------------------------------------------------------------------------- */
 /*  Design tokens                                                             */
 /* -------------------------------------------------------------------------- */
@@ -1034,21 +1035,25 @@ export default function PatientDetailPage() {
   const STORAGE_KEY = `consultation_drafts_${patientId}`;
 
   useEffect(() => {
-    const savedDrafts = localStorage.getItem(STORAGE_KEY);
-    if (savedDrafts) {
+    let off = false;
+    void storeGet<string>(STORAGE_KEY).then((savedDrafts) => {
+      if (off || !savedDrafts) return;
       try {
         setDrafts(JSON.parse(savedDrafts));
       } catch (e) {
         console.error("Failed to parse consultation drafts", e);
       }
-    }
+    });
+    return () => {
+      off = true;
+    };
   }, [STORAGE_KEY]);
 
   const handleDeleteDraft = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const filtered = drafts.filter((d) => d.id !== id);
     setDrafts(filtered);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    void storeSet(STORAGE_KEY, JSON.stringify(filtered));
   };
 
   // Consultation Pagination state

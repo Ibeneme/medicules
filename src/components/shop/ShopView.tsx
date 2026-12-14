@@ -32,6 +32,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { API_CONFIG } from "@/api/config";
 import { DrugArt } from "@/components/shop/DrugArt";
 import { ShareButton } from "@/components/shop/ShareButton";
+import { DAY, getJsonCookie, removeCookie, setJsonCookie } from "@/utils/cookies";
 
 /* Public pharmacy storefront — no login. Clean product-grid layout:
    floating nav over a hero, big title, category rail, product cards, recommendations,
@@ -150,12 +151,13 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
       })
       .catch((e) => setError(errText(e, "This store is not available")));
     try {
-      setCart(JSON.parse(localStorage.getItem(`shop:${slug}`) || "{}"));
+      setCart(getJsonCookie<Record<string, number>>(`shop:${slug}`) || {});
     } catch {}
   }, [slug]);
 
   useEffect(() => {
-    localStorage.setItem(`shop:${slug}`, JSON.stringify(cart));
+    if (Object.keys(cart).length) setJsonCookie(`shop:${slug}`, cart, { maxAge: 30 * DAY });
+    else removeCookie(`shop:${slug}`);
   }, [cart, slug]);
 
   const cats = useMemo(() => {
@@ -799,7 +801,7 @@ function ShopChat({ slug, storeName, accent }: { slug: string; storeName: string
 
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(key) || "null");
+      const s = getJsonCookie<{ chatId: string; token: string }>(key);
       if (s?.chatId && s?.token) setSess(s);
     } catch {}
     const h = () => setOpen(true);
@@ -819,7 +821,7 @@ function ShopChat({ slug, storeName, accent }: { slug: string; storeName: string
         if (!open) setUnread(r.data.unreadForCustomer || 0);
       } catch (e: any) {
         if (e?.response?.status === 404) {
-          localStorage.removeItem(key);
+          removeCookie(key);
           setSess(null);
         }
       }
@@ -845,7 +847,7 @@ function ShopChat({ slug, storeName, accent }: { slug: string; storeName: string
     try {
       const r = await http.post(`/${encodeURIComponent(slug)}/chat`, { name: start.name.trim(), phone: start.phone.trim() || undefined, message: start.message.trim() });
       const s = { chatId: r.data.chatId, token: r.data.token };
-      localStorage.setItem(key, JSON.stringify(s));
+      setJsonCookie(key, s, { maxAge: 30 * DAY });
       setSess(s);
       setMsgs(r.data.chat.messages);
     } catch (e) {

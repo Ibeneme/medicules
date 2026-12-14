@@ -28,6 +28,7 @@ export default function ConditionalLayout({
     pathname.includes("/telehealth") ||
     pathname.includes("/login") ||
     pathname.includes("/forgot-password") ||
+    pathname.includes("/reactivate") ||
     pathname.includes("/reset-password");
 
   // App shell — no marketing navbar/footer (uses dashboard sidebar instead)

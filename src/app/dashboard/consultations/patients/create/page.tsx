@@ -42,6 +42,7 @@ import LabTestPicker from "@/components/ui/Labtestpicker";
 import FileDropzone, { type UploadedFile } from "@/components/ui/Filedropzone";
 import { formatRecordedDate } from "@/utils/dateUtils";
 import { VitalTile } from "@/components/ui/VitalTile";
+import { storeGet, storeRemove, storeSet } from "@/utils/browser-store";
 
 interface PatientConsultationFormState {
   title: string;
@@ -547,26 +548,33 @@ export default function CreateBatchConsultationPage() {
     const loadedForms: Record<string, PatientConsultationFormState> = {};
     const loadedIndicators: Record<string, boolean> = {};
 
-    selectedPatientIds.forEach((id) => {
-      const saved = localStorage.getItem(`batch_draft_${id}`);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          loadedForms[id] = {
-            ...parsed,
-            files: [],
-          };
-          loadedIndicators[id] = true;
-        } catch (e) {
-          console.error("Failed to parse draft for patient", id, e);
+    let off = false;
+    void Promise.all(selectedPatientIds.map((id) => storeGet<string>(`batch_draft_${id}`))).then((vals) => {
+      if (off) return;
+      selectedPatientIds.forEach((id, i) => {
+        const saved = vals[i];
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            loadedForms[id] = {
+              ...parsed,
+              files: [],
+            };
+            loadedIndicators[id] = true;
+          } catch (e) {
+            console.error("Failed to parse draft for patient", id, e);
+          }
         }
+      });
+
+      if (Object.keys(loadedForms).length > 0) {
+        setPatientForms((prev) => ({ ...prev, ...loadedForms }));
+        setSavedDrafts((prev) => ({ ...prev, ...loadedIndicators }));
       }
     });
-
-    if (Object.keys(loadedForms).length > 0) {
-      setPatientForms((prev) => ({ ...prev, ...loadedForms }));
-      setSavedDrafts((prev) => ({ ...prev, ...loadedIndicators }));
-    }
+    return () => {
+      off = true;
+    };
   }, [selectedPatientIds]);
 
   const updateActiveForm = (
@@ -607,7 +615,7 @@ export default function CreateBatchConsultationPage() {
           ...formToSave,
           files: [],
         };
-        localStorage.setItem(
+        void storeSet(
           `batch_draft_${activeTabId}`,
           JSON.stringify(sanitizedForm),
         );
@@ -627,7 +635,7 @@ export default function CreateBatchConsultationPage() {
       confirmLabel: "Remove Draft",
       tone: "danger",
       onConfirm: async () => {
-        localStorage.removeItem(`batch_draft_${activeTabId}`);
+        void storeRemove(`batch_draft_${activeTabId}`);
         setPatientForms((prev) => ({
           ...prev,
           [activeTabId]: DEFAULT_FORM,
@@ -647,7 +655,7 @@ export default function CreateBatchConsultationPage() {
       confirmLabel: "Remove",
       tone: "danger",
       onConfirm: async () => {
-        localStorage.removeItem(`batch_draft_${patientId}`);
+        void storeRemove(`batch_draft_${patientId}`);
         setPatientForms((prev) => {
           const next = { ...prev };
           delete next[patientId];
@@ -731,7 +739,7 @@ export default function CreateBatchConsultationPage() {
       ).unwrap();
 
       selectedPatientIds.forEach((id) => {
-        localStorage.removeItem(`batch_draft_${id}`);
+        void storeRemove(`batch_draft_${id}`);
       });
 
       router.push("/dashboard/consultations");

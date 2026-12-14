@@ -8,6 +8,7 @@ import api, { getAccessToken, getErrorMessage } from "@/api/services";
 import { API_CONFIG } from "@/api/config";
 import { useFacilityId } from "@/hooks/useFacilityId";
 import { useTheme } from "@/contexts/theme-context";
+import { getJsonCookie, setJsonCookie } from "@/utils/cookies";
 
 /* Floating "Help" chat: clinic staff message the Medicules team. Each conversation is a ticket. */
 
@@ -64,7 +65,7 @@ export function SupportChatWidget() {
   const [pos, setPos] = useState<{ right: number; bottom: number } | null>(null);
   const dragged = useRef(false);
   useEffect(() => {
-    try { const v = JSON.parse(localStorage.getItem("help-btn-pos") || "null"); if (v && typeof v.right === "number") setPos(v); } catch {}
+    try { const v = getJsonCookie<{ right: number; bottom: number }>("help-btn-pos"); if (v && typeof v.right === "number") setPos(v); } catch {}
   }, []);
   function startDrag(e: React.PointerEvent<HTMLButtonElement>) {
     const el = e.currentTarget, r = el.getBoundingClientRect();
@@ -83,7 +84,7 @@ export function SupportChatWidget() {
     };
     const up = () => {
       removeEventListener("pointermove", move); removeEventListener("pointerup", up);
-      if (last) localStorage.setItem("help-btn-pos", JSON.stringify(last));
+      if (last) setJsonCookie("help-btn-pos", last, { category: "preferences" });
     };
     addEventListener("pointermove", move); addEventListener("pointerup", up);
   }

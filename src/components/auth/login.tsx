@@ -1,5 +1,7 @@
 "use client";
 
+import api from "@/api/services";
+
 import { PRIMARY_COLOR } from "@/constants/colors";
 
 /* Place this file at: components/auth/login.tsx */
@@ -104,6 +106,24 @@ export default function LoginPage() {
       router.push(safeNext);
     } catch {
       /* the error message is shown from the auth state */
+    }
+  };
+
+  // Deactivated account (within its 90 days): reactivate with the same email + password, then sign in.
+  const [restoring, setRestoring] = useState(false);
+  const restoreAccount = async () => {
+    const payload = { email: form.email.trim().toLowerCase(), password: form.password };
+    setRestoring(true);
+    try {
+      await api.post("/auth/reactivate", payload);
+      dispatch(clearAuthError());
+      await dispatch(login(payload)).unwrap();
+      setIsRedirecting(true);
+      router.push(REDIRECT_AFTER_LOGIN);
+    } catch {
+      /* shown from the auth state */
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -213,11 +233,26 @@ export default function LoginPage() {
           )}
         </div>
 
-        {error && (
+        {error && /deactivated/i.test(error) ? (
+          <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            <p className="font-semibold">This account is deactivated</p>
+            <p className="opacity-90">{error.replace(" Reactivate it to sign in.", "")}</p>
+            <p className="opacity-90">Restore it now to keep everything and sign in.</p>
+            <button
+              type="button"
+              disabled={restoring}
+              onClick={restoreAccount}
+              className="inline-flex h-10 items-center justify-center rounded-full px-5 text-sm font-semibold text-white disabled:opacity-60"
+              style={{ backgroundColor: PRIMARY_COLOR }}
+            >
+              {restoring ? "Restoring…" : "Restore my account"}
+            </button>
+          </div>
+        ) : error ? (
           <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             {error}
           </div>
-        )}
+        ) : null}
 
         <div className="pt-2">
           <button

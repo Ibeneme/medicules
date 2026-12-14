@@ -22,6 +22,7 @@ import { PRIMARY_COLOR, getUI } from "@/constants/colors";
 import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoader";
 import { useFacilityId } from "@/hooks/useFacilityId";
 import { ConfirmModal, ConfirmState } from "@/components/ui/items";
+import { storeGet, storeRemove, storeSet } from "@/utils/browser-store";
 
 interface PatientVitalFormState {
   temperature: string;
@@ -118,22 +119,29 @@ export default function CreateBatchVitalsPage() {
     const loadedForms: Record<string, PatientVitalFormState> = {};
     const loadedIndicators: Record<string, boolean> = {};
 
-    selectedPatientIds.forEach((id) => {
-      const saved = localStorage.getItem(`batch_vitals_draft_${id}`);
-      if (saved) {
-        try {
-          loadedForms[id] = JSON.parse(saved);
-          loadedIndicators[id] = true;
-        } catch (e) {
-          console.error("Failed to parse vitals draft for patient", id, e);
+    let off = false;
+    void Promise.all(selectedPatientIds.map((id) => storeGet<string>(`batch_vitals_draft_${id}`))).then((vals) => {
+      if (off) return;
+      selectedPatientIds.forEach((id, i) => {
+        const saved = vals[i];
+        if (saved) {
+          try {
+            loadedForms[id] = JSON.parse(saved);
+            loadedIndicators[id] = true;
+          } catch (e) {
+            console.error("Failed to parse vitals draft for patient", id, e);
+          }
         }
+      });
+
+      if (Object.keys(loadedForms).length > 0) {
+        setPatientForms((prev) => ({ ...prev, ...loadedForms }));
+        setSavedDrafts((prev) => ({ ...prev, ...loadedIndicators }));
       }
     });
-
-    if (Object.keys(loadedForms).length > 0) {
-      setPatientForms((prev) => ({ ...prev, ...loadedForms }));
-      setSavedDrafts((prev) => ({ ...prev, ...loadedIndicators }));
-    }
+    return () => {
+      off = true;
+    };
   }, [selectedPatientIds]);
 
   const updateActiveForm = (
@@ -170,7 +178,7 @@ export default function CreateBatchVitalsPage() {
       tone: "primary",
       onConfirm: async () => {
         const formToSave = patientForms[activeTabId] || DEFAULT_VITAL_FORM;
-        localStorage.setItem(
+        void storeSet(
           `batch_vitals_draft_${activeTabId}`,
           JSON.stringify(formToSave),
         );
@@ -190,7 +198,7 @@ export default function CreateBatchVitalsPage() {
       confirmLabel: "Remove Draft",
       tone: "danger",
       onConfirm: async () => {
-        localStorage.removeItem(`batch_vitals_draft_${activeTabId}`);
+        void storeRemove(`batch_vitals_draft_${activeTabId}`);
         setPatientForms((prev) => ({
           ...prev,
           [activeTabId]: DEFAULT_VITAL_FORM,
@@ -210,7 +218,7 @@ export default function CreateBatchVitalsPage() {
       confirmLabel: "Remove",
       tone: "danger",
       onConfirm: async () => {
-        localStorage.removeItem(`batch_vitals_draft_${patientId}`);
+        void storeRemove(`batch_vitals_draft_${patientId}`);
         setPatientForms((prev) => {
           const next = { ...prev };
           delete next[patientId];
@@ -283,7 +291,7 @@ export default function CreateBatchVitalsPage() {
       await Promise.all(promises);
 
       selectedPatientIds.forEach((id) => {
-        localStorage.removeItem(`batch_vitals_draft_${id}`);
+        void storeRemove(`batch_vitals_draft_${id}`);
       });
 
       router.push("/dashboard/consultations/vitals");

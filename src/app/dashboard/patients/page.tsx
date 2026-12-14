@@ -31,6 +31,7 @@ import DarkBlurOverlayLoader from "@/components/atoms/loaders/DarkBlurOverlayLoa
 import PageGuide, { GuideItem } from "@/components/ui/PageGuide";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useToast } from "@/contexts/toast-context";
+import { storeGet, storeSet } from "@/utils/browser-store";
 
 type UI = {
   isDark: boolean;
@@ -298,14 +299,18 @@ export default function PatientDirectoryPage() {
   useEffect(() => {
     if (!activeFacilityId) return;
     const cacheKey = `cached_patients_${activeFacilityId}`;
-    const saved = localStorage.getItem(cacheKey);
-    if (saved) {
+    let off = false;
+    void storeGet<string>(cacheKey).then((saved) => {
+      if (off || !saved) return;
       try {
         setCachedPatients(JSON.parse(saved));
       } catch (e) {
         console.error("Failed to parse patient cache", e);
       }
-    }
+    });
+    return () => {
+      off = true;
+    };
   }, [activeFacilityId]);
 
   // Fetch fresh data with pagination & filters
@@ -327,7 +332,7 @@ export default function PatientDirectoryPage() {
     if (!activeFacilityId || !reduxList.length) return;
     setCachedPatients(reduxList);
     const cacheKey = `cached_patients_${activeFacilityId}`;
-    localStorage.setItem(cacheKey, JSON.stringify(reduxList));
+    void storeSet(cacheKey, JSON.stringify(reduxList));
   }, [reduxList, activeFacilityId]);
 
   useEffect(() => {
