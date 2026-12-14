@@ -48,7 +48,7 @@ const STATIC_ROOTS = ["/dashboard", "/landlord", "/shop"]; // /shop = public pha
  * merging, load a few pages (dashboard, patient attachments, pricing/checkout, telehealth) with
  * devtools open and check the console for CSP violations before relying on this in production.
  */
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5009";
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || "https://medicules-server.onrender.com").replace(/\/$/, "");
 
 // Origins allowed to embed Medicules in an iframe (BT portfolio preview).
 const ALLOWED_FRAME_ANCESTORS = [

@@ -3,7 +3,7 @@
  * Change BASE_URL for production / staging.
  */
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5009",
+  BASE_URL: (process.env.NEXT_PUBLIC_API_URL || "https://medicules-server.onrender.com").replace(/\/$/, ""),
   TIMEOUT_MS: 30_000,
   /** localStorage keys */
   ACCESS_TOKEN_KEY: "mb_access_token",

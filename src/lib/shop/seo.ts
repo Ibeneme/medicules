@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 /* Server-side shop data for SEO (titles, previews, structured data, sitemap).
    Cached for a few minutes so search engines and link previews never hammer the API. */
 
-const API = (process.env.API_URL_INTERNAL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5009").replace(/\/$/, "");
+const API = (process.env.API_URL_INTERNAL || process.env.NEXT_PUBLIC_API_URL || "https://medicules-server.onrender.com").replace(/\/$/, "");
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://medicules.com" : "http://localhost:3000")).replace(/\/$/, "");
 const SITE = SITE_URL;
 
