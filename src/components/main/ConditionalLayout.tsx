@@ -36,7 +36,10 @@ export default function ConditionalLayout({
     pathname.startsWith("/dashboard/") ||
     pathname.includes("/dashboard/");
 
-  const hideMarketingChrome = isAuthRoute || isDashboardRoute;
+  // Pharmacy storefronts carry the pharmacy's own branding, not ours; landlord console has its own shell.
+  const isStandalone = pathname.startsWith("/shop/") || pathname.startsWith("/landlord");
+
+  const hideMarketingChrome = isAuthRoute || isDashboardRoute || isStandalone;
 
   return (
     <LayoutMountedContext.Provider value={true}>

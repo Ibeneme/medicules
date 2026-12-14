@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 import React, { useEffect, useRef } from "react";
 import Link from "@/i18n/link";
@@ -253,7 +254,7 @@ export default function BlogPage() {
                 href="/get-started"
                 className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-8 pr-2 text-base font-semibold text-black transition-transform hover:scale-105"
               >
-                <T>Get started</T>
+                <StartLabel />
                 <span
                   aria-hidden="true"
                   className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-lg text-white transition-transform duration-200 group-hover:rotate-45"

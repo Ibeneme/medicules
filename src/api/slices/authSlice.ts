@@ -267,6 +267,11 @@ export const logout = createAsyncThunk("auth/logout", async (_, { getState }) =>
     /* ignore */
   }
   clearTokens();
+  try {
+    new BroadcastChannel("mb-auth").postMessage("logout"); // sign out other open tabs too
+  } catch {
+    /* ignore */
+  }
 });
 
 /** POST /auth/forgot-password */

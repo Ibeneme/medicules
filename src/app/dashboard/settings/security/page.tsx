@@ -11,6 +11,7 @@ import {
   Alert, BillingPage, FormField, GhostButton, PrimaryButton, SectionCard, SelectInput, TextInput,
 } from "@/components/dashboard/billing/BillingUI";
 import { ToggleSwitch } from "@/components/ui/items";
+import { LoginSecurityCard } from "@/components/settings/LoginSecurityCard";
 
 export default function SecuritySettingsPage() {
   const { facilityId, security, act, dispatch } = useSecurity();
@@ -39,6 +40,7 @@ export default function SecuritySettingsPage() {
       loadingText="Loading security settings..."
       hideTabs
     >
+      <LoginSecurityCard />
       {settings && (
         <>
           <SectionCard title="Master toggle" subtitle="Turn module PIN/password security on or off for the whole facility.">

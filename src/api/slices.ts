@@ -26,6 +26,8 @@ import accessReducer from "./slices/accessSlice";
 import billingReducer from "./slices/billingSlice";
 import securityReducer from "./slices/securitySlice";
 import cartsReducer from "./slices/cartsSlice";
+import visitsReducer from "./slices/visitsSlice";
+import subscriptionReducer from "./slices/subscriptionSlice";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -55,6 +57,8 @@ const rootReducer = combineReducers({
   billing: billingReducer,
   security: securityReducer,
   carts: cartsReducer,
+  visits: visitsReducer,
+  subscription: subscriptionReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -89,3 +93,5 @@ export * from "./slices/accessSlice";
 export * from "./slices/billingSlice";
 export * from "./slices/securitySlice";
 export * from "./slices/cartsSlice";
+export * from "./slices/visitsSlice";
+export * from "./slices/subscriptionSlice";

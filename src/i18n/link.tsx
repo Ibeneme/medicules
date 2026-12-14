@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { useRouter as useNextRouter } from "next/navigation";
 import { localizePath } from "./config";
 import { useLocale } from "./provider";
+import { useSignedIn } from "@/hooks/useSignedIn";
 
 /** Drop-in replacement for next/link that keeps the visitor in their language. */
 export default function Link({
@@ -12,6 +13,9 @@ export default function Link({
   ...props
 }: React.ComponentProps<typeof NextLink>) {
   const locale = useLocale();
+  const signedIn = useSignedIn();
+  // signed-in visitors skip sign-up: every "Get started" link opens the dashboard instead
+  if (signedIn && typeof href === "string" && /^\/(get-started|login)\/?$/.test(href)) return <NextLink href="/dashboard" {...props} />;
   const finalHref = typeof href === "string" ? localizePath(href, locale) : href;
   return <NextLink href={finalHref} {...props} />;
 }

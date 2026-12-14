@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 import React from "react";
 import Link from "@/i18n/link";
@@ -136,7 +137,7 @@ export default function BlogDetail({ slug }: { slug: string }) {
             style={{ backgroundColor: PRIMARY_COLOR }}
             className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
           >
-            <T>Get started</T>
+            <StartLabel />
           </Link>
           <Link
             href="/solutions"

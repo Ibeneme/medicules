@@ -1101,3 +1101,71 @@ export function useToast() {
     removeToast,
   };
 }
+
+/* -------------------------------------------------------------------------- */
+/*  CTA radius (env-controlled) + ActionButton                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * One switch for every call-to-action's corner radius.
+ * NEXT_PUBLIC_CTA_RADIUS="9999px" → pills (default) · "12px" → rounded rectangles.
+ */
+export const CTA_RADIUS: string = process.env.NEXT_PUBLIC_CTA_RADIUS || "9999px";
+
+export type CtaVariant = "primary" | "secondary" | "ghost" | "danger";
+
+export function ctaStyle(variant: CtaVariant = "primary", color: string = PRIMARY_COLOR): React.CSSProperties {
+  const base: React.CSSProperties = { borderRadius: CTA_RADIUS };
+  if (variant === "primary") return { ...base, background: color, color: "#fff", border: `1px solid ${color}` };
+  if (variant === "danger") return { ...base, background: "#ef4444", color: "#fff", border: "1px solid #ef4444" };
+  if (variant === "secondary") return { ...base, background: "transparent", color, border: `1px solid ${color}` };
+  return { ...base, background: "transparent", color: "inherit", border: "1px solid transparent" };
+}
+
+export function ActionButton({
+  variant = "primary",
+  size = "md",
+  icon,
+  loading = false,
+  disabled,
+  className = "",
+  style,
+  children,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: CtaVariant;
+  size?: "sm" | "md";
+  icon?: React.ReactNode;
+  loading?: boolean;
+}) {
+  const theme = useTheme();
+  const color = theme?.primaryColor || PRIMARY_COLOR;
+  const pad = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2.5 text-sm";
+  return (
+    <button
+      {...rest}
+      disabled={disabled || loading}
+      className={`inline-flex items-center justify-center gap-1.5 font-semibold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${className}`}
+      style={{ ...ctaStyle(variant, color), ...style }}
+    >
+      {loading ? <Loader2 size={size === "sm" ? 12 : 14} className="animate-spin" /> : icon}
+      {children}
+    </button>
+  );
+}
+
+/** Theme colour tokens in the shape <Modal>/<ConfirmModal> expect. */
+export type { UI as UiTokens };
+export function useUi(): UI {
+  const theme = useTheme();
+  const isDark = theme?.theme === "dark";
+  const c = theme?.colors;
+  return {
+    isDark,
+    page: c?.shadeBgSecond ?? (isDark ? "#000000" : "#f4f4f4"),
+    card: c?.shadeBg ?? (isDark ? "#121212" : "#ffffff"),
+    inner: isDark ? "#1c1c1c" : "#f6f6f6",
+    text: c?.text ?? (isDark ? "#ffffff" : "#111111"),
+    border: c?.border ?? (isDark ? "#ffffff12" : "#66666635"),
+  };
+}

@@ -19,6 +19,15 @@ import {
 const POLL_INTERVAL_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * The tenant-lifecycle backend (GET /landlord-public/subscription/status) is not built yet,
+ * so polling it just 404s every few minutes. Gate the poll behind this flag: leave it off and
+ * the provider stays inert (status null → no banner, no lockout, dashboard renders normally —
+ * identical to the old silent-fail behaviour, minus the failing request). Flip it on
+ * (NEXT_PUBLIC_TENANT_BILLING_ENABLED=true) once that backend exists.
+ */
+const TENANT_BILLING_ENABLED = process.env.NEXT_PUBLIC_TENANT_BILLING_ENABLED === "true";
+
 function daysUntil(dateIso?: string): number | null {
   if (!dateIso) return null;
   const ms = new Date(dateIso).getTime() - Date.now();
@@ -56,6 +65,10 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const cancelledRef = useRef(false);
 
   const load = useCallback(() => {
+    if (!TENANT_BILLING_ENABLED) {
+      setLoading(false); // stay inert: no backend to poll yet
+      return;
+    }
     fetchTenantSubscriptionStatus()
       .then((data) => {
         if (!cancelledRef.current) setStatus(data);
@@ -71,6 +84,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     cancelledRef.current = false;
     load();
+    if (!TENANT_BILLING_ENABLED) return; // inert: nothing to poll
     const interval = setInterval(load, POLL_INTERVAL_MS);
     return () => {
       cancelledRef.current = true;

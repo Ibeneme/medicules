@@ -1,4 +1,5 @@
 "use client";
+import { StartLabel } from "@/components/atoms/StartLabel";
 
 import { PRIMARY_COLOR, OTHER_COLOR } from "@/constants/colors";
 import React from "react";
@@ -49,7 +50,7 @@ export default function Hero() {
             style={{ backgroundColor: PRIMARY_COLOR }}
             className="group inline-flex items-center gap-3 rounded-full py-2 pl-8 pr-2 text-base font-semibold text-white transition-transform hover:scale-105 font-lufga"
           >
-            <T>Get Started</T>
+            <StartLabel />
             <span
               aria-hidden="true"
               className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg text-black transition-transform duration-200 group-hover:rotate-45"

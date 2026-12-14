@@ -279,7 +279,7 @@ export default function PricingPage() {
               }}
               className="text-xs sm:text-sm font-medium px-4 py-1.5 rounded-full border text-white"
             >
-              <T>7-day free trial with full access</T>
+              <T>14-day free trial on every plan — no card needed</T>
             </span>
             <div className="inline-flex items-center p-1 rounded-full bg-neutral-900 border border-white/15 backdrop-blur-md max-w-full">
               <button
@@ -653,9 +653,9 @@ export default function PricingPage() {
           <div className="mt-12 sm:mt-16 mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-center">
             <p className="text-xs sm:text-sm text-white/60 leading-relaxed">
               <T>
-                Core and Intelligence start with a 7-day free trial and full
-                access. If payment is not made by the end of the trial, your
-                account will be deleted.
+                Every plan — Starter, Pro and Enterprise — starts with a 14-day
+                free trial and full access to that plan. No card needed. Pick a
+                plan when you are ready; your records stay safe either way.
               </T>
             </p>
           </div>

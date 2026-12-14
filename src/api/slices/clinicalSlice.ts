@@ -209,7 +209,7 @@ export const completeConsultation = createAsyncThunk(
     }: {
       facilityId: string;
       id: string;
-      payload?: { followUpRequired?: boolean; followUpDate?: string; notes?: string };
+      payload?: { followUpRequired?: boolean; followUpDate?: string; notes?: string; allergiesReviewed?: boolean; policiesAcknowledged?: string[] };
     },
     { rejectWithValue },
   ) => {

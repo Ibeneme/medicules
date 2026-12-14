@@ -88,37 +88,22 @@ export default function LoginPage() {
     setTouched({ email: true, password: true });
     dispatch(clearAuthError());
 
-    if (!valid) {
-      console.log("❌ [LOGIN] Client validation failed", {
-        email: form.email,
-      });
-      return;
-    }
+    if (!valid) return;
 
     const payload = {
       email: form.email.trim().toLowerCase(),
       password: form.password,
     };
 
-    console.log("🚀 [LOGIN] Dispatch login → POST /auth/login", {
-      email: payload.email,
-    });
-
     try {
-      const result = await dispatch(login(payload)).unwrap();
-      console.log("✅ [LOGIN] Success", {
-        user: result.data?.user,
-        hasAccessToken: !!result.data?.accessToken,
-        hasRefreshToken: !!result.data?.refreshToken,
-      });
+      await dispatch(login(payload)).unwrap();
       setIsRedirecting(true);
-      console.log(
-        "➡️ [LOGIN] Auto-routing to Dashboard →",
-        REDIRECT_AFTER_LOGIN
-      );
-      router.push(REDIRECT_AFTER_LOGIN);
-    } catch (err) {
-      console.error("❌ [LOGIN] Failed", err);
+      // back to the page that sent them here (only our own dashboard pages), else the dashboard
+      const next = new URLSearchParams(window.location.search).get("next") ?? "";
+      const safeNext = /^\/dashboard(\/[\w\-./]*)?$/.test(next) && !next.includes("//") ? next : REDIRECT_AFTER_LOGIN;
+      router.push(safeNext);
+    } catch {
+      /* the error message is shown from the auth state */
     }
   };
 

@@ -401,7 +401,7 @@ export default function LandingPageNavbar({
           : "py-1.5 pl-5 pr-1.5 text-sm"
       }`}
     >
-      <T>{isAuthed ? "Dashboard" : "Get Started"}</T>
+      <T>{isAuthed ? "Open dashboard" : "Get Started"}</T>
       <span
         aria-hidden="true"
         className={`flex items-center justify-center rounded-full bg-white text-black transition-transform duration-200 group-hover:rotate-45 ${
