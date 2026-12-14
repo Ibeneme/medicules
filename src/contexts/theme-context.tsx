@@ -164,6 +164,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
+  // Browser-tab icon follows the chosen brand colour. Online stores set their own icon, so leave those alone.
+  useEffect(() => {
+    if (typeof document === "undefined" || location.pathname.startsWith("/shop") || document.documentElement.dataset.ownIcon) return;
+    const custom = primaryColor.toLowerCase() !== DEFAULT_PRIMARY_COLOR.toLowerCase();
+    const href = custom ? `/brand-icon.svg?c=${primaryColor.replace("#", "")}` : "/medbrainers-logo.svg";
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach((l) => {
+      if (l.getAttribute("href") !== href) l.setAttribute("href", href);
+    });
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.appendChild(meta); }
+    meta.content = primaryColor;
+  }, [primaryColor]);
+
   const setPrimaryColor = (color: string | null) => {
     const next = color && HEX_RE.test(color) ? color : DEFAULT_PRIMARY_COLOR;
 

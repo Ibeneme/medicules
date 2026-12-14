@@ -64,3 +64,10 @@ export async function getShopSitemap(): Promise<{ slug: string; updatedAt?: stri
 
 export const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
 export const clip = (s: string, n = 158) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+/** Browser-tab icon for a store: the Medicules logo in the store's own colour. */
+export function storeIcons(accent?: string) {
+  const hex = accent && /^#?[0-9a-fA-F]{6}$/.test(accent) ? accent.replace("#", "") : "";
+  const url = hex ? `/brand-icon.svg?c=${hex}` : "/medbrainers-logo.svg";
+  return { icon: [{ url, type: "image/svg+xml" }], shortcut: url, apple: [{ url }] };
+}

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { clip, getShop, naira, shopUrl, SITE_URL } from "@/lib/shop/seo";
+import { clip, getShop, naira, shopUrl, SITE_URL, storeIcons } from "@/lib/shop/seo";
 
 /* SEO + link previews for one product (title, price, availability, Google product data). */
 
@@ -27,6 +27,7 @@ export async function generateMetadata(props: P): Promise<Metadata> {
     description,
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: url },
+    icons: storeIcons(shop.store.accentColor),
     keywords: [p.name, p.genericName, p.category ?? "", "buy online", shop.store.name, "Nigeria"].filter(Boolean),
     openGraph: { type: "website", url, siteName: shop.store.name, title, description, locale: "en_NG" },
     twitter: { card: "summary_large_image", title, description },
