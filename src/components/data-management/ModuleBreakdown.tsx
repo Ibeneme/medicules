@@ -16,7 +16,7 @@ export default function ModuleBreakdown({ modules }: { modules: ModuleUsage[] })
         <div className={cardCls} style={{ backgroundColor: ui.card, borderColor: ui.border }}>
             <div>
                 <p className="text-sm font-semibold">Storage by module</p>
-                <p className="text-xs opacity-55">Everything stored for this facility, largest first. Tap a module to see its collections.</p>
+                <p className="text-xs opacity-55">Everything stored for this hospital, largest first. Tap a module to see its collections.</p>
             </div>
             {modules.length === 0 ? (
                 <EmptyState text="Nothing stored yet." />

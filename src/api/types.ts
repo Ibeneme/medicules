@@ -526,9 +526,9 @@ export function facilityIdOf(c: string | Facility | undefined | null): string {
 }
 
 export function facilityNameOf(c: string | Facility | undefined | null): string {
-  if (!c) return "Facility";
-  if (typeof c === "string") return "Facility";
-  return c.name || "Facility";
+  if (!c) return "Hospital";
+  if (typeof c === "string") return "Hospital";
+  return c.name || "Hospital";
 }
 
 

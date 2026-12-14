@@ -73,7 +73,7 @@ function FacilityDate({ name }: { name?: string }) {
     <div className="text-right">
       <p className="flex items-center justify-end gap-2 text-base font-medium">
         <Building2 size={17} className="opacity-70" />
-        {name || "Facility"}
+        {name || "Hospital"}
       </p>
       <p className="mt-1 text-sm opacity-55" suppressHydrationWarning>
         {today()}
@@ -239,7 +239,7 @@ function DischargesInner() {
       return showToast("Enter the discharge diagnosis", "error");
     if (disposition === "transfer" && !transferTo.trim()) {
       return showToast(
-        "Enter the facility the patient is transferred to",
+        "Enter the hospital the patient is transferred to",
         "error"
       );
     }
@@ -315,7 +315,7 @@ function DischargesInner() {
         >
           <FileText size={28} style={{ color: PRIMARY_COLOR }} />
         </div>
-        <p className="text-lg font-semibold">Select a facility first</p>
+        <p className="text-lg font-semibold">Select a hospital first</p>
       </div>
     );
   }
@@ -463,7 +463,7 @@ function DischargesInner() {
                 </Field>
               </div>
               {disposition === "transfer" && (
-                <Field label="Transferred to facility *">
+                <Field label="Transferred to hospital *">
                   <input
                     value={transferTo}
                     onChange={(e) => setTransferTo(e.target.value)}

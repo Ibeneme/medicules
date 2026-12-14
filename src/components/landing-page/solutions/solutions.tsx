@@ -182,7 +182,7 @@ const solutions: {
     title: "AI Analysis",
     tagline: "Intelligent insights & clinical decision support",
     intro:
-      "Turn the data your facility already records into insight. AI-assisted analysis helps clinicians and administrators spot patterns sooner and act with more confidence.",
+      "Turn the data your hospital already records into insight. AI-assisted analysis helps clinicians and administrators spot patterns sooner and act with more confidence.",
     features: [
       "Trend and anomaly detection across patient data",
       "Decision-support suggestions for clinicians",
@@ -1007,7 +1007,7 @@ const stats: {
   decimals?: number;
   label: string;
 }[] = [
-  { value: 50, suffix: "+", label: "Facilities onboarded" },
+  { value: 50, suffix: "+", label: "Hospitals onboarded" },
   { value: solutions.length, label: "Connected solutions" },
   { value: 99.9, suffix: "%", decimals: 1, label: "Platform uptime" },
 ];

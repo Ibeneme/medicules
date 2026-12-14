@@ -25,7 +25,7 @@ export default function TechAllocationPage() {
     loadWorklist();
   }
 
-  if (!hasFacility) return <div className="p-6 text-sm opacity-70">Select a facility first.</div>;
+  if (!hasFacility) return <div className="p-6 text-sm opacity-70">Select a hospital first.</div>;
 
   return (
     <div className="min-h-screen p-4 sm:p-6 space-y-5" style={{ backgroundColor: ui.page, color: ui.text }}>

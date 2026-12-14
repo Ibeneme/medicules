@@ -464,7 +464,7 @@ export default function LabRequestsPage() {
           <p className="text-xs opacity-60">
             {searchQuery || selectedStatus !== "all"
               ? "No laboratory requests match your search or filter criteria."
-              : "No laboratory requests found for this facility."}
+              : "No laboratory requests found for this hospital."}
           </p>
         </div>
       ) : viewMode === "kanban" ? (

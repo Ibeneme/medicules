@@ -132,7 +132,7 @@ export function VoiceConsultationRecorder({
 
       {needsPlanUpgrade && (
         <Notice tone="warn" action={{ label: "Upgrade plan", href: "/dashboard/subscription" }}>
-          AI tools aren&apos;t included in this facility&apos;s current plan. Pay to upgrade to use voice assist.
+          AI tools aren&apos;t included in this hospital&apos;s current plan. Pay to upgrade to use voice assist.
         </Notice>
       )}
       {!needsPlanUpgrade && outOfCredits && (

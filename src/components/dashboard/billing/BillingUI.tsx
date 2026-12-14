@@ -139,7 +139,7 @@ export function BillingPage({
   if (!hasFacility) {
     return (
       <div className="mx-auto max-w-md py-20 text-center text-sm opacity-55" style={{ color: ui.text }}>
-        Select a facility to open Pay Point.
+        Select a hospital to open Pay Point.
       </div>
     );
   }

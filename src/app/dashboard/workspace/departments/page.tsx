@@ -108,7 +108,7 @@ export default function DepartmentsListPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }
@@ -159,7 +159,7 @@ export default function DepartmentsListPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl sm:text-3xl font-normal tracking-tight">
-                Facility Departments
+                Hospital Departments
               </h1>
               <p className="text-xs opacity-60 mt-0.5">
                 Manage operational departments and staff allocations.

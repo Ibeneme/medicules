@@ -30,7 +30,7 @@ export default function LockedOutScreen() {
         icon: ShieldAlert,
         color: "#dc2626",
         title: "This account has been suspended",
-        body: "Your facility's access to Medicules has been suspended by the platform. Please contact support to find out why and how to restore access.",
+        body: "Your hospital's access to Medicules has been suspended by the platform. Please contact support to find out why and how to restore access.",
         showPlans: false,
       }
     : isPurged
@@ -38,7 +38,7 @@ export default function LockedOutScreen() {
           icon: Ban,
           color: "#dc2626",
           title: "This account's data has been removed",
-          body: "Your facility's operational data was permanently deleted after an extended unpaid period. This can't be undone — please contact support if you believe this is a mistake.",
+          body: "Your hospital's operational data was permanently deleted after an extended unpaid period. This can't be undone — please contact support if you believe this is a mistake.",
           showPlans: false,
         }
       : {

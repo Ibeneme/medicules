@@ -303,7 +303,7 @@ export default function DashboardDepartmentsPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto mb-3 opacity-30" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }

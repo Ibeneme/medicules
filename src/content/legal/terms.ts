@@ -68,7 +68,7 @@ export const terms: LegalTranslations = {
             ul: [
               "All clinical decisions remain the responsibility of qualified, licensed healthcare professionals",
               "You are responsible for checking the accuracy of data entered into the platform, including prescriptions, doses, laboratory results, and billing amounts, before acting on them",
-              "You are responsible for holding all licences, registrations, and approvals your facility needs to operate and for complying with laws and professional rules on patient confidentiality and record keeping",
+              "You are responsible for holding all licences, registrations, and approvals your hospital needs to operate and for complying with laws and professional rules on patient confidentiality and record keeping",
               "Automated features, reports, and alerts are aids only and may contain errors",
               "Do not rely on the Services as your only system for emergency or life-critical situations, and keep appropriate backup procedures for downtime",
             ],
@@ -107,7 +107,7 @@ export const terms: LegalTranslations = {
         h: "8. Subscriptions, Billing, and Cancellation",
         blocks: [
           {
-            p: "Paid plans are billed on a subscription basis (monthly or annually) according to the plan and number of users, facilities, or modules you select. Subscriptions automatically renew unless you cancel before the renewal date.",
+            p: "Paid plans are billed on a subscription basis (monthly or annually) according to the plan and number of users, hospitals, or modules you select. Subscriptions automatically renew unless you cancel before the renewal date.",
           },
           {
             p: "Fees are non-refundable except where required by law. No refunds or credits are provided for partial billing periods, unused seats, or plan downgrades.",
@@ -165,7 +165,7 @@ export const terms: LegalTranslations = {
             p: "We may suspend or terminate your access to the Services immediately if you breach these Terms or if we believe it is necessary to protect the security or integrity of the platform.",
           },
           {
-            p: "Upon termination, your right to use the Services ceases. You may request an export of your Customer Data, including patient records, within thirty (30) days after termination. After that period we will permanently delete the data in accordance with our retention policy, except where we are required to retain it by law. You are responsible for meeting any record-keeping obligations that apply to your facility, so please export your records before your account closes.",
+            p: "Upon termination, your right to use the Services ceases. You may request an export of your Customer Data, including patient records, within thirty (30) days after termination. After that period we will permanently delete the data in accordance with our retention policy, except where we are required to retain it by law. You are responsible for meeting any record-keeping obligations that apply to your hospital, so please export your records before your account closes.",
           },
         ],
       },

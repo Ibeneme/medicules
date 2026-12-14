@@ -72,7 +72,7 @@ const footerColumns: FooterColumn[] = [
     ],
   },
   {
-    title: "Your Facility",
+    title: "Your Hospital",
     links: [
       {
         label: "For Solo Practitioners",

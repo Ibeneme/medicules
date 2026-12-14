@@ -687,7 +687,7 @@ export default function RosterPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
         <Link
           href="/dashboard/workspace"
           className="mt-4 inline-block text-sm underline opacity-70"
@@ -733,7 +733,7 @@ export default function RosterPage() {
             Shift Roster & On-Call
           </h1>
           <p className="mt-1 text-xs opacity-60">
-            {activeFacility?.name} · schedules are facility-scoped
+            {activeFacility?.name} · schedules are hospital-scoped
           </p>
         </div>
         <div className="flex gap-2">

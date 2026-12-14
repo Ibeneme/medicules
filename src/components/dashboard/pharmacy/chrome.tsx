@@ -150,7 +150,7 @@ export function PharmacyFrame({
         className="mx-auto max-w-lg px-4 py-16 text-center text-sm opacity-70"
         style={{ color: ui.text }}
       >
-        Select a facility to open Pharmacy.
+        Select a hospital to open Pharmacy.
       </div>
     );
   }

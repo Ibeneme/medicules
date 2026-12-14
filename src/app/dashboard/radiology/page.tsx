@@ -65,7 +65,7 @@ function RadiologyContent({
   if (!hasFacility) {
     return (
       <div className="p-6 text-sm opacity-70" style={{ color: ui.text }}>
-        Select a facility to open Radiology & PACS.
+        Select a hospital to open Radiology & PACS.
       </div>
     );
   }

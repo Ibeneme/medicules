@@ -122,7 +122,7 @@ export default function InvoiceDetailPage() {
             icon={Receipt}
             title="Invoice not found"
             hint={
-              error ?? "It may belong to another facility or no longer exist."
+              error ?? "It may belong to another hospital or no longer exist."
             }
           />
         )}

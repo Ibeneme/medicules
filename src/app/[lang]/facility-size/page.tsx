@@ -5,8 +5,8 @@ export async function generateMetadata({ params }: LangParams) {
   return pageMetadata(
     params,
     "/facility-size",
-    "Facility Size Solutions",
-    "Scalable EMR software and hospital management systems designed to fit healthcare facilities of any size, from single-doctor clinics to large hospital networks."
+    "Hospital Size Solutions",
+    "Scalable EMR software and hospital management systems designed to fit healthcare hospitals of any size, from single-doctor clinics to large hospital networks."
   );
 }
 

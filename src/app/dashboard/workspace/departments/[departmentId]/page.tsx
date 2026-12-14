@@ -494,7 +494,7 @@ export default function DepartmentDetailPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-sm font-semibold tracking-tight">
-                  Add Facility Staff to Department
+                  Add Hospital Staff to Department
                 </h3>
                 <p className="text-[11px] opacity-60">
                   Select staff members to assign (Max 10 per batch)

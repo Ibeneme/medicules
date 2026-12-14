@@ -147,7 +147,7 @@ function applyFacilityRoleToUser(
     next.activeCompanyDetails = {
       ...(user.activeCompanyDetails || {
         id: facilityId,
-        name: "Facility",
+        name: "Hospital",
         slug: "",
       }),
       role: patch.role ?? user.activeCompanyDetails?.role,
@@ -591,7 +591,7 @@ const authSlice = createSlice({
         state.activeFacility = d.activeCompany;
       } else if (d.companyId) {
         state.activeFacility = {
-          ...(state.activeFacility || { id: d.companyId, name: "Facility", slug: "" }),
+          ...(state.activeFacility || { id: d.companyId, name: "Hospital", slug: "" }),
           id: d.companyId,
           role: d.role,
           roles: d.roles,

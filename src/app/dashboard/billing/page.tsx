@@ -53,13 +53,13 @@ export default function BillingOverviewPage() {
   const range = `from=${rangeFrom}&to=${rangeTo}`;
 
   return (
-    <BillingPage title="Pay Point & payments" icon={CircleDollarSign} description="Prices, bills, discounts and payments for this facility">
+    <BillingPage title="Pay Point & payments" icon={CircleDollarSign} description="Prices, bills, discounts and payments for this hospital">
       {noPrices && (
         <Alert tone="warning">
           <b>Set your prices first.</b> Nothing can be billed until services, drugs and tests are in the <Link href="/dashboard/billing/catalog" className="underline">price catalog</Link>.
         </Alert>
       )}
-      {settings && !settings.acceptCashPayments && <Alert tone="info">Cash payments are switched off — this facility is taking <b>online payments only</b>.</Alert>}
+      {settings && !settings.acceptCashPayments && <Alert tone="info">Cash payments are switched off — this hospital is taking <b>online payments only</b>.</Alert>}
 
       {canReports && summary && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

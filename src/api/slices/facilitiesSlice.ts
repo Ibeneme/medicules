@@ -132,7 +132,7 @@ export const fetchMyFacilities = createAsyncThunk(
       const { data } = await api.get<ApiSuccess<MyFacilitiesResponse>>("/companies/mine");
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Failed to load facilities"));
+      return rejectWithValue(getErrorMessage(err, "Failed to load hospitals"));
     }
   },
 );
@@ -144,7 +144,7 @@ export const fetchFacility = createAsyncThunk(
       const { data } = await api.get<ApiSuccess<Facility>>(`/companies/${facilityId}`);
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Facility not found"));
+      return rejectWithValue(getErrorMessage(err, "Hospital not found"));
     }
   },
 );
@@ -158,7 +158,7 @@ export const createFacility = createAsyncThunk(
       >("/companies", payload);
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Could not create facility"));
+      return rejectWithValue(getErrorMessage(err, "Could not create hospital"));
     }
   },
 );
@@ -176,7 +176,7 @@ export const updateFacility = createAsyncThunk(
       );
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Could not update facility"));
+      return rejectWithValue(getErrorMessage(err, "Could not update hospital"));
     }
   },
 );
@@ -231,7 +231,7 @@ export const switchFacility = createAsyncThunk(
       }
       return data;
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Could not switch facility"));
+      return rejectWithValue(getErrorMessage(err, "Could not switch hospital"));
     }
   },
 );
@@ -244,7 +244,7 @@ export const fetchCompanyTheme = createAsyncThunk(
       const { data } = await api.get<ApiSuccess<ICompanyTheme>>(`/companies/${facilityId}/theme`);
       return { ...data, facilityId };
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Failed to load facility theme"));
+      return rejectWithValue(getErrorMessage(err, "Failed to load hospital theme"));
     }
   },
 );
@@ -601,7 +601,7 @@ export const leaveFacility = createAsyncThunk(
       );
       return { ...data, facilityId };
     } catch (err) {
-      return rejectWithValue(getErrorMessage(err, "Could not leave facility"));
+      return rejectWithValue(getErrorMessage(err, "Could not leave hospital"));
     }
   },
 );
@@ -916,7 +916,7 @@ const facilitiesSlice = createSlice({
       .addCase(createFacility.pending, pending)
       .addCase(createFacility.fulfilled, (state, action) => {
         state.loading = false;
-        state.message = action.payload.message || "Facility created";
+        state.message = action.payload.message || "Hospital created";
         const company = action.payload.data.company;
         state.current = company;
         const createdTheme = normalizeCompanyTheme(company);
@@ -940,7 +940,7 @@ const facilitiesSlice = createSlice({
       })
       .addCase(updateFacility.fulfilled, (state, action) => {
         state.saving = false;
-        state.message = action.payload.message || "Facility updated";
+        state.message = action.payload.message || "Hospital updated";
         state.current = action.payload.data;
         const updatedTheme = normalizeCompanyTheme(action.payload.data);
         if (updatedTheme) state.currentTheme = updatedTheme;
@@ -994,7 +994,7 @@ const facilitiesSlice = createSlice({
       })
       .addCase(switchFacility.fulfilled, (state, action) => {
         state.switching = false;
-        state.message = action.payload.message || "Switched facility";
+        state.message = action.payload.message || "Switched hospital";
         const d = action.payload.data;
         state.activeFacilityId = d.activeCompanyId || d.companyId;
         const switched = normalizeCompanyTheme(d.activeCompany);
@@ -1003,7 +1003,7 @@ const facilitiesSlice = createSlice({
           state.activeFacility = d.activeCompany;
         } else if (d.companyId) {
           state.activeFacility = {
-            ...(state.activeFacility || { id: d.companyId, name: "Facility", slug: "" }),
+            ...(state.activeFacility || { id: d.companyId, name: "Hospital", slug: "" }),
             id: d.companyId,
             role: d.role,
           };
@@ -1152,7 +1152,7 @@ const facilitiesSlice = createSlice({
 
     builder
       .addCase(leaveFacility.fulfilled, (state, action) => {
-        state.message = action.payload.message || "Left facility";
+        state.message = action.payload.message || "Left hospital";
         state.list = state.list.filter((m) => {
           const id =
             typeof m.company === "string"

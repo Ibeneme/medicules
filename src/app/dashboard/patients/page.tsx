@@ -284,7 +284,7 @@ export default function PatientDirectoryPage() {
           Click the top-right{" "}
           <span className="font-semibold text-primary">Register Patient</span>{" "}
           button to add a new admission or client profile into the active
-          facility.
+          hospital.
         </>
       ),
     },
@@ -362,7 +362,7 @@ export default function PatientDirectoryPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }
@@ -399,7 +399,7 @@ export default function PatientDirectoryPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="mb-1 text-xs opacity-60">
-                {activeFacility?.name || "EMR Facility"}
+                {activeFacility?.name || "EMR Hospital"}
               </p>
               <div className="flex items-center gap-2">
                 <h1 className="text-3xl sm:text-4xl font-normal tracking-tight">

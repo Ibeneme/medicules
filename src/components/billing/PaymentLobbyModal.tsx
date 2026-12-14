@@ -52,7 +52,7 @@ export default function PaymentLobbyModal() {
             </>
           ) : (
             <>
-              The patient has an outstanding balance in <b>{DEPARTMENT_LABELS[gate.department] ?? gate.department}</b>. This facility
+              The patient has an outstanding balance in <b>{DEPARTMENT_LABELS[gate.department] ?? gate.department}</b>. This hospital
               allows the action to continue, but it's been flagged for billing follow-up.
             </>
           )}

@@ -165,7 +165,7 @@ export default function GatewayPage() {
       onRefresh={load}
     >
       <Alert tone="info">
-        Each facility uses <b>its own</b> Paystack keys. Find them in your Paystack dashboard under <b>Settings → API Keys &amp; Webhooks</b>.
+        Each hospital uses <b>its own</b> Paystack keys. Find them in your Paystack dashboard under <b>Settings → API Keys &amp; Webhooks</b>.
         Keys are encrypted at rest and are never sent back to the browser.
       </Alert>
 

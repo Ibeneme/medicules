@@ -107,7 +107,7 @@ export default function SetupTelehealthPage() {
   return (
     <ModuleShell
       title="Setup Telehealth"
-      subtitle="Facility rules for video visits"
+      subtitle="Hospital rules for video visits"
       icon={Settings}
       loading={telemedicine.listLoading && !telemedicine.settings}
     >

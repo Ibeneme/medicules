@@ -114,7 +114,7 @@ export default function MyFeedbacksPage() {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <p className="text-sm opacity-70">
-          <T>Please select or create a facility first.</T>
+          <T>Please select or create a hospital first.</T>
         </p>
       </div>
     );

@@ -318,7 +318,7 @@ export default function LabCatalogPage() {
           <p className="text-xs opacity-60">
             {searchQuery || selectedCategory
               ? "No test items match your search or filter criteria."
-              : "No lab tests found in the pathology catalog for this facility."}
+              : "No lab tests found in the pathology catalog for this hospital."}
           </p>
           {!searchQuery && !selectedCategory && (
             <Can path={`/dashboard/labs/catalog/new`}><button

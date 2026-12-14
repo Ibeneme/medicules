@@ -77,7 +77,7 @@ export default function NewCatalogItemPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!facilityId) {
-      notify("Active facility ID not found", true);
+      notify("Active hospital ID not found", true);
       return;
     }
 

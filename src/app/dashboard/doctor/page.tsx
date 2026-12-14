@@ -31,7 +31,7 @@ import AiUpgradeNotice from "@/components/ai/AiUpgradeNotice";
 const TABS: { key: BoardScope; label: string }[] = [
   { key: "mine", label: "My Queue" },
   { key: "pool", label: "Unassigned / Pool" },
-  { key: "all", label: "All Facility Patients" },
+  { key: "all", label: "All Hospital Patients" },
   { key: "completed", label: "Completed Today" },
 ];
 

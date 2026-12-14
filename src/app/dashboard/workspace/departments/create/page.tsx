@@ -114,7 +114,7 @@ export default function CreateDepartmentPage() {
     {
       title: "Staff Assignment",
       description:
-        "Search and select facility members to include in this department right away.",
+        "Search and select hospital members to include in this department right away.",
     },
   ];
 
@@ -219,7 +219,7 @@ export default function CreateDepartmentPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }
@@ -319,7 +319,7 @@ export default function CreateDepartmentPage() {
             <Section
               icon={Users}
               title="Assign Staff Members"
-              hint="Search and select facility members to add to this department"
+              hint="Search and select hospital members to add to this department"
               ui={ui}
             >
               <div className="sm:col-span-2">
@@ -432,7 +432,7 @@ export default function CreateDepartmentPage() {
               </div>
               <p className="text-sm leading-relaxed opacity-75">
                 <span className="font-medium">{form.name.trim()}</span> (
-                {form.code.trim()}) will be added to your facility departments
+                {form.code.trim()}) will be added to your hospital departments
                 list with {selectedStaff.length} assigned staff member(s).
               </p>
             </div>

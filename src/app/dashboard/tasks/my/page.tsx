@@ -217,7 +217,7 @@ export default function AllTasksPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
         <Link
           href="/dashboard/workspace"
           className="mt-4 inline-block text-sm underline opacity-70"
@@ -305,7 +305,7 @@ export default function AllTasksPage() {
             className="rounded-xl border px-3 py-2 text-xs font-semibold"
             style={{ borderColor: border, backgroundColor: colors.shadeBg }}
           >
-            All facility tasks
+            All hospital tasks
           </Link>
           <Link
             href="/dashboard/tasks/handover"
@@ -470,7 +470,7 @@ export default function AllTasksPage() {
         >
           {filteredListTasks.length === 0 ? (
             <div className="p-12 text-center text-sm opacity-60">
-              No tasks assigned to you in this facility.
+              No tasks assigned to you in this hospital.
             </div>
           ) : (
             <ul className="divide-y" style={{ borderColor: border }}>

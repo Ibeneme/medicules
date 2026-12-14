@@ -87,7 +87,7 @@ export default function BillingSettingsPage() {
       narrow
       title="Pay Point settings"
       icon={Settings2}
-      description="How this facility charges and collects"
+      description="How this hospital charges and collects"
       actions={
         canEdit ? (
           <PrimaryButton onClick={save} disabled={!dirty || !valid || saving}>

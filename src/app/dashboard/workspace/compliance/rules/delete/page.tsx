@@ -95,7 +95,7 @@ function DeleteInner() {
   return (
     <PageFrame
       title="Delete compliance rule"
-      subtitle="Remove a rule your facility no longer needs to follow."
+      subtitle="Remove a rule your hospital no longer needs to follow."
       backHref={RULES_HREF}
       backLabel="Back to Compliance Rules"
       guideTitle="Delete Rule Guide"
@@ -106,7 +106,7 @@ function DeleteInner() {
       {!canManage ? (
         <div className="rounded-[28px] p-8 text-center space-y-2" style={{ backgroundColor: ui.card }}>
           <ShieldCheck className="mx-auto opacity-30" size={32} />
-          <p className="text-sm font-medium">Only facility administrators can delete compliance rules</p>
+          <p className="text-sm font-medium">Only hospital administrators can delete compliance rules</p>
         </div>
       ) : (
         <>

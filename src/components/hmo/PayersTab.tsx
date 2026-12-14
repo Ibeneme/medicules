@@ -48,7 +48,7 @@ export function PayersTab({ facilityId, payers, presets, reload }: { facilityId:
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm opacity-60">The HMOs and schemes your facility is accredited with, and the terms you agreed.</p>
+        <p className="text-sm opacity-60">The HMOs and schemes your hospital is accredited with, and the terms you agreed.</p>
         <ActionButton icon={<Plus size={14} />} onClick={() => setEdit({ ...blank })}>Add HMO</ActionButton>
       </div>
 

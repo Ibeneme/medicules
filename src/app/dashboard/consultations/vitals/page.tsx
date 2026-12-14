@@ -128,7 +128,7 @@ export default function CompanyVitalsDashboardPage() {
   }, [companyVitals, searchQuery, selectedDate]);
 
   if (facilitiesLoading && !facilityId) {
-    return <DarkBlurOverlayLoader text="Loading facility..." />;
+    return <DarkBlurOverlayLoader text="Loading hospital..." />;
   }
 
   return (

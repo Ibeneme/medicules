@@ -76,7 +76,7 @@ export default function TeamsPage() {
             Staff Directory Unavailable
           </h1>
           <p className="mt-2 text-xs sm:text-sm opacity-60">
-            Select or create a facility first to view team members.
+            Select or create a hospital first to view team members.
           </p>
           <div className="mt-5">
             <Link
@@ -115,8 +115,8 @@ export default function TeamsPage() {
             <Users size={20} style={{ color: PRIMARY_COLOR }} /> Staff Directory
           </h1>
           <p className="mt-1 text-xs opacity-60">
-            {activeFacility?.name || "Active facility"} · one email can staff
-            multiple facilities
+            {activeFacility?.name || "Active hospital"} · one email can staff
+            multiple hospitals
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export default function TeamsPage() {
                       </div>
                       {m.multiCompany && (
                         <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-amber-500">
-                          <BadgeCheck size={10} /> Multi-facility
+                          <BadgeCheck size={10} /> Multi-hospital
                         </span>
                       )}
                     </td>
@@ -279,7 +279,7 @@ export default function TeamsPage() {
           </div>
           {filtered.length === 0 && (
             <div className="p-12 text-center opacity-60 text-sm">
-              No staff members found for this facility.
+              No staff members found for this hospital.
             </div>
           )}
         </div>

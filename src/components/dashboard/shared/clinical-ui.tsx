@@ -431,8 +431,8 @@ export function NoFacility() {
       >
         <Building2 size={28} style={{ color: PRIMARY_COLOR }} />
       </div>
-      <p className="text-lg font-semibold">Select a facility first</p>
-      <p className="mt-1 text-sm opacity-60">Choose a facility to continue</p>
+      <p className="text-lg font-semibold">Select a hospital first</p>
+      <p className="mt-1 text-sm opacity-60">Choose a hospital to continue</p>
     </div>
   );
 }

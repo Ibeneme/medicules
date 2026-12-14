@@ -711,7 +711,7 @@ export default function NotificationsPage() {
       <div className="flex flex-col sm:flex-row items-center justify-between text-xs opacity-50 px-2 gap-2 text-center sm:text-left">
         <p>
           <T>
-            Notifications are scoped to your active facilities. Critical
+            Notifications are scoped to your active hospitals. Critical
             clinical alerts surface first.
           </T>
         </p>

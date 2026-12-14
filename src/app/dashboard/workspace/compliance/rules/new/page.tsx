@@ -82,7 +82,7 @@ export default function NewComplianceRulePage() {
   return (
     <PageFrame
       title="Add compliance rule"
-      subtitle="Record a regulatory or internal rule your facility must follow."
+      subtitle="Record a regulatory or internal rule your hospital must follow."
       backHref={RULES_HREF}
       backLabel="Back to Compliance Rules"
       guideTitle="Add Rule Guide"
@@ -95,7 +95,7 @@ export default function NewComplianceRulePage() {
       {!canManage ? (
         <div className="rounded-[28px] p-8 text-center space-y-2" style={{ backgroundColor: ui.card }}>
           <ShieldCheck className="mx-auto opacity-30" size={32} />
-          <p className="text-sm font-medium">Only facility administrators can add compliance rules</p>
+          <p className="text-sm font-medium">Only hospital administrators can add compliance rules</p>
           <p className="text-xs opacity-60">Ask your CEO, admin or manager to add it for you.</p>
         </div>
       ) : (
