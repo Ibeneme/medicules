@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { clip, getShop, shopUrl, SITE_URL } from "@/lib/shop/seo";
+import { clip, getShop, shopUrl, SITE_URL, storeIcons } from "@/lib/shop/seo";
 
 /* SEO + link previews for a pharmacy's storefront. */
 
@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: url },
+    icons: storeIcons(store.accentColor),
     keywords: [store.name, "pharmacy", "online pharmacy", "buy medicine", "Nigeria", ...products.slice(0, 8).map((p) => p.genericName)],
     openGraph: { type: "website", url, siteName: store.name, title, description, locale: "en_NG" },
     twitter: { card: "summary_large_image", title, description },
