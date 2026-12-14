@@ -656,100 +656,86 @@ export default function SettingsPage() {
       className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 transition-colors duration-200 overflow-x-hidden"
       style={{ color: colors.text }}
     >
-      {/* Page Header */}
-      <div
-        className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b pb-5"
-        style={{
-          borderColor:
-            theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
-        }}
-      >
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-            Account Settings
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm opacity-70">
-            Manage your professional profile credentials, session security, and
-            alert preferences.
-          </p>
-        </div>
-
-        {/* Tabs switcher */}
-        <div
-          className="flex flex-col sm:flex-row gap-1 rounded-xl border p-1 w-full lg:w-fit shadow-xs"
-          style={{
-            backgroundColor: colors.shadeBgSecond,
-            borderColor:
-              theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
-          }}
-        >
-          {(
-            [
-              {
-                id: "personal" as const,
-                label: "Profile",
-                icon: User,
-              },
-              {
-                id: "notifications" as const,
-                label: "Notifications",
-                icon: Bell,
-              },
-              {
-                id: "security" as const,
-                label: "Security",
-                icon: KeyRound,
-              },
-              {
-                id: "permissions" as const,
-                label: "Permissions",
-                icon: Shield,
-              },
-              {
-                id: "ai" as const,
-                label: "AI & Credits",
-                icon: Sparkles,
-              },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                setTab(id);
-                router.replace(`/dashboard/settings?tab=${id}`);
-              }}
-              className={`flex-1 inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
-                tab === id
-                  ? "font-semibold shadow-sm"
-                  : "opacity-60 hover:opacity-100"
-              }`}
-              style={{
-                backgroundColor:
-                  tab === id
-                    ? theme === "dark"
-                      ? "#ffffff"
-                      : "#000000"
-                    : "transparent",
-                color:
-                  tab === id
-                    ? theme === "dark"
-                      ? "#000000"
-                      : "#ffffff"
-                    : colors.text,
-              }}
-            >
-              <Icon size={15} />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
+      {/* Page header */}
+      <div className="mb-6 sm:mb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: PRIMARY_COLOR }}>Settings</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Account settings</h1>
+        <p className="mt-1.5 max-w-xl text-sm opacity-65">
+          Your profile, sign-in security, alerts and what you can access, all in one place.
+        </p>
       </div>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-start">
-        {/* Left Column */}
-        <div className="lg:col-span-2 w-full min-w-0">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
+        {/* Side navigation */}
+        <aside className="min-w-0 lg:sticky lg:top-24">
+          {/* who you are */}
+          <div
+            className="mb-3 hidden items-center gap-3 rounded-2xl border p-3 lg:flex"
+            style={{ backgroundColor: colors.shadeBg, borderColor: theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)" }}
+          >
+            {profile?.profilePicture ? (
+              <img src={profile.profilePicture} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+            ) : (
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: PRIMARY_COLOR }}>
+                {(profile?.firstName?.[0] || profile?.email?.[0] || "U").toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold">{[profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || "Your account"}</div>
+              <div className="truncate text-xs opacity-60">{profile?.email}</div>
+            </div>
+          </div>
+
+          <nav
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:border lg:p-2 lg:pb-2"
+            style={{ backgroundColor: undefined, borderColor: theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)" }}
+            aria-label="Settings sections"
+          >
+            {(
+              [
+                { id: "personal" as const, label: "Profile", hint: "Name, photo and contact", icon: User },
+                { id: "notifications" as const, label: "Notifications", hint: "What we alert you about", icon: Bell },
+                { id: "security" as const, label: "Security", hint: "Password and sessions", icon: KeyRound },
+                { id: "permissions" as const, label: "Permissions", hint: "Your role and access", icon: Shield },
+                { id: "ai" as const, label: "AI & Credits", hint: "Usage and limits", icon: Sparkles },
+              ] as const
+            ).map(({ id, label, hint, icon: Icon }) => {
+              const on = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={on ? "page" : undefined}
+                  ref={on ? (el) => { const row = el?.parentElement; if (el && row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" }); } : undefined}
+                  onClick={() => {
+                    setTab(id);
+                    router.replace(`/dashboard/settings?tab=${id}`);
+                  }}
+                  className={`group flex shrink-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-all lg:border-transparent lg:py-2.5 ${on ? "font-semibold" : "opacity-70 hover:opacity-100"}`}
+                  style={{
+                    backgroundColor: on ? `${PRIMARY_COLOR}1a` : "transparent",
+                    borderColor: on ? `${PRIMARY_COLOR}55` : theme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)",
+                    color: colors.text,
+                  }}
+                >
+                  <span
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition"
+                    style={{ backgroundColor: on ? PRIMARY_COLOR : theme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)", color: on ? "#fff" : colors.text }}
+                  >
+                    <Icon size={15} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block whitespace-nowrap">{label}</span>
+                    <span className="hidden text-xs font-normal opacity-60 lg:block">{hint}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        {/* Section content */}
+        <div className="w-full min-w-0">
           {tab === "personal" && (
             <div
               className="rounded-2xl border p-4 sm:p-6 lg:p-8 space-y-6"
@@ -2060,7 +2046,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Right Column: Guides & Context Panel */}
-        <div className="lg:col-span-1 space-y-6">
+        <div className="space-y-6 lg:col-start-2">
           <div
             className="rounded-2xl border p-5 sm:p-6 space-y-4"
             style={{
