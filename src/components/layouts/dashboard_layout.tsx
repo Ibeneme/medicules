@@ -11,6 +11,7 @@ import React, {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { NoFacilityShell } from "./NoFacilityShell";
 import { DEFAULT_PRIMARY_COLOR } from "@/constants/colors";
 import {
   Baby,
@@ -2392,6 +2393,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       }
     });
   };
+
+  // no facility yet: nothing but the "set up your facility" screen (no sidebar, no menus)
+  if (accessToken && facilitiesInitialized && !hasFacility) {
+    return <NoFacilityShell>{children}</NoFacilityShell>;
+  }
 
   return (
     <div
