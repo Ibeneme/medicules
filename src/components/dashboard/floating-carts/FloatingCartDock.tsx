@@ -212,7 +212,7 @@ export function FloatingCartDock() {
         onDragEnd={() => {
           savePos(userId, { x: x.get(), y: y.get() });
         }}
-        className="fixed bottom-6 right-6 flex flex-col items-end gap-3 [touch-action:none]"
+        className="fixed bottom-[84px] right-6 flex flex-col items-end gap-3 [touch-action:none] sm:bottom-[104px]" /* sits above the Help button (20px / 40px from the bottom) */
       >
         {visible.map((spec) => {
           const bucket = buckets[spec.kind];

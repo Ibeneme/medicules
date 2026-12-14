@@ -52,6 +52,34 @@ export function SupportChatWidget() {
   const [err, setErr] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
+
+  // Help button can be dragged anywhere; it stays where it was dropped (kept per browser).
+  const [pos, setPos] = useState<{ right: number; bottom: number } | null>(null);
+  const dragged = useRef(false);
+  useEffect(() => {
+    try { const v = JSON.parse(localStorage.getItem("help-btn-pos") || "null"); if (v && typeof v.right === "number") setPos(v); } catch {}
+  }, []);
+  function startDrag(e: React.PointerEvent<HTMLButtonElement>) {
+    const el = e.currentTarget, r = el.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY, startRight = innerWidth - r.right, startBottom = innerHeight - r.bottom;
+    dragged.current = false;
+    let last: { right: number; bottom: number } | null = null;
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!dragged.current && Math.hypot(dx, dy) < 6) return;
+      dragged.current = true;
+      last = {
+        right: Math.min(Math.max(startRight - dx, 8), innerWidth - r.width - 8),
+        bottom: Math.min(Math.max(startBottom - dy, 8), innerHeight - r.height - 8),
+      };
+      setPos(last);
+    };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+      if (last) localStorage.setItem("help-btn-pos", JSON.stringify(last));
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  }
   const endRef = useRef<HTMLDivElement>(null);
   const activeId = useRef<string | null>(null);
   activeId.current = active?._id ?? null;
@@ -162,15 +190,24 @@ export function SupportChatWidget() {
     <>
       {!open && (
         <button
-          onClick={() => setOpen(true)}
-          className="fixed bottom-44 right-6 z-[60] flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg"
-          style={{ background: primaryColor }}
-          aria-label="Open help chat"
+          onPointerDown={startDrag}
+          onClick={() => { if (!dragged.current) setOpen(true); }}
+          className="fixed z-[60] flex touch-none select-none items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg"
+          style={{
+            background: primaryColor,
+            right: pos ? pos.right : 24,
+            bottom: pos ? pos.bottom : "var(--help-bottom)",
+            cursor: "grab",
+          }}
+          aria-label="Open help chat (drag to move)"
+          title="Drag to move"
         >
           <Headset size={18} /> <span className="hidden sm:inline">Help</span>
           {unread > 0 && <span className="rounded-full bg-white px-1.5 text-xs" style={{ color: primaryColor }}>{unread}</span>}
         </button>
       )}
+      {/* default spot: bottom right, 40px up on larger screens, 20px on phones */}
+      <style>{`:root{--help-bottom:20px}@media (min-width:640px){:root{--help-bottom:40px}}`}</style>
 
       {open && (
         <div className="fixed inset-0 z-[70] flex flex-col border shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[85vh] sm:w-[380px] sm:rounded-2xl" style={{ ...panel, zIndex: 2147483647 /* above the floating cart dock */ }}>
