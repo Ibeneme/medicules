@@ -25,7 +25,7 @@ const SHORTCUTS = [
   { title: "Mass-casualty mode", href: "/mass-casualty", icon: Siren, desc: "Major incident response" },
   { title: "Medico-legal cases", href: "/medico-legal", icon: FileWarning, desc: "Police and evidence log" },
   { title: "ER admissions", href: "/admissions", icon: BedDouble, desc: "Handed to the wards" },
-  { title: "Referrals & transfers", href: "/referrals", icon: ArrowRightLeft, desc: "Send to another facility" },
+  { title: "Referrals & transfers", href: "/referrals", icon: ArrowRightLeft, desc: "Send to another hospital" },
   { title: "ER discharges", href: "/discharges", icon: LogOut, desc: "Discharge, LAMA, deaths" },
   { title: "ER reports", href: "/reports", icon: BarChart3, desc: "Throughput and timings" },
 ];

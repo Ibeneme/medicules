@@ -86,7 +86,7 @@ function FormInner({ types, title, subtitle, listHref, cta }: { types: ErDisposi
 
   const confirms: Record<ErDispositionType, { title: string; message: string; tone: "primary" | "danger" }> = {
     admit: { title: "Send admission request?", message: "The ward bed manager will see an emergency request and assign a bed. The patient will leave the ER tracker.", tone: "primary" },
-    refer: { title: "Refer this patient?", message: "The patient will be recorded as transferred to the receiving facility and leave the ER tracker.", tone: "primary" },
+    refer: { title: "Refer this patient?", message: "The patient will be recorded as transferred to the receiving hospital and leave the ER tracker.", tone: "primary" },
     discharge: { title: "Discharge this patient?", message: "The visit will be closed and the patient will leave the ER tracker.", tone: "primary" },
     deceased: { title: "Record death?", message: "This closes the ER visit as deceased. Make sure the time and circumstances are documented.", tone: "danger" },
     "left-against-advice": { title: "Record left against advice?", message: "This closes the ER visit as left against medical advice.", tone: "primary" },
@@ -131,7 +131,7 @@ function FormInner({ types, title, subtitle, listHref, cta }: { types: ErDisposi
           ? [{
               title: "Referral",
               fields: [
-                { key: "destinationFacility", label: "Receiving facility", required: true, span: 2 as const, placeholder: "e.g. University Teaching Hospital, Neurosurgery" },
+                { key: "destinationFacility", label: "Receiving hospital", required: true, span: 2 as const, placeholder: "e.g. University Teaching Hospital, Neurosurgery" },
                 { key: "reason", label: "Reason for referral", type: "textarea" as const, span: 2 as const, placeholder: "e.g. Needs neurosurgical care not available here" },
               ],
             }]

@@ -110,7 +110,7 @@ export default function EditCatalogItemPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!facilityId || !catalogId) {
-      notify("Facility ID or Catalog ID not found", true);
+      notify("Hospital ID or Catalog ID not found", true);
       return;
     }
 

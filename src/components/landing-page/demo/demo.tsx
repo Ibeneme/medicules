@@ -243,7 +243,7 @@ export default function DemoPage() {
     if (!EMAIL_RE.test(form.email.trim()))
       e.email = t("Please enter a valid email address.");
     if (!form.facility.trim())
-      e.facility = t("Please enter your facility name.");
+      e.facility = t("Please enter your hospital name.");
     if (form.solutions.includes("Other") && !form.otherSolution.trim()) {
       e.otherSolution = t("Please specify what you’re interested in.");
     }
@@ -311,19 +311,19 @@ export default function DemoPage() {
             >
               {productName}
             </span>{" "}
-            <T>working in your facility.</T>
+            <T>working in your hospital.</T>
           </h1>
 
           <p className="mt-6 max-w-md text-base leading-relaxed text-white/60">
             <T>
-              Tell us a little about your facility and we&apos;ll arrange a
+              Tell us a little about your hospital and we&apos;ll arrange a
               walkthrough built around the way you work.
             </T>
           </p>
 
           <ul className="mt-10 flex max-w-md flex-col gap-4">
             {[
-              "A walkthrough tailored to your type and size of facility",
+              "A walkthrough tailored to your type and size of hospital",
               "See the patient workflow from registration to billing",
               "Ask about setup, training and moving your existing records",
               "Get your pricing questions answered, with no obligation",
@@ -483,7 +483,7 @@ export default function DemoPage() {
 
                 <div>
                   <Label htmlFor="facility" required>
-                    <T>Facility name</T>
+                    <T>Hospital name</T>
                   </Label>
                   <input
                     id="facility"
@@ -501,7 +501,7 @@ export default function DemoPage() {
               {/* Custom dropdowns instead of native <select> */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <CustomDropdown
-                  label={t("Facility type")}
+                  label={t("Hospital type")}
                   value={form.facilityType}
                   options={facilityTypeOptions}
                   onChange={(val) => set("facilityType", val)}
@@ -509,7 +509,7 @@ export default function DemoPage() {
                 />
 
                 <CustomDropdown
-                  label={t("Facility size")}
+                  label={t("Hospital size")}
                   value={form.facilitySize}
                   options={facilitySizeOptions}
                   onChange={(val) => set("facilitySize", val)}

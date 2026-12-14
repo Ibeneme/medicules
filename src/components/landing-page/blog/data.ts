@@ -465,7 +465,7 @@ export const posts: Post[] = [
       {
         type: "p",
         text: {
-          en: "Eliminating stock discrepancies and streamlining pharmacy replenishment cycles directly translates into enhanced hospital financial performance and, most importantly, uninterrupted, high-quality care for every patient relying on your facility for healing.",
+          en: "Eliminating stock discrepancies and streamlining pharmacy replenishment cycles directly translates into enhanced hospital financial performance and, most importantly, uninterrupted, high-quality care for every patient relying on your hospital for healing.",
           fr: "L'élimination des écarts de stock et la rationalisation des cycles de réapprovisionnement de la pharmacie se traduisent directement par une performance financière améliorée de l'hôpital et, surtout, par des soins continus et de haute qualité pour chaque patient.",
         },
       },
@@ -558,7 +558,7 @@ export const posts: Post[] = [
       {
         type: "p",
         text: {
-          en: "By bridging pathology information systems directly into the primary electronic health record, healthcare facilities foster an environment of rapid clinical responsiveness where life-saving interventions are initiated minutes after critical diagnostic values are verified.",
+          en: "By bridging pathology information systems directly into the primary electronic health record, healthcare hospitals foster an environment of rapid clinical responsiveness where life-saving interventions are initiated minutes after critical diagnostic values are verified.",
           fr: "En reliant directement les systèmes d'information de pathologie au dossier médical électronique principal, les établissements de santé favorisent un environnement de réactivité clinique rapide où les interventions vitales sont initiées.",
         },
       },
@@ -603,7 +603,7 @@ export const posts: Post[] = [
       },
       {
         type: "h2",
-        text: { en: "Essential security best practices for medical facilities", fr: "Bonnes pratiques de sécurité essentielles pour les établissements de santé" },
+        text: { en: "Essential security best practices for medical hospitals", fr: "Bonnes pratiques de sécurité essentielles pour les établissements de santé" },
       },
       {
         type: "list",

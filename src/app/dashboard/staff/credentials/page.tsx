@@ -122,7 +122,7 @@ export default function CredentialsPage() {
           },
         }),
       ).unwrap();
-      notify("Privileges & credentials saved for this facility");
+      notify("Privileges & credentials saved for this hospital");
       dispatch(fetchStaffDirectory({ facilityId: activeFacilityId }));
     } catch (err: unknown) {
       notify(typeof err === "string" ? err : "Save failed", true);
@@ -133,7 +133,7 @@ export default function CredentialsPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center" style={{ color: colors.text }}>
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
         <Link href="/dashboard/workspace" className="mt-4 inline-block text-sm underline opacity-70">
           Workspace
         </Link>
@@ -169,8 +169,8 @@ export default function CredentialsPage() {
             Privileges & Credentials
           </h1>
           <p className="mt-1 text-xs opacity-60">
-            {activeFacility?.name} · scoped to this facility only (same person can
-            differ at another facility)
+            {activeFacility?.name} · scoped to this hospital only (same person can
+            differ at another hospital)
           </p>
         </div>
         <Link
@@ -265,7 +265,7 @@ export default function CredentialsPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold opacity-60">
-                    Job title (this facility)
+                    Job title (this hospital)
                   </label>
                   <input
                     value={jobTitle}
@@ -440,7 +440,7 @@ export default function CredentialsPage() {
                 className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"
                 style={{ backgroundColor: PRIMARY_COLOR }}
               >
-                <Save size={14} /> {saving ? "Saving…" : "Save for this facility"}
+                <Save size={14} /> {saving ? "Saving…" : "Save for this hospital"}
               </button>
             </>
           )}

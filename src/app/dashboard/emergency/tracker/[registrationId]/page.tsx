@@ -119,7 +119,7 @@ export default function ErVisitPage() {
             <KV label="Time">{fmtDateTime(d.dispositionTime)}</KV>
             <KV label="Recorded by">{nameOf(d.by)}</KV>
             <KV label="Ward">{ward ? `${ward.name}${ward.code ? ` (${ward.code})` : ""}` : undefined}</KV>
-            <KV label="Receiving facility">{d.destinationFacility}</KV>
+            <KV label="Receiving hospital">{d.destinationFacility}</KV>
           </KVGrid>
           {d.reason && <KV label="Reason"><p className="whitespace-pre-wrap">{d.reason}</p></KV>}
           {d.summary && <KV label="Summary"><p className="whitespace-pre-wrap">{d.summary}</p></KV>}

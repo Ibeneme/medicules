@@ -43,7 +43,7 @@ export default function SecuritySettingsPage() {
       <LoginSecurityCard />
       {settings && (
         <>
-          <SectionCard title="Master toggle" subtitle="Turn module PIN/password security on or off for the whole facility.">
+          <SectionCard title="Master toggle" subtitle="Turn module PIN/password security on or off for the whole hospital.">
             <div className="flex items-center justify-between">
               <span className="text-sm">Require a PIN/password to enter protected modules</span>
               <ToggleSwitch

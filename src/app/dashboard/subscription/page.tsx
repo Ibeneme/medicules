@@ -93,7 +93,7 @@ export default function SubscriptionPage() {
   return (
     <div className="mx-auto max-w-6xl p-3 sm:p-4 md:p-6">
       <h1 className="mb-1 text-xl font-semibold">My Plan &amp; AI Usage</h1>
-      <p className="mb-6 text-sm text-neutral-500">Your facility&apos;s subscription, billed in Naira. AI helpers are included up to your monthly limit.</p>
+      <p className="mb-6 text-sm text-neutral-500">Your hospital&apos;s subscription, billed in Naira. AI helpers are included up to your monthly limit.</p>
 
       {/* current plan + usage */}
       {loading && !current ? (

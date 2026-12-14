@@ -80,7 +80,7 @@ export function ComplianceChecklist({
 
       {policies.length > 0 && (
         <div className="mt-3">
-          <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide opacity-60">Facility policies</div>
+          <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide opacity-60">Hospital policies</div>
           <ul className="space-y-1.5">
             {policies.map((p) => (
               <li key={p.id}>

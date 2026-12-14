@@ -51,7 +51,7 @@ export function NoFacilityShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-10 sm:px-6">
           {pathname.startsWith(INVITES) && (
             <Link href={CREATE} className="mb-4 inline-flex text-sm font-semibold" style={{ color: accent }}>
-              ← Set up my own facility instead
+              ← Set up my own hospital instead
             </Link>
           )}
           {children}
@@ -65,7 +65,7 @@ export function NoFacilityShell({ children }: { children: React.ReactNode }) {
             <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
               {firstName ? `Welcome, ${firstName}.` : "Welcome to Medicules."}
               <br />
-              <span className="opacity-50">Let&apos;s set up your facility.</span>
+              <span className="opacity-50">Let&apos;s set up your hospital.</span>
             </h1>
             <p className="mx-auto mt-4 max-w-sm text-sm opacity-70">
               Add your clinic, hospital or pharmacy to start seeing patients, managing stock and running your team. It takes about two minutes.
@@ -75,7 +75,7 @@ export function NoFacilityShell({ children }: { children: React.ReactNode }) {
               className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-90"
               style={{ background: accent }}
             >
-              Set up your facility <ArrowRight size={16} />
+              Set up your hospital <ArrowRight size={16} />
             </Link>
 
             {invites.length > 0 && (
@@ -86,12 +86,12 @@ export function NoFacilityShell({ children }: { children: React.ReactNode }) {
               >
                 <span className="flex items-center gap-2">
                   <Mail size={16} style={{ color: accent }} />
-                  You&apos;ve been invited to {invites.length === 1 ? "a facility" : `${invites.length} facilities`}
+                  You&apos;ve been invited to {invites.length === 1 ? "a hospital" : `${invites.length} hospitals`}
                 </span>
                 <span className="font-semibold" style={{ color: accent }}>View</span>
               </Link>
             )}
-            <p className="mt-8 text-xs opacity-50">Joining a team instead? Ask your facility admin to invite {profile?.email || "your email"}.</p>
+            <p className="mt-8 text-xs opacity-50">Joining a team instead? Ask your hospital admin to invite {profile?.email || "your email"}.</p>
           </div>
         </main>
       )}

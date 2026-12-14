@@ -862,7 +862,7 @@ export default function CreateBatchConsultationPage() {
             placeholder={
               hasDepartments
                 ? "Select a department..."
-                : "No departments found for this facility"
+                : "No departments found for this hospital"
             }
             isDark={isDark}
             colors={colors}
@@ -873,7 +873,7 @@ export default function CreateBatchConsultationPage() {
           {!hasDepartments && (
             <p className="text-[11px] text-red-500 leading-normal">
               You cannot create a consultation because no departments are
-              configured or available in this facility. Please add a department
+              configured or available in this hospital. Please add a department
               first.
             </p>
           )}

@@ -130,7 +130,7 @@ function GeneralSetup({ tabs }: { tabs: React.ReactNode }) {
         { label: "Setup" },
       ]}
       title="Pharmacy Setup"
-      description="Licence details, alert thresholds and dispensing rules for this facility."
+      description="Licence details, alert thresholds and dispensing rules for this hospital."
       icon={Settings}
       loading={listLoading && !setup}
     >

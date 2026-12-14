@@ -26,7 +26,7 @@ export const MODULE_DEFS = [
   { key: "ai", label: "AI Assistant", group: "Operations", actions: ["use"] },
   { key: "staff", label: "Staff, Rosters & On-call", group: "Administration", actions: ["view", "write", "manage"] },
   { key: "members", label: "Members & Invitations", group: "Administration", actions: ["view", "manage"] },
-  { key: "settings", label: "Facility Settings", group: "Administration", actions: ["manage"] },
+  { key: "settings", label: "Hospital Settings", group: "Administration", actions: ["manage"] },
   { key: "data", label: "Data Management", group: "Administration", actions: ["view", "export", "import"] },
   { key: "feedbacks", label: "Feedback", group: "Administration", actions: ["write", "manage"] },
   { key: "icd", label: "ICD-11 Reference", group: "Administration", actions: ["view", "manage"] },

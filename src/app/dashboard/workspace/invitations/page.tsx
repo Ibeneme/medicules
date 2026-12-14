@@ -37,7 +37,7 @@ function inviteCompanyId(
 function inviteName(inv: PendingInvite | FacilityMembership): string {
   if ("company" in inv && inv.company)
     return facilityNameOf(inv.company as any);
-  return "Facility";
+  return "Hospital";
 }
 
 export default function InvitationsPage() {
@@ -109,12 +109,12 @@ export default function InvitationsPage() {
     >
       <div>
         <h1 className="text-xl font-bold tracking-tight flex items-center gap-2.5">
-          <Mail size={20} style={{ color: PRIMARY_COLOR }} /> Facility
+          <Mail size={20} style={{ color: PRIMARY_COLOR }} /> Hospital
           Invitations
         </h1>
         <p className="mt-1 text-xs sm:text-sm opacity-60">
-          Accept to join a facility, or decline. You can also create your own
-          facility anytime.
+          Accept to join a hospital, or decline. You can also create your own
+          hospital anytime.
         </p>
       </div>
 

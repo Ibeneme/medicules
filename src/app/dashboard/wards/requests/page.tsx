@@ -215,9 +215,9 @@ export default function AdmissionRequestsPage() {
         >
           <Building2 size={28} style={{ color: PRIMARY_COLOR }} />
         </div>
-        <p className="text-lg font-semibold">Select a facility first</p>
+        <p className="text-lg font-semibold">Select a hospital first</p>
         <p className="mt-1 text-sm opacity-60">
-          Choose a facility to manage admission requests
+          Choose a hospital to manage admission requests
         </p>
       </div>
     );
@@ -943,7 +943,7 @@ function AssignBedModal({
 const QUICK_REASONS = [
   "No bed available",
   "Not clinically indicated",
-  "Refer to another facility",
+  "Refer to another hospital",
   "Manage as outpatient",
 ];
 

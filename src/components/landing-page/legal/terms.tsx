@@ -129,7 +129,7 @@ export default function TermsOfServiceContent() {
           </li>
           <li>
             You are responsible for holding all licences, registrations, and
-            approvals your facility needs to operate and for complying with laws
+            approvals your hospital needs to operate and for complying with laws
             and professional rules on patient confidentiality and record keeping
           </li>
           <li>
@@ -211,7 +211,7 @@ export default function TermsOfServiceContent() {
         </h2>
         <p>
           Paid plans are billed on a subscription basis (monthly or annually)
-          according to the plan and number of users, facilities, or modules you
+          according to the plan and number of users, hospitals, or modules you
           select. Subscriptions automatically renew unless you cancel before the
           renewal date.
         </p>
@@ -317,7 +317,7 @@ export default function TermsOfServiceContent() {
           permanently delete the data in accordance with our retention policy,
           except where we are required to retain it by law. You are responsible
           for meeting any record-keeping obligations that apply to your
-          facility, so please export your records before your account closes.
+          hospital, so please export your records before your account closes.
         </p>
       </section>
 

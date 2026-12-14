@@ -55,7 +55,7 @@ const guideItems: GuideItem[] = [
   {
     title: "Who Can Change Rules",
     description:
-      "Everyone in the facility can read the rules. Only the CEO, admins and managers can add, edit or delete them.",
+      "Everyone in the hospital can read the rules. Only the CEO, admins and managers can add, edit or delete them.",
   },
 ];
 
@@ -124,7 +124,7 @@ export default function ComplianceRulesPage() {
   return (
     <PageFrame
       title="Compliance Rules"
-      subtitle="Regulatory and internal rules your facility must follow, with owners and review dates."
+      subtitle="Regulatory and internal rules your hospital must follow, with owners and review dates."
       backHref="/dashboard/workspace"
       backLabel="Back to Workspace"
       guideTitle="Compliance Guide"
@@ -222,7 +222,7 @@ export default function ComplianceRulesPage() {
               ? "Try a different keyword or clear the filters."
               : canManage
               ? "Get started by adding your first compliance rule."
-              : "No rules have been added to this facility yet."
+              : "No rules have been added to this hospital yet."
           }
         />
       ) : viewMode === "grid" ? (

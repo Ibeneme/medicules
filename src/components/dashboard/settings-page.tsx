@@ -121,13 +121,13 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   handovers:
     "Shift change handovers, clinical status summaries, and continuity notes between shifts.",
   compliance:
-    "Regulatory checklists, policy adherence, audit tracking, and facility standards.",
+    "Regulatory checklists, policy adherence, audit tracking, and hospital standards.",
   ai: "AI-assisted clinical tools such as drafting notes, summaries, or workflow helpers.",
   staff:
     "Hospital personnel directory, clinical staff profiles, and assignment details.",
   members:
-    "Facility user accounts, workspace membership, and role assignments.",
-  settings: "Facility configuration, preferences, and system-level options.",
+    "Hospital user accounts, workspace membership, and role assignments.",
+  settings: "Hospital configuration, preferences, and system-level options.",
   data: "Bulk data imports, exports, backups, and data portability tools.",
   feedbacks:
     "Patient or internal feedback logs, complaints, and satisfaction reviews.",
@@ -1696,7 +1696,7 @@ export default function SettingsPage() {
                 </div>
                 <p className="text-xs opacity-75 leading-relaxed">
                   Permanently delete your account. Note that you will lose
-                  access to all company facilities, hospital networks, patient
+                  access to all company hospitals, hospital networks, patient
                   charts, and medical records you are a part of or created.
                 </p>
                 <div>
@@ -1779,7 +1779,7 @@ export default function SettingsPage() {
                   {roleSummary.isOwner && (
                     <span className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border border-amber-500/30 bg-amber-500/10 text-amber-500">
                       <Crown size={13} />
-                      <span>Facility Owner</span>
+                      <span>Hospital Owner</span>
                     </span>
                   )}
                 </div>
@@ -1953,7 +1953,7 @@ export default function SettingsPage() {
               <div>
                 <h2 className="text-base font-semibold">AI features</h2>
                 <p className="mt-1 text-xs sm:text-sm opacity-70">
-                  Turn AI-assisted tools on or off for everyone in this facility, and manage your Medicules AI Credits.
+                  Turn AI-assisted tools on or off for everyone in this hospital, and manage your Medicules AI Credits.
                 </p>
               </div>
 
@@ -2076,7 +2076,7 @@ export default function SettingsPage() {
             <p className="text-xs opacity-75 leading-relaxed">
               Your professional details are securely recorded across clinical
               notes, SOAP consultations, and digital e-Prescriptions generated
-              within the hospital facility network.
+              within the hospital hospital network.
             </p>
             <div
               className="space-y-3 pt-3 border-t text-xs opacity-80"
@@ -2118,7 +2118,7 @@ export default function SettingsPage() {
           >
             <div className="flex items-center gap-2.5 font-semibold text-sm">
               <Building2 size={18} className="opacity-70" />
-              <span>Facility Compliance</span>
+              <span>Hospital Compliance</span>
             </div>
             <p className="text-xs opacity-75 leading-relaxed">
               All profile updates comply with strict data protection standards
@@ -2164,7 +2164,7 @@ export default function SettingsPage() {
               <p>
                 You are about to permanently delete your account. You will{" "}
                 <strong className="text-red-500">
-                  lose all access to companies and facilities
+                  lose all access to companies and hospitals
                 </strong>{" "}
                 you are a part of or created.
               </p>

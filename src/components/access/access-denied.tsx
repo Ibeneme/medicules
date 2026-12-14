@@ -25,7 +25,7 @@ export function AccessDenied({ need, unmapped }: { need?: Need; unmapped?: boole
         <p className="mt-2 text-sm opacity-70">
           {unmapped
             ? "This screen hasn’t been assigned an access rule yet, so it is closed by default. Ask an administrator."
-            : "Your role doesn’t include the permission needed here. If you think this is a mistake, ask a facility administrator to update your access."}
+            : "Your role doesn’t include the permission needed here. If you think this is a mistake, ask a hospital administrator to update your access."}
         </p>
         {!unmapped && need && (
           <p className="mt-3 inline-block rounded-md bg-black/5 px-2.5 py-1 font-mono text-[11px] dark:bg-white/10">

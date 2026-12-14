@@ -105,7 +105,7 @@ export default function RadiologyResultDetailPage() {
 
   if (!hasFacility) {
     return (
-      <div className="p-6 text-sm opacity-70">Select a facility first.</div>
+      <div className="p-6 text-sm opacity-70">Select a hospital first.</div>
     );
   }
 

@@ -94,7 +94,7 @@ export default function DashboardOverviewPage() {
   return (
     <ModuleShell
       title="Dashboard"
-      subtitle="Live facility overview"
+      subtitle="Live hospital overview"
       icon={LayoutDashboard}
       actions={<RefreshBar lastUpdated={d.lastUpdated} loading={d.anyLoading} onRefresh={d.refresh} />}
     >

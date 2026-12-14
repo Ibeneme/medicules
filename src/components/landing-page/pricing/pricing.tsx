@@ -28,8 +28,8 @@ const buildCustomMailto = (
       "",
       t("I would like a quote for a custom plan."),
       "",
-      t("Facility name:"),
-      t("Facility type (clinic / hospital / network):"),
+      t("Hospital name:"),
+      t("Hospital type (clinic / hospital / network):"),
       t("Number of branches:"),
       t("Approximate number of staff:"),
       t("Phone number:"),
@@ -431,7 +431,7 @@ export default function PricingPage() {
                         <div className="mt-2 min-h-[2.75rem]">
                           <p className="text-xs text-white/40">
                             <T>
-                              Priced around your facility. Message our team for
+                              Priced around your hospital. Message our team for
                               a quote.
                             </T>
                           </p>

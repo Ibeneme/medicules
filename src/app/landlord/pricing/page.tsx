@@ -373,7 +373,7 @@ export default function PricingPlansPage() {
                       style={{ color: colors.text, opacity: 0.5 }}
                     >
                       {plan.isCustomPricing
-                        ? "Priced around the facility"
+                        ? "Priced around the hospital"
                         : plan.durations
                             ?.map(
                               (d) =>

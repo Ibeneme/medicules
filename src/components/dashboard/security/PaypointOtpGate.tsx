@@ -61,7 +61,7 @@ export default function PaypointOtpGate({ children }: { children: ReactNode }) {
   return (
     <SectionCard
       title="Confirm your identity to manage Pay Point keys"
-      subtitle="Paystack key setup/changes are locked behind a one-time email code. Confirming unlocks this section for 3 hours; everyone in the facility is alerted when keys are unlocked or changed."
+      subtitle="Paystack key setup/changes are locked behind a one-time email code. Confirming unlocks this section for 3 hours; everyone in the hospital is alerted when keys are unlocked or changed."
       right={<Timer size={18} className="opacity-50" />}
     >
       <Alert tone="info">A 6-digit code will be emailed to your account. Enter it below to unlock gateway-key setup for 3 hours.</Alert>

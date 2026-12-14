@@ -23,7 +23,7 @@ const stats: {
   decimals?: number;
   label: string;
 }[] = [
-  { value: 50, suffix: "+", label: "Facilities onboarded" },
+  { value: 50, suffix: "+", label: "Hospitals onboarded" },
   { value: 12, suffix: "+", label: "Modules in one platform" },
   { value: 99.9, suffix: "%", decimals: 1, label: "Platform uptime" },
 ];

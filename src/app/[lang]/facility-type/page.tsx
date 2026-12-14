@@ -5,7 +5,7 @@ export async function generateMetadata({ params }: LangParams) {
   return pageMetadata(
     params,
     "/facility-type",
-    "Facility Types",
+    "Hospital Types",
     "Tailored electronic medical records and management solutions designed for hospitals, clinics, dental practices, and pharmacies."
   );
 }

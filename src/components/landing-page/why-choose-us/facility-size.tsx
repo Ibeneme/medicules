@@ -43,7 +43,7 @@ const items: FeatureItem[] = [
       "Wards, beds and admissions in one view",
       "Lab, pharmacy and Pay Point connected end to end",
       "Role-based dashboards for each department",
-      "Management reporting across the facility",
+      "Management reporting across the hospital",
     ],
     art: "hospital",
   },
@@ -52,7 +52,7 @@ const items: FeatureItem[] = [
     title: "Hospital Groups",
     tagline: "One patient record across every branch",
     intro:
-      "Run multiple facilities as one network. A patient seen at one branch is known at all of them, and leadership sees the whole group in a single view.",
+      "Run multiple hospitals as one network. A patient seen at one branch is known at all of them, and leadership sees the whole group in a single view.",
     features: [
       "Shared patient records across branches",
       "Centralised reporting for the whole group",
@@ -69,17 +69,17 @@ export default function FacilitySizePage() {
       <FeaturePage
         headline={{
           before: "Built to fit",
-          middle: "every facility, from one room to",
+          middle: "every hospital, from one room to",
           accent: "many branches.",
         }}
-        subtitle="Whether you're a solo practitioner or a hospital group, the platform scales to the way your facility actually runs."
-        browseLabel="Find your facility size"
-        visionLabel="/Your facility size/"
-        visionLead="grows with you. Start with exactly what a small practice needs and add departments, branches and teams as your facility expands."
+        subtitle="Whether you're a solo practitioner or a hospital group, the platform scales to the way your hospital actually runs."
+        browseLabel="Find your hospital size"
+        visionLabel="/Your hospital size/"
+        visionLead="grows with you. Start with exactly what a small practice needs and add departments, branches and teams as your hospital expands."
         visionMuted="No rebuilding, no switching systems. Here's what it looks like at each size."
         items={items}
         closing={{
-          title: "Not sure which setup fits your facility?",
+          title: "Not sure which setup fits your hospital?",
           text: "Tell us how many sites, staff and patients you handle and we'll recommend the right starting point.",
         }}
       />

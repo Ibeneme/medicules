@@ -182,7 +182,7 @@ export function PharmacyPage({
         className="mx-auto max-w-md py-20 text-center text-sm opacity-55"
         style={{ color: ui.text }}
       >
-        Select a facility to open the Pharmacy module.
+        Select a hospital to open the Pharmacy module.
       </div>
     );
   }

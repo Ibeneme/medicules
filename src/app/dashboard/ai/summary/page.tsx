@@ -29,7 +29,7 @@ import {
 const guideItems: GuideItem[] = [
   {
     title: "Pick a Patient",
-    description: "Search by name or MRN. The summary is built from that patient's chart in this facility only.",
+    description: "Search by name or MRN. The summary is built from that patient's chart in this hospital only.",
   },
   {
     title: "Choose the Purpose",

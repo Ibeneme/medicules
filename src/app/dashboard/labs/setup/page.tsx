@@ -66,7 +66,7 @@ export default function LabSetupPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!facilityId) {
-      notify("Active facility ID not found", true);
+      notify("Active hospital ID not found", true);
       return;
     }
 
@@ -183,7 +183,7 @@ export default function LabSetupPage() {
                 <p className="font-semibold opacity-100">Laboratory Naming</p>
                 <ul className="list-disc list-inside opacity-90 space-y-1">
                   <li>
-                    Enter the official facility or diagnostic laboratory name.
+                    Enter the official hospital or diagnostic laboratory name.
                   </li>
                   <li>
                     Used across patient request headers and report outputs.

@@ -78,7 +78,7 @@ export default function InvoicesPage() {
     <BillingPage
       title="Invoices"
       icon={Receipt}
-      description="Every bill raised in this facility"
+      description="Every bill raised in this hospital"
       loading={listLoading && invoices.items.length === 0}
       loadingText="Loading invoices..."
       onRefresh={load}

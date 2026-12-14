@@ -133,7 +133,7 @@ export function AccessNotices({
     <>
       {!access.enabled && <Notice tone="error">AI Health Insights is switched off on this server.</Notice>}
       {access.loaded && access.enabled && !access.allowed && (
-        <Notice tone="warn">Your role in this facility isn&apos;t permitted to use this tool.</Notice>
+        <Notice tone="warn">Your role in this hospital isn&apos;t permitted to use this tool.</Notice>
       )}
       {/* "Pay to proceed" — distinct from the role notice above: the user IS allowed to use this
           tool, but the facility either isn't on an AI-enabled plan, or has run out of AI credits
@@ -144,7 +144,7 @@ export function AccessNotices({
           tone="warn"
           action={{ label: "Upgrade plan", href: "/dashboard/subscription" }}
         >
-          AI tools aren&apos;t included in this facility&apos;s current plan. Pay to upgrade to a plan with AI
+          AI tools aren&apos;t included in this hospital&apos;s current plan. Pay to upgrade to a plan with AI
           enabled to use this.
         </Notice>
       )}
@@ -153,7 +153,7 @@ export function AccessNotices({
           tone="warn"
           action={{ label: "Top up AI credits", href: "/dashboard/settings?tab=ai" }}
         >
-          This facility is out of Medicules AI Credits for this week. Pay to top up credits to keep
+          This hospital is out of Medicules AI Credits for this week. Pay to top up credits to keep
           using AI features right away.
         </Notice>
       )}

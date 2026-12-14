@@ -133,7 +133,7 @@ export default function CreateFacilityPage() {
   // Layman-friendly helper guide items
   const facilityGuideItems: GuideItem[] = [
     {
-      title: "Facility Identity",
+      title: "Hospital Identity",
       description:
         "Provide a clear name and select the specialized type of medical institution you are setting up.",
     },
@@ -173,7 +173,7 @@ export default function CreateFacilityPage() {
     setLocalError(null);
     const trimmed = form.name.trim();
     if (trimmed.length < 2) {
-      setLocalError("Facility name must be at least 2 characters");
+      setLocalError("Hospital name must be at least 2 characters");
       return;
     }
     setConfirmOpen(true);
@@ -219,7 +219,7 @@ export default function CreateFacilityPage() {
     } catch (err: unknown) {
       setConfirmOpen(false);
       setLocalError(
-        typeof err === "string" ? err : "Could not create facility"
+        typeof err === "string" ? err : "Could not create hospital"
       );
     }
   };
@@ -243,7 +243,7 @@ export default function CreateFacilityPage() {
           style={{ backgroundColor: colors.shadeBgSecond, color: ui.text }}
         >
           {loading && !confirmOpen && (
-            <DarkBlurOverlayLoader text="Creating facility..." />
+            <DarkBlurOverlayLoader text="Creating hospital..." />
           )}
 
           {/* Breadcrumb & Guide Toggle */}
@@ -252,7 +252,7 @@ export default function CreateFacilityPage() {
               href="/dashboard/workspace"
               className="inline-flex items-center gap-1.5 text-xs opacity-60 hover:opacity-100 transition-opacity"
             >
-              <ArrowLeft size={14} /> Back to Facilities
+              <ArrowLeft size={14} /> Back to Hospitals
             </Link>
 
             <button
@@ -267,7 +267,7 @@ export default function CreateFacilityPage() {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-normal tracking-tight">
-            Create new facility
+            Create new hospital
           </h1>
 
           {(localError || error) && (
@@ -288,7 +288,7 @@ export default function CreateFacilityPage() {
               ui={ui}
             >
               <div className="sm:col-span-2">
-                <label className={labelCls}>Facility Name *</label>
+                <label className={labelCls}>Hospital Name *</label>
                 <input
                   autoFocus
                   required
@@ -306,14 +306,14 @@ export default function CreateFacilityPage() {
                 className={form.facilityType === "other" ? "" : "sm:col-span-2"}
               >
                 <CustomDropdown
-                  label="Facility Type *"
+                  label="Hospital Type *"
                   value={form.facilityType}
                   options={FACILITY_TYPES}
                   onChange={(val) => {
                     set("facilityType", val as FacilityType);
                     if (val !== "other") setCustomFacilityType("");
                   }}
-                  placeholder="Select facility type..."
+                  placeholder="Select hospital type..."
                   isDark={isDark}
                   colors={colors}
                   border={border}
@@ -322,7 +322,7 @@ export default function CreateFacilityPage() {
 
               {form.facilityType === "other" && (
                 <div>
-                  <label className={labelCls}>Custom Facility Type *</label>
+                  <label className={labelCls}>Custom Hospital Type *</label>
                   <input
                     required
                     value={customFacilityType}
@@ -421,7 +421,7 @@ export default function CreateFacilityPage() {
             <Section
               icon={FileText}
               title="About"
-              hint="Provide a brief summary of the facility profile"
+              hint="Provide a brief summary of the hospital profile"
               ui={ui}
             >
               <div className="sm:col-span-2">
@@ -432,7 +432,7 @@ export default function CreateFacilityPage() {
                   onChange={(e) => set("description", e.target.value)}
                   rows={3}
                   maxLength={2000}
-                  placeholder="Brief description of the health facility..."
+                  placeholder="Brief description of the health hospital..."
                   className={`${inputCls} resize-none`}
                   style={inputStyle}
                 />
@@ -454,7 +454,7 @@ export default function CreateFacilityPage() {
                 style={{ backgroundColor: PRIMARY_COLOR }}
               >
                 <Sparkles size={14} />
-                <span>Create Facility</span>
+                <span>Create Hospital</span>
               </button>
             </div>
           </form>
@@ -462,7 +462,7 @@ export default function CreateFacilityPage() {
 
         {/* Right Side Guide Panel */}
         <PageGuide
-          title="Facility Setup Guide"
+          title="Hospital Setup Guide"
           items={facilityGuideItems}
           isOpen={showGuide}
           onClose={() => setShowGuide(false)}
@@ -484,7 +484,7 @@ export default function CreateFacilityPage() {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-medium tracking-tight">
-                Create this facility?
+                Create this hospital?
               </h3>
               <button
                 type="button"

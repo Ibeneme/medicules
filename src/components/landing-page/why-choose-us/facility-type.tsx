@@ -69,17 +69,17 @@ export default function FacilityTypePage() {
       <FeaturePage
         headline={{
           before: "Made for the way",
-          middle: "your kind of facility",
+          middle: "your kind of hospital",
           accent: "really works.",
         }}
         subtitle="Dentists, pharmacists, midwives and occupational health teams all work differently. The platform adapts to each."
-        browseLabel="Find your facility type"
-        visionLabel="/Your facility type/"
+        browseLabel="Find your hospital type"
+        visionLabel="/Your hospital type/"
         visionLead="isn't one-size-fits-all. Each specialty gets the charts, workflows and reports it actually needs, not a generic form with a new label."
-        visionMuted="Here's how the platform fits four of the facility types we serve most."
+        visionMuted="Here's how the platform fits four of the hospital types we serve most."
         items={items}
         closing={{
-          title: "Don't see your type of facility?",
+          title: "Don't see your type of hospital?",
           text: "Tell us how you work and we'll show you how the platform can be set up around it.",
         }}
       />

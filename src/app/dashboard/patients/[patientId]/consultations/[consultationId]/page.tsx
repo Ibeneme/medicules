@@ -685,7 +685,7 @@ export default function ConsultationDetailPage() {
             </p>
             <p className="opacity-80 mt-0.5 leading-relaxed">
               {isLocked
-                ? "More than 12 hours have elapsed since this consultation was recorded. Per facility compliance policy, records can no longer be edited or deleted."
+                ? "More than 12 hours have elapsed since this consultation was recorded. Per hospital compliance policy, records can no longer be edited or deleted."
                 : isReopenLocked
                   ? `You can edit or delete this consultation within 12 hours of creation, but because it has been closed for more than ${CLOSED_REOPEN_GRACE_MINUTES} minutes it can no longer be reopened.`
                   : `You can freely edit, attach files, or delete this consultation record within 12 hours of creation. Closed consultations can only be reopened within ${CLOSED_REOPEN_GRACE_MINUTES} minutes of closing.`}

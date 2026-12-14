@@ -482,17 +482,17 @@ const NAV_ITEMS: NavItem[] = [
     icon: <CreditCard size={16} />,
   },
   {
-    label: "Facilities & Companies",
+    label: "Hospitals & Companies",
     icon: <Building2 size={16} />,
     children: [
-      { label: "Active Facility", href: "/dashboard/workspace" },
+      { label: "Active Hospital", href: "/dashboard/workspace" },
       { label: "Roles & Access", href: "/dashboard/workspace/access" },
       {
-        label: "Facilities Setup",
+        label: "Hospitals Setup",
         children: [
-          { label: "Create Facility", href: "/dashboard/workspace/create" },
+          { label: "Create Hospital", href: "/dashboard/workspace/create" },
           {
-            label: "Facility Invitations",
+            label: "Hospital Invitations",
             href: "/dashboard/workspace/invitations",
           },
         ],
@@ -903,7 +903,7 @@ function SidebarColorPicker({
           </div>
 
           <p className="mt-2 text-[10px] leading-snug text-[color:var(--sb-muted)]">
-            <T>Saved for this facility.</T>
+            <T>Saved for this hospital.</T>
           </p>
         </div>
       )}
@@ -1186,17 +1186,17 @@ function SidebarContent({
   );
 
   const activeCompany = currentCompany || companies?.[0];
-  const companyName = activeCompany?.companyName || "Hospital Facility";
+  const companyName = activeCompany?.companyName || "Hospital Hospital";
   const companyInitials = getInitials(companyName, "HF");
 
   const handleSwitchCompany = async (companyId: string) => {
     setIsWorkspaceOpen(false);
     try {
       await dispatch(switchFacility(companyId)).unwrap();
-      onShowToast(t("Switched facility"));
+      onShowToast(t("Switched hospital"));
       window.location.reload();
     } catch (e: any) {
-      onShowToast(typeof e === "string" ? e : t("Could not switch facility"));
+      onShowToast(typeof e === "string" ? e : t("Could not switch hospital"));
     }
   };
 
@@ -1213,7 +1213,7 @@ function SidebarContent({
     if (!hasFacility && !isSettings && !isCreateFacility && !isInvitations) {
       e.preventDefault();
       onShowToast(
-        `Please create a facility first to start using ${productName}.`,
+        `Please create a hospital first to start using ${productName}.`,
       );
       return;
     }
@@ -1585,12 +1585,12 @@ function SidebarContent({
               {!isCollapsed && (
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-medium truncate tracking-tight leading-tight text-[color:var(--sb-fg)]">
-                    {companyName === "Hospital Facility"
+                    {companyName === "Hospital Hospital"
                       ? t(companyName)
                       : companyName}
                   </p>
                   <p className="text-[10.5px] text-[color:var(--sb-muted)] truncate tracking-tight leading-tight">
-                    <T>EMR Facility</T>
+                    <T>EMR Hospital</T>
                   </p>
                 </div>
               )}
@@ -1650,7 +1650,7 @@ function SidebarContent({
                   })
                 ) : (
                   <div className="px-3 py-2 text-[color:var(--sb-muted)] text-[12px]">
-                    <T>No facilities yet</T>
+                    <T>No hospitals yet</T>
                   </div>
                 )}
 
@@ -1664,7 +1664,7 @@ function SidebarContent({
                     }}
                     className="w-full flex items-center gap-2 px-3 py-2 text-left opacity-60 hover:opacity-100 hover:bg-[var(--sb-hover)] transition-colors cursor-pointer text-[12px]"
                   >
-                    <Plus size={14} /> <T>New facility</T>
+                    <Plus size={14} /> <T>New hospital</T>
                   </button>
                 </div>
               </motion.div>
@@ -1689,7 +1689,7 @@ function SidebarContent({
           const showCategoryHeader = item.category && !isCollapsed;
           const active = isPathActive(item.href);
           const isFacilityWorkspaceGroup =
-            item.label.toLowerCase() === "facilities & companies";
+            item.label.toLowerCase() === "hospitals & companies";
           const isTelemedicineVirtual =
             item.label.toLowerCase() === "telemedicine & virtual";
           const isItemBeta = item.isBeta;
@@ -2305,7 +2305,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     activeColor?: string | null;
   }) => {
     if (!facilityId) {
-      showToast("Create a facility first to save brand colors.", false);
+      showToast("Create a hospital first to save brand colors.", false);
       return;
     }
     dispatch(patchFacilityTheme({ mode: modeName, ...patch }));
@@ -2319,7 +2319,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       .unwrap()
       .catch((e: unknown) => {
         showToast(
-          typeof e === "string" ? e : "Could not save facility colors",
+          typeof e === "string" ? e : "Could not save hospital colors",
           false,
         );
         dispatch(fetchCompanyTheme(facilityId));
@@ -2426,7 +2426,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 className="ml-2 px-3 py-1 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: primaryColor }}
               >
-                <T>Create Facility Now</T>
+                <T>Create Hospital Now</T>
               </Link>
             )}
           </motion.div>

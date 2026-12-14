@@ -134,7 +134,7 @@ function EditInner() {
       {!canManage ? (
         <div className="rounded-[28px] p-8 text-center space-y-2" style={{ backgroundColor: ui.card }}>
           <ShieldCheck className="mx-auto opacity-30" size={32} />
-          <p className="text-sm font-medium">Only facility administrators can edit compliance rules</p>
+          <p className="text-sm font-medium">Only hospital administrators can edit compliance rules</p>
         </div>
       ) : !id ? (
         <>

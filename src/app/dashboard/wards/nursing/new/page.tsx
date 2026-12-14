@@ -112,7 +112,7 @@ export default function NewNursingCarePlanPage() {
         className="mx-auto max-w-lg px-4 py-16 text-center"
         style={{ color: ui.text }}
       >
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }

@@ -144,8 +144,8 @@ const whyByType: WhyLinkItem[] = [
 
 const whyColumns: { label: string; items: WhyLinkItem[] }[] = [
   { label: "Why Us", items: whyUs },
-  { label: "Your Facility Size", items: whyBySize },
-  { label: "Your Facility Type", items: whyByType },
+  { label: "Your Hospital Size", items: whyBySize },
+  { label: "Your Hospital Type", items: whyByType },
 ];
 
 const Arrow = ({ className = "" }: { className?: string }) => (
@@ -603,7 +603,7 @@ export default function LandingPageNavbar({
                           <T>View Pricing</T>
                         </span>
                         <span className="text-xs text-white/90">
-                          <T>Find the right plan for your facility</T>
+                          <T>Find the right plan for your hospital</T>
                         </span>
                       </div>
                       <Arrow className="h-4 w-4 shrink-0 text-white transition-transform duration-200 group-hover:translate-x-1" />
@@ -966,7 +966,7 @@ export default function LandingPageNavbar({
               ))}
 
               <span className="mt-3 px-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/70">
-                <T>Your Facility Size</T>
+                <T>Your Hospital Size</T>
               </span>
               {whyBySize.map((item) => (
                 <Link
@@ -983,7 +983,7 @@ export default function LandingPageNavbar({
               ))}
 
               <span className="mt-3 px-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/70">
-                <T>Your Facility Type</T>
+                <T>Your Hospital Type</T>
               </span>
               {whyByType.map((item) => (
                 <Link

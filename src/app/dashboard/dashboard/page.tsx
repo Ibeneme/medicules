@@ -478,7 +478,7 @@ export default function DashboardHomePage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto mb-3 opacity-30" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }
@@ -697,7 +697,7 @@ export default function DashboardHomePage() {
   ];
 
   const headline = !o
-    ? "Loading the latest numbers for your facility…"
+    ? "Loading the latest numbers for your hospital…"
     : `${nf(o?.emergency?.activeNow)} active emergency cases and ${critical} ${
         critical === 1 ? "alert needs" : "alerts need"
       } attention.`;
@@ -822,7 +822,7 @@ export default function DashboardHomePage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
           <Card className="p-5 lg:col-span-2">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-medium">Facility pulse</h2>
+              <h2 className="text-base font-medium">Hospital pulse</h2>
               <Link
                 href="/dashboard/wards/beds"
                 className="text-xs underline"

@@ -54,7 +54,7 @@ test("quote: when the newest request fails, the old price is cleared (never leav
   assert.equal(s.error, "Some items cannot be billed");
 });
 
-test("switching facility wipes billing data (one hospital's money must never show for another)", () => {
+test("switching hospital wipes billing data (one hospital's money must never show for another)", () => {
   let s = run(init(),
     b.fetchBillingItems.fulfilled({ success: true, data: { items: [item("a")], total: 1, page: 1, limit: 25 } } as any, "x", { ...F }),
     b.fetchBillingSettings.fulfilled({ success: true, data: { acceptCashPayments: false, currency: "GHS" } } as any, "x", F),

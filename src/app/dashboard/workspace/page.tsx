@@ -584,10 +584,10 @@ export default function ActiveFacilityPage() {
       }
       await dispatch(fetchFacility(facilityId));
       await dispatch(fetchMyFacilities());
-      toast("Facility details updated");
+      toast("Hospital details updated");
       setIsEditingFacility(false);
     } catch (err: unknown) {
-      toast(typeof err === "string" ? err : "Failed to update facility", true);
+      toast(typeof err === "string" ? err : "Failed to update hospital", true);
     } finally {
       setEditBusy(false);
     }
@@ -600,9 +600,9 @@ export default function ActiveFacilityPage() {
       await dispatch(leaveFacility(facilityId)).unwrap();
       await dispatch(fetchMyFacilities());
       setLeaveModalOpen(false);
-      toast("You left the facility");
+      toast("You left the hospital");
     } catch (err: unknown) {
-      toast(typeof err === "string" ? err : "Could not leave facility", true);
+      toast(typeof err === "string" ? err : "Could not leave hospital", true);
     } finally {
       setLeaveBusy(false);
     }
@@ -683,10 +683,10 @@ export default function ActiveFacilityPage() {
             <Building2 className="h-8 w-8" />
           </div>
           <h1 className="text-xl font-bold tracking-tight">
-            No active facility
+            No active hospital
           </h1>
           <p className="mt-2 text-sm opacity-60 max-w-xs">
-            Create a facility or accept an invitation to get started.
+            Create a hospital or accept an invitation to get started.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
@@ -694,7 +694,7 @@ export default function ActiveFacilityPage() {
               className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
               style={{ backgroundColor: colors.primary }}
             >
-              <Building2 className="h-4 w-4" /> Create facility
+              <Building2 className="h-4 w-4" /> Create hospital
             </Link>
             <Link
               href="/dashboard/workspace/invitations"
@@ -713,7 +713,7 @@ export default function ActiveFacilityPage() {
     );
   }
 
-  const name = current?.name || activeFacility?.name || "Facility";
+  const name = current?.name || activeFacility?.name || "Hospital";
   const logo = current?.logo || activeFacility?.logo;
   const description = current?.description || activeFacility?.description;
   const banner = error || message || localMsg;
@@ -766,9 +766,9 @@ export default function ActiveFacilityPage() {
 
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">Active Facility</h1>
+          <h1 className="text-xl font-bold tracking-tight">Active Hospital</h1>
           <p className="text-sm opacity-60">
-            Profile, members, and roles for your health facility.
+            Profile, members, and roles for your health hospital.
           </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -783,7 +783,7 @@ export default function ActiveFacilityPage() {
               }}
             >
               <Edit2 className="h-3.5 w-3.5 opacity-60" />
-              <span>{isEditingFacility ? "Cancel" : "Edit facility"}</span>
+              <span>{isEditingFacility ? "Cancel" : "Edit hospital"}</span>
             </button>
           )}
           <button
@@ -924,7 +924,7 @@ export default function ActiveFacilityPage() {
             backgroundColor: colors.shadeBg,
           }}
         >
-          <h3 className="text-base font-bold">Edit facility profile</h3>
+          <h3 className="text-base font-bold">Edit hospital profile</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="mb-1.5 block text-xs font-semibold opacity-60">
@@ -952,19 +952,19 @@ export default function ActiveFacilityPage() {
                 }));
                 if (val !== "other") setCustomFacilityType("");
               }}
-              placeholder="Select facility type..."
+              placeholder="Select hospital type..."
               isDark={isDark}
               colors={colors}
             />
             {editForm.facilityType === "other" && (
               <div className="md:col-span-2">
                 <label className="mb-1.5 block text-xs font-semibold opacity-60">
-                  Custom Facility Type *
+                  Custom Hospital Type *
                 </label>
                 <input
                   required
                   value={customFacilityType}
-                  placeholder="Enter custom facility type"
+                  placeholder="Enter custom hospital type"
                   onChange={(e) => setCustomFacilityType(e.target.value)}
                   className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none ${borderCls}`}
                   style={inputStyle}
@@ -1060,7 +1060,7 @@ export default function ActiveFacilityPage() {
             </div>
             <div className="md:col-span-2">
               <label className="mb-1.5 block text-xs font-semibold opacity-60">
-                Facility Logo (Max 10MB)
+                Hospital Logo (Max 10MB)
               </label>
               <div className="flex items-center gap-4">
                 {logoPreview ? (
@@ -1119,7 +1119,7 @@ export default function ActiveFacilityPage() {
               </label>
               <textarea
                 value={editForm.description}
-                placeholder="Briefly describe your healthcare facility..."
+                placeholder="Briefly describe your healthcare hospital..."
                 onChange={(e) =>
                   setEditForm((f) => ({ ...f, description: e.target.value }))
                 }
@@ -1630,7 +1630,7 @@ export default function ActiveFacilityPage() {
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-5 w-5 text-red-500" />
               <div>
-                <h3 className="text-base font-bold">Leave facility?</h3>
+                <h3 className="text-base font-bold">Leave hospital?</h3>
                 <p className="text-xs opacity-60 mt-0.5">
                   {isOnlyMember
                     ? "You may be the only member. Confirm you want to leave."
@@ -1719,7 +1719,7 @@ export default function ActiveFacilityPage() {
                       String(selectedMember.id) ===
                         String(resolvedOwnerId))) && (
                     <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-500">
-                      <Crown className="h-3 w-3" /> Facility owner
+                      <Crown className="h-3 w-3" /> Hospital owner
                     </span>
                   )}
                 </div>
@@ -1868,7 +1868,7 @@ export default function ActiveFacilityPage() {
                         isDark ? "border-red-500/30" : "border-red-600/20"
                       }`}
                     >
-                      <UserMinus className="h-4 w-4" /> Remove from facility
+                      <UserMinus className="h-4 w-4" /> Remove from hospital
                     </button>
                   </Can>
                 )}

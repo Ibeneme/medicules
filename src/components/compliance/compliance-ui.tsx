@@ -90,7 +90,7 @@ export const STATUS_OPTIONS = [
 ];
 
 export const MODULE_OPTIONS = [
-  opt<ComplianceModule>("all", "Whole facility"),
+  opt<ComplianceModule>("all", "Whole hospital"),
   opt<ComplianceModule>("patients", "Patients"),
   opt<ComplianceModule>("wards", "Wards"),
   opt<ComplianceModule>("appointments", "Appointments"),

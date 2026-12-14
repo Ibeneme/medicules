@@ -218,7 +218,7 @@ export default function RegisterPatientPage() {
         style={{ color: colors.text }}
       >
         <Building2 className="mx-auto opacity-30 mb-3" size={32} />
-        <p className="font-bold">Select a facility first</p>
+        <p className="font-bold">Select a hospital first</p>
       </div>
     );
   }
@@ -341,7 +341,7 @@ export default function RegisterPatientPage() {
             <Section
               icon={Phone}
               title="Contact"
-              hint="How the facility can reach the patient"
+              hint="How the hospital can reach the patient"
               ui={ui}
             >
               <div>
@@ -509,7 +509,7 @@ export default function RegisterPatientPage() {
               </div>
               <p className="text-sm leading-relaxed opacity-75">
                 {form.firstName.trim()} {form.lastName.trim()} will be added to
-                this facility and given a new MRN.
+                this hospital and given a new MRN.
               </p>
             </div>
             <div className="flex justify-end gap-2">

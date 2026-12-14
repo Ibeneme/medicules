@@ -298,7 +298,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
       preAuthRequired?: boolean;
       notes?: string;
     }) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(createImagingRequest({ facilityId, payload }));
     },
     [dispatch, facilityId]
@@ -306,7 +306,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const updateStatus = useCallback(
     (requestId: string, nextStatus: RequestStatus, reason?: string) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         updateImagingRequestStatus({
           facilityId,
@@ -321,7 +321,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const addNote = useCallback(
     (requestId: string, text: string) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(addImagingRequestNote({ facilityId, requestId, text }));
     },
     [dispatch, facilityId]
@@ -329,7 +329,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const updateResult = useCallback(
     (requestId: string, finalResult: string) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         updateRequestResult({ facilityId, requestId, finalResult })
       );
@@ -347,7 +347,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         scheduledAt?: string;
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         assignTechnologistAndRoom({ facilityId, requestId, payload })
       );
@@ -357,7 +357,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const markArrived = useCallback(
     (requestId: string) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(logPatientArrival({ facilityId, requestId }));
     },
     [dispatch, facilityId]
@@ -365,7 +365,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const markPrepared = useCallback(
     (requestId: string, instructions?: string) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(logPreparation({ facilityId, requestId, instructions }));
     },
     [dispatch, facilityId]
@@ -385,7 +385,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         contrastType?: ContrastType;
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         submitContrastScreening({ facilityId, requestId, payload })
       );
@@ -403,7 +403,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         allergies?: ContrastAllergy[];
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         updateContrastInfoThunk({ facilityId, requestId, payload })
       );
@@ -421,7 +421,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         notes?: string;
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         updatePreAuthorization({ facilityId, requestId, payload })
       );
@@ -441,7 +441,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         removeKeys?: string[];
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(
         uploadStudyInstances({ facilityId, requestId, files, meta })
       );
@@ -462,7 +462,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
         status?: ReportStatus;
       }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(saveImagingReport({ facilityId, requestId, payload }));
     },
     [dispatch, facilityId]
@@ -470,7 +470,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const signReport = useCallback(
     (reportId: string, makeFinal?: boolean) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(signImagingReport({ facilityId, reportId, makeFinal }));
     },
     [dispatch, facilityId]
@@ -481,7 +481,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
       reportId: string,
       payload: { findings?: string; impression?: string; reason: string }
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(amendImagingReport({ facilityId, reportId, payload }));
     },
     [dispatch, facilityId]
@@ -489,7 +489,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
 
   const addCatalogItem = useCallback(
     (payload: Parameters<typeof createCatalogItem>[0]["payload"]) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(createCatalogItem({ facilityId, payload }));
     },
     [dispatch, facilityId]
@@ -500,7 +500,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
       catalogId: string,
       payload: Partial<Parameters<typeof createCatalogItem>[0]["payload"]>
     ) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(updateCatalogItem({ facilityId, catalogId, payload }));
     },
     [dispatch, facilityId]
@@ -513,7 +513,7 @@ export function useRadiology(options: UseRadiologyOptions = {}) {
       modality: Modality;
       location?: string;
     }) => {
-      if (!facilityId) return Promise.reject(new Error("No facility selected"));
+      if (!facilityId) return Promise.reject(new Error("No hospital selected"));
       return dispatch(createModalityRoom({ facilityId, payload }));
     },
     [dispatch, facilityId]
