@@ -2290,6 +2290,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const waitingForFacility =
     !!accessToken && !activeFacilityId && !facilitiesInitialized;
   const hasFacility = facilityList.length > 0 || !!activeFacilityId;
+  const accessStatus = useAppSelector((state: any) => state.access?.status as string | undefined);
 
   const showToast = (msg: string, withCreate = true) => {
     setToastMessage(msg);
@@ -2393,6 +2394,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       }
     });
   };
+
+  // still loading the hospital list or this user's permissions: one full-screen loader,
+  // never a half-built sidebar (it would only show the few menu items that need no permission)
+  if (accessToken && (!facilitiesInitialized || (hasFacility && (accessStatus === "idle" || accessStatus === "loading")))) {
+    return (
+      <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: colors.shadeBgSecond }}>
+        <AccessProvider />{/* keeps loading this user's permissions while we wait */}
+        <MedbrainersLoader showText={false} size={80} />
+      </div>
+    );
+  }
 
   // no facility yet: nothing but the "set up your facility" screen (no sidebar, no menus)
   if (accessToken && facilitiesInitialized && !hasFacility) {
