@@ -58,7 +58,7 @@ export default function Hero() {
         </motion.div>
 
         {/* giant brand word */}
-        <motion.div style={still ? undefined : { y: wordY }} className="pointer-events-none absolute inset-x-0 top-2 select-none overflow-hidden sm:top-4">
+        <motion.div style={still ? undefined : { y: wordY }} className="pointer-events-none absolute inset-x-0 top-6 select-none overflow-hidden sm:top-16 md:top-[216px]">
           <motion.p
             aria-hidden
             initial={still ? false : { y: "60%", opacity: 0 }}
