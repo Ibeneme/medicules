@@ -35,7 +35,7 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="w-full bg-black px-3 pb-3 pt-20 sm:px-4 sm:pt-24">
-      <div className="relative isolate h-[calc(100svh-6rem)] min-h-[620px] w-full overflow-hidden rounded-[28px] text-white sm:rounded-[36px]">
+      <div className="relative isolate h-[150vh] min-h-[900px] w-full overflow-hidden rounded-[28px] text-white sm:rounded-[36px]">
         {/* photo */}
         <motion.div
           className="absolute inset-0 -z-10"

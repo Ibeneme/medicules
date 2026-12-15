@@ -13,7 +13,7 @@ import { productName } from "@/constants/site";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- Edit these ---------- */
-const IMAGE_SRC = "https://images.unsplash.com/photo-1769072610024-5b8a50f05c73?w=2400&q=80";
+const IMAGE_SRC = "/assets/landing-page-images/home/vision-folder.jpg";
 
 // Placeholder numbers: replace with your real figures.
 const stats: {
@@ -235,7 +235,7 @@ export default function MedBrainersIntro() {
         {/* Image */}
         <div
           ref={imageWrapRef}
-          className="relative mt-12 aspect-[16/9] w-full overflow-hidden rounded-[28px] bg-neutral-100 md:mt-16 md:aspect-[16/7]"
+          className="relative mt-12 aspect-[16/9] w-full overflow-hidden rounded-[28px] bg-black md:mt-16 md:aspect-[16/7]"
         >
           <div
             ref={imageRef}
