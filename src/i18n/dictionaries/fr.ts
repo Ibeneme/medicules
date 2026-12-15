@@ -3,12 +3,20 @@ import { productName } from "@/constants/site";
 import frExtra from "./fr.extra";
 import frBilling from "./fr.billing";
 import frDashboard from "./fr.dashboard";
+import frAtomsLandlordShop from "./fr.atoms-landlord-shop";
+import frComponents from "./fr.components";
+import frDashboardPart1 from "./fr.dashboard.part1";
+import frDashboardPart2 from "./fr.dashboard.part2";
 
 /**
 * French (fr). Keys are the exact English text used in the site; values are the French.
 * A missing key simply falls back to English. Keep this file as the template for new languages.
 */
 const fr: Dictionary = {
+  ...frDashboardPart1,
+  ...frDashboardPart2,
+  ...frComponents,
+  ...frAtomsLandlordShop,
   ...frDashboard,
   ...frExtra,
   ...frBilling,
