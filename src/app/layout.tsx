@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Bricolage_Grotesque, Stack_Sans_Text } from "next/font/google";
 import "./globals.css";
 import { PRIMARY_CSS_VARS } from "@/constants/colors";
 import { defaultSiteMetadata } from "@/i18n/seo";
@@ -14,9 +15,13 @@ const lufga = localFont({
     { path: "../../public/fonts/LufgaBold.ttf", weight: "700", style: "normal" },
     { path: "../../public/fonts/LufgaExtraBold.ttf", weight: "800", style: "normal" },
   ],
-  variable: "--font-lufga",
+  variable: "--font-lufga-file",
   display: "swap",
 });
+
+// Font test: Bricolage Grotesque for headings, Stack Sans Text (then the uiFont stack) for everything else. Lufga kept for an easy switch back.
+const heading = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-heading-file", display: "swap" });
+const bodyFont = Stack_Sans_Text({ subsets: ["latin"], variable: "--font-body-file", display: "swap" });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -42,7 +47,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       style={PRIMARY_CSS_VARS}
-      className={`${lufga.variable} h-full antialiased font-lufga`}
+      className={`${lufga.variable} ${heading.variable} ${bodyFont.variable} h-full antialiased font-lufga`}
     >
       <body className="min-h-full flex flex-col font-lufga">{children}</body>
     </html>
