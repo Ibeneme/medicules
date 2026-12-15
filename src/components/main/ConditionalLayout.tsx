@@ -4,6 +4,7 @@ import React, { createContext, useContext } from "react";
 import { usePathname } from "next/navigation";
 import LandingPageNavbar from "@/components/main/navbar";
 import LandingPageFooter from "@/components/main/footer";
+import CookieConsentBanner from "@/components/main/CookieConsentBanner";
 
 /**
  * Set to true once a ConditionalLayout is mounted. If another one is nested
@@ -47,6 +48,7 @@ export default function ConditionalLayout({
       {!hideMarketingChrome && <LandingPageNavbar />}
       {children}
       {!hideMarketingChrome && <LandingPageFooter />}
+      <CookieConsentBanner />
     </LayoutMountedContext.Provider>
   );
 }

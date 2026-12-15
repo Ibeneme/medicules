@@ -2,9 +2,9 @@ import React from "react";
 import { EMAILS } from "@/constants/site";
 import type { LegalBlock, LegalDoc } from "@/content/legal/types";
 
-/** Turns **bold**, *italic* and {email} into React nodes. */
+/** Turns **bold**, *italic*, `code`, and {email} into React nodes. */
 function renderInline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\{email\})/g).filter(Boolean);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\{email\})/g).filter(Boolean);
   return parts.map((part, i) => {
     if (part === "{email}") {
       return (
@@ -15,6 +15,16 @@ function renderInline(text: string): React.ReactNode[] {
         >
           {EMAILS.support}
         </a>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={i}
+          className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.85em] text-white/90"
+        >
+          {part.slice(1, -1)}
+        </code>
       );
     }
     if (part.startsWith("**") && part.endsWith("**")) {
@@ -46,7 +56,13 @@ function Block({ block }: { block: LegalBlock }) {
   );
 }
 
-export default function LegalDocument({ doc }: { doc: LegalDoc }) {
+export default function LegalDocument({
+  doc,
+  footerAction,
+}: {
+  doc: LegalDoc;
+  footerAction?: React.ReactNode;
+}) {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 sm:px-6 pb-24 pt-32 md:pt-40 text-white">
       <div className="space-y-12 text-white/80 font-light leading-relaxed">
@@ -63,6 +79,8 @@ export default function LegalDocument({ doc }: { doc: LegalDoc }) {
             ))}
           </section>
         ))}
+
+        {footerAction && <div className="pt-2">{footerAction}</div>}
       </div>
     </main>
   );

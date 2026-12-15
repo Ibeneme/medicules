@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import Link from "@/i18n/link";
 import Image from "next/image";
 import LanguageSwitcher from "@/i18n/language-switcher";
+import { openCookieSettings } from "@/utils/cookies";
 import { SITE, productName } from "@/constants/site";
 import { T } from "@/i18n/provider";
 import MedbrainersLoader from "../atoms/loaders/Medbrainersloader";
@@ -246,6 +247,13 @@ export default function LandingPageFooter() {
               >
                 <T>Cookies</T>
               </Link>
+              <button
+                type="button"
+                onClick={() => openCookieSettings()}
+                className="cursor-pointer transition-colors duration-200 hover:text-white"
+              >
+                <T>Cookie settings</T>
+              </button>
             </div>
           </div>
         </div>

@@ -2,26 +2,36 @@ import type { LegalTranslations } from "./types";
 
 export const privacy: LegalTranslations = {
   en: {
-    metaTitle: "Product Privacy Statement",
+    metaTitle: "Privacy Policy",
     metaDescription:
-      "How Medicules collects, uses, shares and protects personal data processed on behalf of hospitals, clinics and other healthcare providers.",
-    title: "Product Privacy Statement",
-    updated: "Effective Date: October 20, 2026",
+      "How Medicules collects, uses, shares, and protects personal and health data across our EMR platform, telemedicine, AI clinical tools, Pay Point billing, and Medicules Shop.",
+    title: "Privacy Policy",
+    updated: "Last Updated: December 15, 2026",
     sections: [
       {
         h: "1. Introduction & Scope",
         blocks: [
           {
-            p: "Welcome to **Medicules** (“Medicules,” “we,” “us,” or “our”). We provide a cloud-based electronic medical records (EMR) and healthcare management platform that helps hospitals, clinics, pharmacies, laboratories, and other healthcare providers (“Client,” “you,” or “your”) manage patient records, billing, HMO and insurance claims, laboratory and pharmacy workflows, ward management, and related operations for their patients (“Patients”).",
+            p: "Welcome to **Medicules** (“Medicules,” “we,” “us,” or “our”), operated by **Medicules Technologies, Limited.** We provide a cloud-based electronic medical records (EMR) and healthcare operations platform for hospitals, clinics, pharmacies, laboratories, radiology centres, dental practices, and multi-branch healthcare groups (“Clients”).",
           },
           {
-            p: "This Product Privacy Statement explains how we collect, use, disclose, and otherwise process Personal Data on behalf of our Clients in connection with their use of our products and services (collectively, the “Services”).",
+            p: "This Privacy Policy explains how we collect, use, store, share, and protect Personal Data across all Medicules products and websites (collectively, the “Services”), including:",
           },
           {
-            p: "When we process Personal Data under the direction of our Clients, we act as a **data processor** under the Nigeria Data Protection Act 2023 (“NDPA”) and, where applicable, the GDPR. Our Clients are the **data controllers** and decide why and how Patient data is used. For the limited account and usage data we collect about Client Users ourselves, we act as a data controller. This Statement does *not* apply to data we collect on our own marketing website, which is covered by a separate Privacy Policy.",
+            ul: [
+              "Our public marketing website (`medicules.com`), demo requests, and bilingual (English and French) portals",
+              "The Medicules EMR & hospital management dashboard (patients, front desk, triage, vitals, consultations, clinical notes, ICD-11 diagnoses, laboratory, radiology/DICOM, pharmacy, wards/beds, maternity/ANC/NICU, surgical theatre, emergency/ambulance, staff, and compliance)",
+              "Telemedicine video and audio consultations and patient join links",
+              "AI-assisted clinical decision-support tools (diagnosis helper, medication interaction check, health risk scoring, and medical record summaries)",
+              "Pay Point billing, invoicing, public payment links, and optional HMO/insurance workflows",
+              "Medicules Shop (`shop.medicules.com`), our online pharmacy storefront platform, order tracking, patient-ID checkout, and live pharmacist chat",
+            ],
           },
           {
-            p: "Patients seeking access, correction, or deletion of their health records should contact the healthcare provider (the Client) that holds their records directly.",
+            p: "When we process Patient Data on behalf of a healthcare provider using Medicules, we act as a **data processor** under the **Nigeria Data Protection Act 2023 (“NDPA”)** and, where applicable, the **EU/UK GDPR**. The healthcare provider (our Client) is the **data controller** and determines why and how Patient Data is processed. For website visitors, demo requests, account administration, billing, support tickets, and platform security logs, Medicules acts as a **data controller**.",
+          },
+          {
+            p: "Patients seeking access to, correction of, or deletion of their medical records should contact the hospital, clinic, or pharmacy (the Client) that holds their records directly.",
           },
         ],
       },
@@ -29,160 +39,160 @@ export const privacy: LegalTranslations = {
         h: "2. Personal Data We Collect or Receive",
         blocks: [
           {
-            p: "We receive or collect Personal Data that is stored in or transmitted through the Services by or on behalf of our Clients. This may include:",
+            p: "Depending on how you interact with the Services, we collect or process the following categories of data:",
           },
           {
             ul: [
-              "**Patient Data** — identity and contact details (name, date of birth, gender, phone, email, address, next of kin), medical and health records (visit notes, diagnoses, prescriptions, laboratory requests and results, ward and admission records), billing and payment records, and HMO, insurance, or family plan information. Much of this is **sensitive personal data (health data)** under the NDPA.",
-              "**Client User Data** — name, email address, phone number, role and department, professional details (such as licence number where a Client provides it), account credentials, device information (browser, OS, IP address, device ID), and usage data (pages viewed, feature interactions, timestamps, audit logs).",
-              "**Integration Data** — information exchanged through payment gateways, messaging services, laboratory equipment, HMO systems, or other third-party integrations that a Client enables via APIs, webhooks, or workflows.",
+              "**Patient & Clinical Data (Sensitive Health Data):** Identity and contact details (name, Patient Card No. / MRN, date of birth, gender, phone, email, address, next of kin, family group), clinical records (triage, vitals, allergies, SOAP notes, ICD-11 diagnoses, procedures, attachments), laboratory requests and results, radiology orders and DICOM imaging studies, e-prescriptions and dispensing history, ward admissions/discharges, maternity/ANC/NICU records, surgical theatre logs, emergency/ambulance records, billing/invoices, and HMO/insurance cover details.",
+              "**Client Staff & Account Data:** Name, work email, phone number, role, department, professional licence/credentials, hashed passwords, optional module PINs, facility memberships, device/browser details, IP address, login history, and role/access audit logs.",
+              "**Medicules Shop Customer Data:** Name, phone number, optional email, delivery address, order items, prescription flags, optional Patient ID + phone verification (to link an order to an existing clinic record), rider dispatch details, and messages sent through the pharmacist live chat.",
+              "**Telemedicine Media & Session Data:** Temporary audio/video streams transmitted during live virtual consultations (via browser camera and microphone permissions), session timestamps, and clinician-authored session notes.",
+              "**Website, Demo & Support Data:** Contact details and hospital information submitted via demo request forms, support chat widgets, or feedback/complaint forms.",
+              "**Payment & Subscription Data:** Subscription plan, billing history, AI-credit balances, and payment references. Card numbers and bank credentials are processed directly by **Paystack** — Medicules does not store raw payment card numbers or CVVs.",
             ],
-          },
-          {
-            p: "We also collect limited technical and usage data automatically via cookies, log files, and similar technologies necessary for the operation and security of the Services.",
           },
         ],
       },
       {
         h: "3. How We Use Personal Data",
         blocks: [
-          {
-            p: "We process Personal Data only on the instructions of our Clients and in accordance with our agreements, for the following purposes:",
-          },
+          { p: "We process Personal Data strictly for legitimate, specified purposes:" },
           {
             ul: [
-              "Providing, operating, securing, and improving the Services",
-              "Enabling authorized Client Users to access and use the platform, including billing, claims, laboratory, pharmacy, and ward tools",
-              "Responding to support requests, inquiries, and complaints",
-              "Maintaining security, keeping audit trails, preventing fraud, and complying with applicable law",
-              "Generating aggregated or de-identified insights to improve the product (never in a way that identifies individuals)",
+              "Operating, maintaining, and securing the EMR platform, clinical modules, Pay Point billing, telemedicine rooms, and Medicules Shop storefronts",
+              "Authenticating staff logins, enforcing role-based permissions and module PINs, and maintaining tamper-evident clinical and financial audit trails",
+              "Generating clinician-requested AI summaries, interaction checks, risk scores, or diagnostic aids using metered AI credits",
+              "Processing pharmacy storefront orders, verifying returning-patient IDs, sending order confirmations, and enabling live pharmacist chat",
+              "Processing subscriptions, AI-credit top-ups, and hospital/pharmacy payments via Paystack",
+              "Responding to demo inquiries, support tickets, and platform announcements",
+              "Detecting fraud, preventing abuse, complying with legal obligations, and producing strictly de-identified, aggregated metrics to improve reliability",
             ],
           },
           {
-            p: "We do **not** use identifiable Patient data for advertising or marketing, and we do not use it to train AI models unless a Client has expressly instructed us to in writing.",
+            p: "We do **not** sell Personal Data, we do **not** use Patient Data for advertising or marketing, and we do **not** use identifiable Patient Data to train third-party AI foundation models.",
           },
         ],
       },
       {
-        h: "4. How We Share Personal Data",
+        h: "4. AI Clinical Tools & Automated Assistance",
         blocks: [
-          { p: "We share Personal Data only in the following limited circumstances:" },
+          {
+            p: "When an authorized clinician invokes an AI feature (such as Medical Record Summary, AI Diagnosis Helper, Medication Safety Check, or Health Risk Predictor), only the clinical context required for that request is processed to return the response inside the Client’s workspace.",
+          },
+          {
+            p: "AI outputs are **clinical decision-support aids only** and never make autonomous medical decisions. We require our AI infrastructure sub-processors to treat data confidentially and not retain or train models on Patient Data.",
+          },
+        ],
+      },
+      {
+        h: "5. How We Share Personal Data",
+        blocks: [
+          { p: "We share Personal Data only where necessary to deliver the Services or comply with law:" },
           {
             ul: [
-              "With the Client and its authorized Client Users (to the extent the data relates to their Patients or account)",
-              "With carefully selected sub-processors that help us host, operate, secure, and improve the Services, such as cloud hosting and payment providers (a current list is available upon request)",
-              "With HMOs, insurers, payment gateways, and other third parties that a Client chooses to connect to the Services",
-              "When required by law, regulation, or court order, or when we believe disclosure is necessary to protect rights or safety or to investigate fraud or illegal activity",
+              "**With the Client & Authorized Staff:** Within the boundaries of the hospital’s role-based access and module security controls.",
+              "**With Independent Pharmacies on Medicules Shop:** When you place an order or chat on a pharmacy’s storefront (`shop.medicules.com/<store>`), your order and chat details go to that licensed pharmacy to verify prescriptions, dispense medicines, and arrange pickup or delivery.",
+              "**With Infrastructure & Payment Sub-Processors:** Vetted cloud hosting, database, real-time messaging, email delivery, AI inference, and payment providers (including **Paystack**), bound by confidentiality and data-protection obligations.",
+              "**With Client-Connected Third Parties:** HMOs, insurers, delivery partners, or laboratory/imaging systems enabled by the Client.",
+              "**Legal & Safety Disclosures:** Where required by Nigerian law, court order, regulatory authority (including the NDPC), or to prevent imminent harm or fraud.",
             ],
           },
-          { p: "We do **not sell** Personal Data." },
         ],
       },
       {
-        h: "5. How We Secure Personal Data",
+        h: "6. Security & Breach Notification",
         blocks: [
           {
-            p: "We implement appropriate technical and organizational measures to protect health data, including encryption in transit, role-based access controls, audit logging, and ongoing monitoring. No system is completely secure, but we work to reduce risk and to improve our safeguards as the Services evolve.",
+            p: "We protect health and account data using TLS encryption in transit, encrypted storage, strict tenant isolation between hospitals, role-based access controls, optional per-module PIN/password locks, security headers (CSP), and immutable login/access/billing audit logs.",
           },
           {
-            p: "If we become aware of a personal data breach affecting data we process for a Client, we will notify that Client without undue delay so it can meet its own obligations, including any notification to the Nigeria Data Protection Commission (“NDPC”) and affected individuals.",
-          },
-          {
-            p: "Clients remain responsible for protecting their own account credentials, for assigning access to staff on a need-to-know basis, and for securing any devices or third-party applications connected to the Services.",
+            p: "If we become aware of a personal data breach affecting data we process for a Client, we will notify the affected Client without undue delay so they can fulfil their legal obligations, including notifications to the **Nigeria Data Protection Commission (NDPC)** and affected individuals.",
           },
         ],
       },
       {
-        h: "6. Cross-Border Data Transfers",
+        h: "7. Cross-Border Data Transfers",
         blocks: [
           {
-            p: "Our hosting and infrastructure providers may store or process data in countries outside Nigeria. Where Personal Data is transferred outside Nigeria, we take steps to ensure it remains protected, in line with the NDPA and guidance from the NDPC, for example by using providers with adequate protections and appropriate contractual safeguards.",
+            p: "Our cloud hosting and infrastructure sub-processors may process data in secure data centres outside Nigeria. Whenever Personal Data is transferred internationally, we apply safeguards aligned with the NDPA and NDPC guidelines (and GDPR where applicable), including contractual data-protection clauses and encryption.",
           },
         ],
       },
       {
-        h: "7. Data Retention",
+        h: "8. Data Retention & Account Lifecycle",
         blocks: [
           {
-            p: "We retain Personal Data processed on behalf of Clients for as long as our contractual relationship remains active. Healthcare providers are often required by law and professional rules to keep patient records for set periods, so Clients are responsible for deciding how long Patient records are kept. After termination, and following the export window described in our Terms of Service, we delete Patient data within **ninety (90) days**, unless a longer period is required by law or requested by the Client in writing.",
+            p: "We retain Patient Data for as long as a Client’s subscription remains active. Healthcare providers are legally responsible for statutory medical-record retention periods and can export their data at any time via **Data Management**.",
           },
           {
-            p: "Authorized Client Users can delete or archive records in the platform where the Client’s own legal obligations allow. Where we are asked to delete data, we will do so promptly and in any case within 90 days of the request.",
-          },
-          {
-            p: "Limited account, billing, and log data may be retained longer where necessary for legal, accounting, audit, or security purposes, and will continue to be treated in accordance with this Statement.",
+            p: "If a subscription expires or goes unpaid, the account enters a limited **read-only window** (14 days after expiry of a paid subscription, or 3 days if never paid) before being locked. Following termination and the export window, Patient Data is permanently deleted within **ninety (90) days**, unless a longer period is required by law or agreed in writing. Limited billing, security, and audit records may be retained longer for legal and accounting compliance.",
           },
         ],
       },
       {
-        h: "8. Data Subject Rights",
+        h: "9. Your Data Protection Rights",
         blocks: [
           {
-            p: "Under the NDPA, individuals have rights over their Personal Data, including rights of access, correction, deletion (where applicable), restriction, objection, and data portability. Clients are the data controllers and are responsible for responding to requests from their Patients. If we receive a request directly, we will direct the individual to the relevant Client and will assist the Client in fulfilling the request as required under our agreements and applicable law.",
+            p: "Under the NDPA (and GDPR where applicable), individuals have rights to access, rectify, erase, restrict, or object to processing of their Personal Data, to data portability, to withdraw consent (including cookie preferences), and to lodge a complaint with the **Nigeria Data Protection Commission (NDPC)** or another competent supervisory authority.",
           },
           {
-            p: "Individuals who believe their data has been mishandled may also lodge a complaint with the NDPC.",
+            p: "If you are a Patient of a hospital or pharmacy using Medicules, please direct your request to that healthcare provider first; we will assist them promptly. For requests where Medicules is the data controller (website, demo, account, or cookie inquiries), contact us at {email}.",
           },
         ],
       },
       {
-        h: "9. Children’s Data",
+        h: "10. Children’s Privacy",
         blocks: [
           {
-            p: "Healthcare providers routinely record data about children. That data is entered by the Client, usually with the consent of a parent or guardian, and is handled under the same protections as all other health data. Children do not create or manage Medicules accounts themselves.",
+            p: "Our Services are intended for healthcare professionals and adults (18+). Pediatric patient records may be entered and managed inside the EMR strictly by licensed healthcare providers with appropriate parental or guardian consent under applicable medical and data-protection law.",
           },
         ],
       },
       {
-        h: "10. Do Not Track",
+        h: "11. Changes to This Policy & Contact",
         blocks: [
           {
-            p: "Because certain tracking of Client User activity is necessary for the proper functioning, audit, and security of the Services, we currently do not respond to “Do Not Track” browser signals.",
+            p: "We may update this Privacy Policy as our platform and applicable laws evolve. Material changes will be reflected by updating the date above and, where appropriate, via in-app notice or email.",
           },
-        ],
-      },
-      {
-        h: "11. Changes to This Statement",
-        blocks: [
           {
-            p: "If we make material changes, we will notify Clients in a manner we reasonably believe will reach them (email, in-app notice, or announcement on this page).",
+            p: "Questions or privacy requests? Email our Data Protection team at {email}.",
           },
-        ],
-      },
-      {
-        h: "12. Contact Us",
-        blocks: [
-          {
-            p: "If you are a Client and have questions about this Product Privacy Statement, please contact us at:",
-          },
-          { email: true },
-          { note: "For alternative formats or accessibility needs, reach out to the same address." },
         ],
       },
     ],
   },
 
   fr: {
-    metaTitle: "Déclaration de confidentialité du produit",
+    metaTitle: "Politique de confidentialité",
     metaDescription:
-      "Comment Medicules collecte, utilise, partage et protège les données personnelles traitées pour le compte d'hôpitaux, de cliniques et d'autres prestataires de santé.",
-    title: "Déclaration de confidentialité du produit",
-    updated: "Date d'entrée en vigueur : 20 octobre 2026",
+      "Comment Medicules collecte, utilise, partage et protège les données personnelles et de santé sur sa plateforme DME, la télémédecine, les outils IA, le point de paiement et Medicules Shop.",
+    title: "Politique de confidentialité",
+    updated: "Dernière mise à jour : 15 décembre 2026",
     sections: [
       {
         h: "1. Introduction et champ d'application",
         blocks: [
           {
-            p: "Bienvenue chez **Medicules** (« Medicules », « nous » ou « notre »). Nous proposons une plateforme cloud de dossiers médicaux électroniques (DME) et de gestion de la santé qui aide les hôpitaux, cliniques, pharmacies, laboratoires et autres prestataires de santé (le « Client » ou « vous ») à gérer les dossiers des patients, la facturation, les demandes de remboursement auprès des HMO et des assureurs, les flux de travail des laboratoires et des pharmacies, la gestion des services d'hospitalisation et les opérations connexes pour leurs patients (les « Patients »).",
+            p: "Bienvenue sur **Medicules** (« Medicules », « nous », « notre »), exploité par **Medicules Technologies, Limited.** Nous fournissons une plateforme cloud de dossiers médicaux électroniques (DME) et de gestion hospitalière destinée aux hôpitaux, cliniques, pharmacies, laboratoires, centres de radiologie, cabinets dentaires et groupes de santé multi-sites (« Clients »).",
           },
           {
-            p: "La présente Déclaration de confidentialité du produit explique comment nous collectons, utilisons, divulguons et traitons par ailleurs les Données personnelles pour le compte de nos Clients dans le cadre de leur utilisation de nos produits et services (collectivement, les « Services »).",
+            p: "La présente Politique de confidentialité explique comment nous collectons, utilisons, stockons, partageons et protégeons les Données personnelles sur l'ensemble des produits et sites Medicules (les « Services »), notamment :",
           },
           {
-            p: "Lorsque nous traitons des Données personnelles selon les instructions de nos Clients, nous agissons en tant que **sous-traitant** au sens de la loi nigériane de 2023 sur la protection des données (Nigeria Data Protection Act 2023, la « NDPA ») et, le cas échéant, du RGPD. Nos Clients sont les **responsables du traitement** et décident des finalités et des moyens de l'utilisation des données des Patients. Pour les données limitées de compte et d'utilisation que nous collectons nous-mêmes sur les Utilisateurs du Client, nous agissons en tant que responsable du traitement. La présente Déclaration ne s'applique *pas* aux données que nous collectons sur notre propre site web marketing, lesquelles sont couvertes par une Politique de confidentialité distincte.",
+            ul: [
+              "Notre site web public (`medicules.com`), les formulaires de demande de démonstration et nos interfaces bilingues (anglais et français)",
+              "Le tableau de bord DME et de gestion hospitalière Medicules (patients, accueil, triage, constantes vitales, consultations, notes cliniques SOAP, diagnostics CIM-11, laboratoire, radiologie/DICOM, pharmacie, services/lits, maternité/CPN/USIN, bloc opératoire, urgences/ambulance, personnel et conformité)",
+              "Les consultations vidéo et audio de télémédecine et les liens d'accès patient",
+              "Les outils cliniques assistés par IA (aide au diagnostic, vérification d'interactions médicamenteuses, évaluation des risques et synthèses de dossier médical)",
+              "La facturation Point de paiement, les factures, les liens de paiement publics et les modules optionnels HMO/assurance",
+              "Medicules Shop (`shop.medicules.com`), notre plateforme de boutiques de pharmacie en ligne, suivi de commande, paiement par identifiant patient et chat en direct avec un pharmacien",
+            ],
           },
           {
-            p: "Les Patients souhaitant accéder à leurs dossiers de santé, les faire rectifier ou les faire supprimer doivent s'adresser directement au prestataire de santé (le Client) qui détient leurs dossiers.",
+            p: "Lorsque nous traitons des Données patients pour le compte d'un établissement de santé utilisant Medicules, nous agissons en tant que **sous-traitant** au sens du **Nigeria Data Protection Act 2023 (« NDPA »)** et, le cas échéant, du **RGPD**. L'établissement de santé (notre Client) est le **responsable du traitement** et décide des finalités et moyens du traitement. Pour les visiteurs du site web, demandes de démo, gestion de compte, facturation, tickets de support et journaux de sécurité, Medicules agit en tant que **responsable du traitement**.",
+          },
+          {
+            p: "Les patients souhaitant accéder à leur dossier médical, le corriger ou le supprimer doivent contacter directement l'hôpital, la clinique ou la pharmacie (le Client) qui détient leur dossier.",
           },
         ],
       },
@@ -190,135 +200,123 @@ export const privacy: LegalTranslations = {
         h: "2. Données personnelles que nous collectons ou recevons",
         blocks: [
           {
-            p: "Nous recevons ou collectons des Données personnelles stockées dans les Services ou transmises par leur intermédiaire par nos Clients ou pour leur compte. Il peut s'agir de :",
+            p: "Selon votre utilisation des Services, nous collectons ou traitons les catégories de données suivantes :",
           },
           {
             ul: [
-              "**Données des Patients** — données d'identité et de contact (nom, date de naissance, sexe, téléphone, e-mail, adresse, personne à prévenir), dossiers médicaux et de santé (notes de consultation, diagnostics, ordonnances, demandes et résultats d'analyses de laboratoire, dossiers d'hospitalisation et d'admission), dossiers de facturation et de paiement, ainsi que les informations relatives aux HMO, aux assurances ou aux formules familiales. Une grande partie de ces données constitue des **données personnelles sensibles (données de santé)** au sens de la NDPA.",
-              "**Données des Utilisateurs du Client** — nom, adresse e-mail, numéro de téléphone, fonction et service, informations professionnelles (comme le numéro d'agrément lorsque le Client le fournit), identifiants de compte, informations sur l'appareil (navigateur, système d'exploitation, adresse IP, identifiant de l'appareil) et données d'utilisation (pages consultées, interactions avec les fonctionnalités, horodatages, journaux d'audit).",
-              "**Données d'intégration** — informations échangées via des passerelles de paiement, des services de messagerie, des équipements de laboratoire, des systèmes de HMO ou d'autres intégrations tierces qu'un Client active par le biais d'API, de webhooks ou de flux de travail.",
+              "**Données patients et cliniques (données de santé sensibles) :** Identité et coordonnées (nom, numéro de carte patient / MRN, date de naissance, sexe, téléphone, e-mail, adresse, proche à prévenir, groupe familial), dossier clinique (triage, constantes vitales, allergies, notes SOAP, diagnostics CIM-11, actes, pièces jointes), demandes et résultats de laboratoire, examens de radiologie et images DICOM, ordonnances électroniques et délivrances, admissions et sorties, suivi maternité/CPN/USIN, bloc opératoire, urgences/ambulance, facturation et couvertures HMO/assurance.",
+              "**Données du personnel et des comptes Clients :** Nom, e-mail professionnel, téléphone, rôle, service, numéro de licence professionnelle, mots de passe chiffrés, codes PIN de module optionnels, établissements rattachés, appareil/navigateur, adresse IP, historique de connexion et journaux d'audit.",
+              "**Données clients Medicules Shop :** Nom, numéro de téléphone, e-mail facultatif, adresse de livraison, articles commandés, indication d'ordonnance, vérification optionnelle par identifiant patient et téléphone (pour relier la commande au dossier clinique), informations du coursier et messages échangés via le chat pharmacien.",
+              "**Données de télémédecine :** Flux audio et vidéo temporaires transmis lors des consultations en direct (via les autorisations caméra et microphone du navigateur), horodatages et notes cliniques de séance.",
+              "**Site web, démonstrations et support :** Coordonnées et informations sur l'établissement envoyées via les demandes de démo, le chat de support ou les formulaires de retour.",
+              "**Données de paiement et d'abonnement :** Forfait, historique de facturation, solde de crédits IA et références de paiement. Les numéros de carte bancaire et identifiants bancaires sont traités directement par **Paystack** — Medicules ne stocke jamais les numéros de carte ni les cryptogrammes CVV.",
             ],
-          },
-          {
-            p: "Nous collectons également automatiquement des données techniques et d'utilisation limitées, au moyen de cookies, de fichiers journaux et de technologies similaires nécessaires au fonctionnement et à la sécurité des Services.",
           },
         ],
       },
       {
-        h: "3. Comment nous utilisons les Données personnelles",
+        h: "3. Comment nous utilisons les données personnelles",
         blocks: [
-          {
-            p: "Nous traitons les Données personnelles uniquement selon les instructions de nos Clients et conformément à nos contrats, aux fins suivantes :",
-          },
+          { p: "Nous traitons les Données personnelles uniquement à des fins déterminées et légitimes :" },
           {
             ul: [
-              "Fournir, exploiter, sécuriser et améliorer les Services",
-              "Permettre aux Utilisateurs autorisés du Client d'accéder à la plateforme et de l'utiliser, y compris les outils de facturation, de remboursement, de laboratoire, de pharmacie et de gestion des services d'hospitalisation",
-              "Répondre aux demandes d'assistance, aux questions et aux réclamations",
-              "Assurer la sécurité, conserver des pistes d'audit, prévenir la fraude et respecter la législation applicable",
-              "Produire des analyses agrégées ou dépersonnalisées afin d'améliorer le produit (jamais de manière à identifier des personnes)",
+              "Exploiter, maintenir et sécuriser la plateforme DME, les modules cliniques, le Point de paiement, la télémédecine et les boutiques Medicules Shop",
+              "Authentifier les connexions du personnel, appliquer les contrôles d'accès par rôle et codes PIN de module, et tenir des journaux d'audit cliniques et financiers",
+              "Générer à la demande du clinicien des synthèses IA, vérifications d'interactions, scores de risque ou aides au diagnostic via les crédits IA",
+              "Traiter les commandes de pharmacie en ligne, vérifier l'identifiant des patients existants, envoyer les confirmations et assurer le chat avec le pharmacien",
+              "Gérer les abonnements, recharges de crédits IA et paiements via Paystack",
+              "Répondre aux demandes de démo, tickets de support et diffuser les annonces de la plateforme",
+              "Prévenir la fraude, respecter nos obligations légales et produire des statistiques strictement anonymisées et agrégées pour améliorer la fiabilité",
             ],
           },
           {
-            p: "Nous n'utilisons **pas** les données identifiables des Patients à des fins de publicité ou de marketing, et nous ne les utilisons pas pour entraîner des modèles d'IA, sauf instruction écrite expresse d'un Client.",
+            p: "Nous ne **vendons jamais** de Données personnelles, nous n'utilisons **jamais** les Données patients à des fins publicitaires ou marketing, et nous n'utilisons **jamais** de Données patients identifiables pour entraîner des modèles d'IA tiers.",
           },
         ],
       },
       {
-        h: "4. Comment nous partageons les Données personnelles",
+        h: "4. Outils cliniques IA et assistance automatisée",
         blocks: [
-          { p: "Nous ne partageons les Données personnelles que dans les circonstances limitées suivantes :" },
+          {
+            p: "Lorsqu'un clinicien autorisé utilise une fonctionnalité IA (Synthèse du dossier médical, Assistant de diagnostic IA, Vérification de sécurité médicamenteuse ou Prédicteur de risque), seul le contexte clinique nécessaire à la requête est traité afin d'afficher la réponse dans l'espace du Client.",
+          },
+          {
+            p: "Les résultats de l'IA constituent uniquement une **aide à la décision clinique** et ne remplacent jamais le jugement médical. Nos sous-traitants d'infrastructure IA sont tenus à la confidentialité et ne conservent ni n'entraînent leurs modèles sur les Données patients.",
+          },
+        ],
+      },
+      {
+        h: "5. Partage des données personnelles",
+        blocks: [
+          { p: "Nous ne partageons les Données personnelles que dans les cas strictement nécessaires :" },
           {
             ul: [
-              "Avec le Client et ses Utilisateurs autorisés (dans la mesure où les données concernent leurs Patients ou leur compte)",
-              "Avec des sous-traitants ultérieurs soigneusement sélectionnés qui nous aident à héberger, exploiter, sécuriser et améliorer les Services, tels que des prestataires d'hébergement cloud et de paiement (une liste à jour est disponible sur demande)",
-              "Avec les HMO, les assureurs, les passerelles de paiement et les autres tiers qu'un Client choisit de connecter aux Services",
-              "Lorsque la loi, la réglementation ou une décision de justice l'exige, ou lorsque nous estimons que la divulgation est nécessaire pour protéger des droits ou la sécurité, ou pour enquêter sur une fraude ou une activité illégale",
+              "**Avec le Client et son personnel autorisé :** Selon les rôles, permissions et codes PIN configurés par l'établissement.",
+              "**Avec les pharmacies indépendantes sur Medicules Shop :** Lorsque vous passez commande ou discutez sur une boutique (`shop.medicules.com/<store>`), vos informations sont transmises à cette pharmacie agréée afin de vérifier l'ordonnance, délivrer les médicaments et organiser le retrait ou la livraison.",
+              "**Avec nos sous-traitants techniques et de paiement :** Hébergeurs cloud, bases de données, messagerie temps réel, envoi d'e-mails, inférence IA et prestataires de paiement (notamment **Paystack**), soumis à des obligations strictes de confidentialité et de protection des données.",
+              "**Avec les tiers connectés par le Client :** Mutuelles/HMO, assureurs, coursiers ou systèmes de laboratoire/imagerie activés par le Client.",
+              "**Obligations légales et sécurité :** Lorsque la loi nigériane, une décision judiciaire ou une autorité compétente (dont la NDPC) l'exige, ou pour prévenir une fraude ou un danger imminent.",
             ],
           },
-          { p: "Nous **ne vendons pas** les Données personnelles." },
         ],
       },
       {
-        h: "5. Comment nous sécurisons les Données personnelles",
+        h: "6. Sécurité et notification des violations",
         blocks: [
           {
-            p: "Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger les données de santé, notamment le chiffrement en transit, des contrôles d'accès fondés sur les rôles, la journalisation des audits et une surveillance continue. Aucun système n'est totalement sûr, mais nous nous efforçons de réduire les risques et d'améliorer nos mesures de protection à mesure que les Services évoluent.",
+            p: "Nous protégeons les données de santé et de compte grâce au chiffrement TLS en transit, au stockage chiffré, à l'isolation stricte entre établissements, au contrôle d'accès basé sur les rôles, aux codes PIN/mots de passe par module, aux en-têtes de sécurité (CSP) et aux journaux d'audit immuables.",
           },
           {
-            p: "Si nous avons connaissance d'une violation de données personnelles affectant des données que nous traitons pour un Client, nous en informerons ce Client dans les meilleurs délais afin qu'il puisse remplir ses propres obligations, y compris toute notification à la Commission nigériane de protection des données (« NDPC ») et aux personnes concernées.",
-          },
-          {
-            p: "Les Clients restent responsables de la protection de leurs propres identifiants de compte, de l'attribution des accès au personnel selon le principe du besoin d'en connaître, ainsi que de la sécurisation des appareils ou applications tierces connectés aux Services.",
+            p: "En cas de violation de données personnelles affectant les données traitées pour un Client, nous en informons le Client sans délai injustifié afin qu'il puisse respecter ses obligations légales, y compris la notification à la **Nigeria Data Protection Commission (NDPC)** et aux personnes concernées.",
           },
         ],
       },
       {
-        h: "6. Transferts internationaux de données",
+        h: "7. Transferts internationaux de données",
         blocks: [
           {
-            p: "Nos prestataires d'hébergement et d'infrastructure peuvent stocker ou traiter des données dans des pays situés en dehors du Nigeria. Lorsque des Données personnelles sont transférées hors du Nigeria, nous veillons à ce qu'elles restent protégées, conformément à la NDPA et aux orientations de la NDPC, par exemple en recourant à des prestataires offrant des protections adéquates et à des garanties contractuelles appropriées.",
+            p: "Nos prestataires d'hébergement cloud peuvent traiter des données dans des centres de données sécurisés situés hors du Nigeria. Tout transfert international s'effectue avec des garanties conformes au NDPA et aux directives de la NDPC (et au RGPD le cas échéant), notamment des clauses contractuelles de protection des données et le chiffrement.",
           },
         ],
       },
       {
-        h: "7. Conservation des données",
+        h: "8. Conservation des données et cycle de vie du compte",
         blocks: [
           {
-            p: "Nous conservons les Données personnelles traitées pour le compte des Clients tant que notre relation contractuelle reste active. Les prestataires de santé sont souvent tenus par la loi et par les règles professionnelles de conserver les dossiers des patients pendant des durées déterminées ; il appartient donc aux Clients de décider de la durée de conservation des dossiers des Patients. Après la résiliation, et à l'issue de la période d'exportation décrite dans nos Conditions d'utilisation, nous supprimons les données des Patients dans un délai de **quatre-vingt-dix (90) jours**, sauf si la loi exige une période plus longue ou si le Client en fait la demande par écrit.",
+            p: "Nous conservons les Données patients tant que l'abonnement du Client reste actif. Les établissements de santé sont responsables du respect des durées légales de conservation des dossiers médicaux et peuvent exporter leurs données à tout moment via **Gestion des données**.",
           },
           {
-            p: "Les Utilisateurs autorisés du Client peuvent supprimer ou archiver des dossiers dans la plateforme lorsque les obligations légales propres au Client le permettent. Lorsqu'on nous demande de supprimer des données, nous le ferons rapidement et, en tout état de cause, dans un délai de 90 jours à compter de la demande.",
-          },
-          {
-            p: "Certaines données limitées de compte, de facturation et de journalisation peuvent être conservées plus longtemps lorsque cela est nécessaire à des fins juridiques, comptables, d'audit ou de sécurité, et continueront d'être traitées conformément à la présente Déclaration.",
+            p: "En cas d'expiration ou de non-paiement d'un abonnement, le compte passe en **mode lecture seule** (14 jours après l'expiration d'un abonnement payé, ou 3 jours si aucun paiement n'a été effectué) avant d'être verrouillé. Après résiliation et expiration du délai d'exportation, les Données patients sont définitivement supprimées sous **quatre-vingt-dix (90) jours**, sauf obligation légale ou demande écrite contraire. Des journaux limités de facturation, sécurité et audit peuvent être conservés plus longtemps à des fins légales et comptables.",
           },
         ],
       },
       {
-        h: "8. Droits des personnes concernées",
+        h: "9. Vos droits en matière de protection des données",
         blocks: [
           {
-            p: "En vertu de la NDPA, les personnes disposent de droits sur leurs Données personnelles, notamment les droits d'accès, de rectification, de suppression (le cas échéant), de limitation, d'opposition et de portabilité des données. Les Clients sont les responsables du traitement et sont tenus de répondre aux demandes de leurs Patients. Si nous recevons directement une demande, nous orienterons la personne vers le Client concerné et aiderons celui-ci à y donner suite, comme l'exigent nos contrats et la législation applicable.",
+            p: "En vertu du NDPA (et du RGPD le cas échéant), vous disposez de droits d'accès, de rectification, d'effacement, de limitation, d'opposition, de portabilité des données, de retrait du consentement (y compris pour les cookies) et de réclamation auprès de la **Nigeria Data Protection Commission (NDPC)** ou de toute autre autorité compétente.",
           },
           {
-            p: "Les personnes qui estiment que leurs données ont été mal traitées peuvent également déposer une plainte auprès de la NDPC.",
+            p: "Si vous êtes patient d'un établissement ou d'une pharmacie utilisant Medicules, veuillez adresser votre demande directement à cet établissement ; nous l'accompagnerons rapidement. Pour toute demande où Medicules est responsable du traitement, écrivez-nous à {email}.",
           },
         ],
       },
       {
-        h: "9. Données relatives aux enfants",
+        h: "10. Protection des mineurs",
         blocks: [
           {
-            p: "Les prestataires de santé enregistrent régulièrement des données concernant des enfants. Ces données sont saisies par le Client, généralement avec le consentement d'un parent ou d'un tuteur, et sont traitées avec les mêmes protections que toutes les autres données de santé. Les enfants ne créent ni ne gèrent eux-mêmes de comptes Medicules.",
+            p: "Nos Services s'adressent aux professionnels de santé et aux adultes (18 ans et plus). Les dossiers pédiatriques sont saisis et gérés dans le DME exclusivement par des professionnels de santé agréés, avec le consentement parental ou légal requis.",
           },
         ],
       },
       {
-        h: "10. Signal « Ne pas suivre » (Do Not Track)",
+        h: "11. Modifications et contact",
         blocks: [
           {
-            p: "Étant donné qu'un certain suivi de l'activité des Utilisateurs du Client est nécessaire au bon fonctionnement, à l'audit et à la sécurité des Services, nous ne répondons actuellement pas aux signaux « Ne pas suivre » des navigateurs.",
+            p: "Nous pouvons mettre à jour la présente Politique de confidentialité pour refléter l'évolution de la plateforme ou de la législation. Toute modification importante sera indiquée par la date de mise à jour ci-dessus et, le cas échéant, par notification dans l'application ou par e-mail.",
           },
-        ],
-      },
-      {
-        h: "11. Modifications de la présente Déclaration",
-        blocks: [
           {
-            p: "Si nous apportons des modifications importantes, nous en informerons les Clients de la manière dont nous pensons raisonnablement pouvoir les joindre (e-mail, notification dans l'application ou annonce sur cette page).",
-          },
-        ],
-      },
-      {
-        h: "12. Nous contacter",
-        blocks: [
-          {
-            p: "Si vous êtes un Client et que vous avez des questions sur la présente Déclaration de confidentialité du produit, veuillez nous écrire à :",
-          },
-          { email: true },
-          {
-            note: "Pour obtenir un autre format ou pour tout besoin d'accessibilité, contactez-nous à la même adresse.",
+            p: "Pour toute question ou demande relative à la vie privée, contactez notre équipe à {email}.",
           },
         ],
       },

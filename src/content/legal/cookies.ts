@@ -4,15 +4,15 @@ export const cookies: LegalTranslations = {
   en: {
     metaTitle: "Cookie Policy",
     metaDescription:
-      "How Medicules uses cookies and similar technologies to keep the platform secure and improve your experience.",
+      "How Medicules uses cookies, local storage, and your consent choices across medicules.com, the EMR dashboard, and Medicules Shop.",
     title: "Cookie Policy",
-    updated: "Last Updated: October 20, 2026",
+    updated: "Last Updated: December 15, 2026",
     sections: [
       {
-        h: "1. What Are Cookies?",
+        h: "1. What Are Cookies & Local Storage?",
         blocks: [
           {
-            p: "Cookies are small data files placed on your computer or mobile device when you visit a website. We use cookies and similar technologies (like local storage and pixels) to keep the Medicules platform secure, to understand how our software is used so we can improve it, and to remember your preferences.",
+            p: "Cookies are small text files stored on your device when you visit a website. Along with browser storage (such as IndexedDB and local storage), we use them to keep your Medicules session secure, remember your language (English or French), save optional layout preferences, and keep your pharmacist chat or unsaved drafts working smoothly.",
           },
         ],
       },
@@ -21,35 +21,43 @@ export const cookies: LegalTranslations = {
         blocks: [
           {
             ul: [
-              "**Strictly Necessary Cookies:** These are required for the platform to work. They keep you signed in, authenticate sessions, protect against cross-site request forgery (CSRF), and help us keep access to patient records secure. The platform cannot function without these.",
-              "**Performance & Analytics Cookies:** These help us count visits and understand how features are used so we can improve performance and usability. They are used on our website and for product usage statistics only. We do not put patient records or health information into analytics tools.",
-              "**Functional Cookies:** These remember choices such as your language, timezone, or dashboard layout so the platform works the way you prefer.",
-              "**Targeting/Marketing Cookies:** These may be set on our public marketing pages by advertising partners to show you relevant adverts on other sites. We do not use targeting or advertising cookies inside the Medicules application, and we never use patient data for advertising.",
+              "**Strictly Necessary Cookies (Always Active):** Required for core security and functionality. These include `mb_access_token` and `mb_refresh_token` (authentication and session security), `mb_lang` (your chosen language), `medicules_cookie_consent` (remembers your cookie choices for 1 year), and `shop-chat:<store>` (preserves your live pharmacist chat session on Medicules Shop). The platform cannot operate without these.",
+              "**Preferences Cookies (Optional — Consent Required):** Remember display and workspace choices such as `shop-theme` (light or dark mode in Medicules Shop), `help-btn-pos` (position of the help button), and `emr_floating_carts_pos_*` (position of floating clinical carts in the dashboard). If you turn Preferences off, these cookies are automatically cleared.",
+              "**Analytics Cookies (Optional — Consent Required):** Help us measure aggregated page visits and feature performance so we can improve usability. We **never** send patient records, diagnoses, prescriptions, or other health data to analytics tools.",
+              "**No Advertising or Targeting Cookies:** We do not place advertising or cross-site tracking cookies inside the Medicules EMR dashboard or Medicules Shop, and we never sell personal or health data.",
             ],
           },
         ],
       },
       {
-        h: "3. Third-Party Cookies",
+        h: "3. Local Device Storage (Drafts)",
         blocks: [
           {
-            p: "In addition to our own cookies, we may use third-party cookies to report usage statistics and to process payments (for example, security tokens from payment gateways). These providers have their own privacy and cookie policies.",
+            p: "To prevent accidental data loss during clinical workflows, Medicules may temporarily store unsaved drafts (such as in-progress consultation or prescription forms) in your browser’s local storage / IndexedDB on your device until submitted or cleared.",
           },
         ],
       },
       {
-        h: "4. Managing Your Cookie Preferences",
+        h: "4. Third-Party Cookies (Payments)",
         blocks: [
           {
-            p: "You can decide whether to accept or reject non-essential cookies by using our Cookie Consent Manager prompt and by changing your web browser settings. If you block strictly necessary cookies, you may still browse our public website, but you will not be able to sign in to the Medicules platform.",
+            p: "When you complete an online payment for a subscription, AI credits, a hospital invoice, or a Medicules Shop order, **Paystack** may set essential security and fraud-prevention cookies governed by Paystack’s own privacy and cookie policies.",
           },
         ],
       },
       {
-        h: "5. Contact Us",
+        h: "5. Managing Your Consent & Preferences",
         blocks: [
           {
-            p: "If you have any questions about our use of cookies or similar technologies, please contact us at {email}.",
+            p: "You can accept all cookies, keep strictly necessary cookies only, or customize your preferences at any time using our **Cookie Settings** control (in the website footer or the button below). Turning a non-essential category off immediately stops new cookies in that category and deletes existing ones. You can also control or delete cookies through your browser settings.",
+          },
+        ],
+      },
+      {
+        h: "6. Contact Us",
+        blocks: [
+          {
+            p: "If you have questions about how Medicules uses cookies or handles consent, contact us at {email}.",
           },
         ],
       },
@@ -59,15 +67,15 @@ export const cookies: LegalTranslations = {
   fr: {
     metaTitle: "Politique relative aux cookies",
     metaDescription:
-      "Comment Medicules utilise les cookies et technologies similaires pour sécuriser la plateforme et améliorer votre expérience.",
+      "Comment Medicules utilise les cookies, le stockage local et vos choix de consentement sur medicules.com, le tableau de bord DME et Medicules Shop.",
     title: "Politique relative aux cookies",
-    updated: "Dernière mise à jour : 20 octobre 2026",
+    updated: "Dernière mise à jour : 15 décembre 2026",
     sections: [
       {
-        h: "1. Qu'est-ce qu'un cookie ?",
+        h: "1. Qu'est-ce qu'un cookie et le stockage local ?",
         blocks: [
           {
-            p: "Les cookies sont de petits fichiers de données déposés sur votre ordinateur ou votre appareil mobile lorsque vous visitez un site web. Nous utilisons des cookies et des technologies similaires (comme le stockage local et les pixels) pour assurer la sécurité de la plateforme Medicules, comprendre comment notre logiciel est utilisé afin de l'améliorer, et mémoriser vos préférences.",
+            p: "Les cookies sont de petits fichiers texte enregistrés sur votre appareil lorsque vous visitez un site web. Avec le stockage du navigateur (IndexedDB et stockage local), nous les utilisons pour sécuriser votre session Medicules, mémoriser votre langue (anglais ou français), enregistrer vos préférences d'affichage optionnelles et maintenir votre discussion avec le pharmacien ou vos brouillons non enregistrés.",
           },
         ],
       },
@@ -76,35 +84,43 @@ export const cookies: LegalTranslations = {
         blocks: [
           {
             ul: [
-              "**Cookies strictement nécessaires :** Ils sont indispensables au fonctionnement de la plateforme. Ils vous maintiennent connecté, authentifient les sessions, protègent contre la falsification de requêtes intersites (CSRF) et contribuent à sécuriser l'accès aux dossiers des patients. La plateforme ne peut pas fonctionner sans eux.",
-              "**Cookies de performance et d'analyse :** Ils nous aident à comptabiliser les visites et à comprendre comment les fonctionnalités sont utilisées afin d'améliorer les performances et la convivialité. Ils sont utilisés uniquement sur notre site web et pour les statistiques d'utilisation du produit. Nous n'intégrons aucun dossier patient ni aucune information de santé dans les outils d'analyse.",
-              "**Cookies fonctionnels :** Ils mémorisent des choix tels que votre langue, votre fuseau horaire ou la disposition de votre tableau de bord, afin que la plateforme fonctionne selon vos préférences.",
-              "**Cookies de ciblage/marketing :** Ils peuvent être déposés sur nos pages marketing publiques par des partenaires publicitaires afin de vous présenter des publicités pertinentes sur d'autres sites. Nous n'utilisons aucun cookie de ciblage ou publicitaire dans l'application Medicules, et nous n'utilisons jamais les données des patients à des fins publicitaires.",
+              "**Cookies strictement nécessaires (toujours actifs) :** Indispensables à la sécurité et au fonctionnement de base. Ils incluent `mb_access_token` et `mb_refresh_token` (authentification et sécurité de session), `mb_lang` (langue sélectionnée), `medicules_cookie_consent` (mémorisation de vos choix pendant 1 an) et `shop-chat:<store>` (conservation de votre discussion en direct avec le pharmacien sur Medicules Shop). La plateforme ne peut pas fonctionner sans eux.",
+              "**Cookies de préférences (facultatifs — consentement requis) :** Mémorisent vos choix d'interface tels que `shop-theme` (mode clair/sombre sur Medicules Shop), `help-btn-pos` (position du bouton d'aide) et `emr_floating_carts_pos_*` (position des paniers flottants dans le tableau de bord). Si vous désactivez cette catégorie, ces cookies sont automatiquement supprimés.",
+              "**Cookies d'analyse (facultatifs — consentement requis) :** Nous aident à mesurer de manière agrégée la fréquentation et les performances des fonctionnalités. Nous ne transmettons **jamais** de dossiers patients, diagnostics, ordonnances ou données de santé aux outils d'analyse.",
+              "**Aucun cookie publicitaire ou de ciblage :** Nous n'utilisons aucun cookie publicitaire ou de suivi intersites dans le DME Medicules ni sur Medicules Shop, et nous ne vendons jamais de données personnelles ou de santé.",
             ],
           },
         ],
       },
       {
-        h: "3. Cookies tiers",
+        h: "3. Stockage local sur l'appareil (brouillons)",
         blocks: [
           {
-            p: "En plus de nos propres cookies, nous pouvons utiliser des cookies tiers pour établir des statistiques d'utilisation et traiter les paiements (par exemple, des jetons de sécurité provenant de passerelles de paiement). Ces prestataires disposent de leurs propres politiques de confidentialité et de cookies.",
+            p: "Afin d'éviter toute perte de saisie lors des flux cliniques, Medicules peut stocker temporairement les brouillons non enregistrés (consultations ou ordonnances en cours) dans le stockage local / IndexedDB de votre navigateur jusqu'à leur validation ou suppression.",
           },
         ],
       },
       {
-        h: "4. Gérer vos préférences en matière de cookies",
+        h: "4. Cookies tiers (paiements)",
         blocks: [
           {
-            p: "Vous pouvez choisir d'accepter ou de refuser les cookies non essentiels grâce à notre gestionnaire de consentement aux cookies et en modifiant les paramètres de votre navigateur. Si vous bloquez les cookies strictement nécessaires, vous pourrez toujours consulter notre site web public, mais vous ne pourrez pas vous connecter à la plateforme Medicules.",
+            p: "Lorsque vous effectuez un paiement en ligne (abonnement, crédits IA, facture hospitalière ou commande Medicules Shop), **Paystack** peut déposer des cookies essentiels de sécurité et de prévention de la fraude régis par ses propres politiques.",
           },
         ],
       },
       {
-        h: "5. Nous contacter",
+        h: "5. Gérer votre consentement et vos préférences",
         blocks: [
           {
-            p: "Pour toute question concernant notre utilisation des cookies ou de technologies similaires, veuillez nous écrire à {email}.",
+            p: "Vous pouvez tout accepter, conserver uniquement les cookies strictement nécessaires ou personnaliser vos choix à tout moment via **Paramètres des cookies** (dans le pied de page ou via le bouton ci-dessous). La désactivation d'une catégorie non essentielle bloque immédiatement les nouveaux cookies concernés et supprime ceux déjà enregistrés. Vous pouvez également gérer les cookies depuis les réglages de votre navigateur.",
+          },
+        ],
+      },
+      {
+        h: "6. Nous contacter",
+        blocks: [
+          {
+            p: "Pour toute question sur notre utilisation des cookies ou la gestion du consentement, écrivez-nous à {email}.",
           },
         ],
       },

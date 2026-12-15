@@ -4,386 +4,272 @@ export const terms: LegalTranslations = {
   en: {
     metaTitle: "Terms of Service",
     metaDescription:
-      "The terms that govern your use of the Medicules website, electronic medical records platform and related services.",
-    title: "Terms of Service",
-    updated: "Last Updated: October 20, 2026",
+      "The terms and conditions governing your use of Medicules EMR, hospital management modules, telemedicine, AI clinical tools, Pay Point billing, and Medicules Shop.",
+    title: "Terms & Conditions",
+    updated: "Last Updated: December 15, 2026",
     sections: [
       {
         h: "1. Acceptance of Terms",
         blocks: [
           {
-            p: "Please read these Terms of Service (“Terms”) carefully before using the Medicules website, electronic medical records platform, API, or any related services (collectively, the “Services”).",
+            p: "Please read these Terms & Conditions (“Terms”) carefully before using the **Medicules** website (`medicules.com`), the Medicules EMR and hospital management platform, telemedicine rooms, AI clinical tools, Pay Point billing, **Medicules Shop** (`shop.medicules.com`), APIs, or any related services (collectively, the “Services”), operated by **Medicules Technologies, Limited.**",
           },
           {
-            p: "By accessing or using the Services you agree to be legally bound by these Terms. If you do not accept these Terms, do not use the Services.",
-          },
-          {
-            p: "You represent that you are lawfully able to enter into contracts (you are not a minor). If you are entering into these Terms on behalf of a hospital, clinic, pharmacy, laboratory, or other organization, you represent that you have authority to bind that organization, and “you” includes both you personally and the organization you represent.",
+            p: "By accessing or using the Services, you agree to be bound by these Terms. If you are accepting on behalf of a hospital, clinic, pharmacy, laboratory, or healthcare group, you represent that you have authority to bind that organization.",
           },
         ],
       },
       {
-        h: "2. Relationship to Subscription Agreement",
+        h: "2. Scope of Services & Master Agreements",
         blocks: [
           {
-            p: "These Terms primarily govern use of the public website and free, demo, or trial access. Paid use of the Medicules platform is additionally governed by our Master Subscription Agreement (or other written contract signed between you and Medicules). In the event of a conflict between these Terms and a signed Master Subscription Agreement, the signed agreement controls.",
+            p: "These Terms govern public website visits, demo/trial access, Medicules Shop browsing/ordering, and standard platform subscriptions. If your organization has signed a separate Master Subscription Agreement or Enterprise Contract with Medicules, that signed agreement prevails in the event of a conflict.",
           },
         ],
       },
       {
-        h: "3. Account Registration and Security",
+        h: "3. Accounts, Roles & Module Security",
         blocks: [
           {
-            p: "To access certain features you must create an account and verify your email address. You agree to provide accurate, current, and complete information and to keep it updated. You are solely responsible for safeguarding your password and for all activity that occurs under your account.",
+            p: "Organization administrators must assign each staff member an individual login with appropriate role-based permissions, enable module PIN/password protection where required, and promptly revoke access when staff depart or change roles. Credentials must never be shared.",
           },
           {
-            p: "Accounts are personal to the individual who registers them. Where you are an organization, you are responsible for giving each staff member their own login, assigning access according to their role, and removing access promptly when someone leaves or changes role. Do not share credentials.",
-          },
-          {
-            p: "You must notify us immediately of any unauthorized use of your account. We are not liable for any loss arising from unauthorized use of your credentials.",
+            p: "You are responsible for all activity occurring under your organization’s accounts and must notify us promptly at {email} if you suspect unauthorized access.",
           },
         ],
       },
       {
-        h: "4. Your Data: Ownership and License",
+        h: "4. Customer Data Ownership & Privacy",
         blocks: [
           {
-            p: "You retain all right, title, and interest in and to the data, content, and information you upload or transmit through the Services (“Customer Data”), including patient records, billing and claims data, and laboratory and pharmacy records.",
+            p: "Clients retain full ownership of all patient records, clinical notes, lab/radiology studies, prescriptions, billing data, and files uploaded to the Services (“Customer Data”). You grant Medicules a limited licence solely to host, secure, transmit, and process Customer Data to deliver the Services in accordance with our Privacy Policy.",
           },
           {
-            p: "You grant Medicules a limited, non-exclusive license to host, process, transmit, and display Customer Data solely as necessary to provide and improve the Services, in accordance with our Privacy Statement and any Data Processing Addendum. We process Patient data only on your instructions.",
-          },
-          {
-            p: "As the healthcare provider, you are the data controller for Patient data. You are responsible for having a lawful basis to collect and use it, for giving patients any notices required by law, and for responding to patient requests about their records.",
+            p: "As the healthcare provider, you act as the **data controller** under the Nigeria Data Protection Act 2023 (NDPA) and are responsible for lawful patient consent, statutory record-keeping, and responding to patient rights requests.",
           },
         ],
       },
       {
-        h: "5. Healthcare and Clinical Responsibilities",
+        h: "5. Clinical Responsibility, Telemedicine & AI Tools",
         blocks: [
           {
-            p: "Medicules is a software tool for managing health records and healthcare operations. It does not provide medical advice, diagnosis, or treatment, and it is not a substitute for professional clinical judgment.",
+            p: "Medicules is a healthcare operations and record-keeping software platform. **Medicules does not practise medicine, does not provide medical advice, diagnosis, or treatment, and never replaces professional clinical judgment.**",
           },
           {
             ul: [
-              "All clinical decisions remain the responsibility of qualified, licensed healthcare professionals",
-              "You are responsible for checking the accuracy of data entered into the platform, including prescriptions, doses, laboratory results, and billing amounts, before acting on them",
-              "You are responsible for holding all licences, registrations, and approvals your hospital needs to operate and for complying with laws and professional rules on patient confidentiality and record keeping",
-              "Automated features, reports, and alerts are aids only and may contain errors",
-              "Do not rely on the Services as your only system for emergency or life-critical situations, and keep appropriate backup procedures for downtime",
+              "**Licensed Clinical Care:** All diagnoses, prescriptions, dosages, lab/radiology interpretations, ward/theatre decisions, and patient communications remain the sole responsibility of licensed healthcare professionals.",
+              "**AI Decision-Support Disclaimer:** AI features (AI Diagnosis Helper, Medication Safety Check, Health Risk Predictor, and Medical Record Summary) are assistive tools only. Outputs may be incomplete or inaccurate and must always be independently verified by a qualified clinician before clinical action.",
+              "**Telemedicine Visits:** Clinicians conducting video/audio consultations through Medicules are responsible for verifying patient identity, obtaining informed telemedicine consent, and ensuring clinical appropriateness.",
+              "**Emergency & Downtime Continuity:** Do not rely on the Services as your sole life-critical system; maintain appropriate offline backup procedures for emergencies.",
             ],
           },
         ],
       },
       {
-        h: "6. Acceptable Use and Restrictions",
+        h: "6. Medicules Shop (Online Pharmacy Storefronts)",
         blocks: [
-          { p: "You agree to use the Services only for lawful purposes. You shall not:" },
+          {
+            p: "**Medicules Shop** (`shop.medicules.com`) enables licensed pharmacies running on Medicules to publish an online storefront, accept upfront online payments via Paystack, verify returning-patient IDs, chat with customers, and dispatch orders using their own riders (or supported delivery partners).",
+          },
           {
             ul: [
-              "Reverse engineer, decompile, disassemble, or attempt to extract the source code of the platform",
-              "Access, view, or disclose patient information without a legitimate professional or operational reason",
-              "Upload unlawful content, or enter data about people without a lawful basis to do so",
-              "Use the Services to send unsolicited bulk messages (spam) or violate anti-spam laws",
-              "Submit false claims to HMOs or insurers, or use the Services to commit fraud",
-              "Attempt to bypass rate limits, security controls, or access accounts or records that do not belong to you",
-              "Use the Services in any way that could damage, disable, or impair the platform or interfere with any other party’s use",
+              "**Independent Pharmacies:** Each store on Medicules Shop is owned and operated by an independent licensed pharmacy. That pharmacy — not Medicules — is solely responsible for product authenticity, pricing, stock accuracy, pharmacist counselling, prescription (Rx) verification, dispensing, refunds, and delivery.",
+              "**Prescription Medicines (Rx):** Items marked Rx require a valid prescription verified by the pharmacy’s licensed pharmacist before confirmation or dispensing.",
+              "**Upfront Payment:** Orders on Medicules Shop are paid online via Paystack before the pharmacy confirms and prepares the order. Unpaid carts are not orders.",
             ],
           },
         ],
       },
       {
-        h: "7. Third-Party Services and Integrations",
+        h: "7. Subscriptions, AI Credits, Paystack & Lifecycle",
         blocks: [
           {
-            p: "The Services may allow you to connect third-party tools such as payment gateways, messaging channels, HMO systems, and laboratory equipment. When you use a third-party integration you are interacting with that third party, not with Medicules. We are not responsible for the availability, accuracy, privacy practices, or content of any third-party service.",
+            p: "Paid plans are billed monthly or annually based on the selected tier and facility configuration. Optional **AI Credits** are metered per AI request and may be topped up via Paystack. Payments for subscriptions, hospital bills (Pay Point / `/pay`), and Medicules Shop orders are processed by **Paystack** under Paystack’s own terms.",
           },
           {
-            p: "Your use of third-party services is governed solely by their own terms and privacy policies. Payments made through a payment gateway are processed by that provider.",
+            p: "If a subscription expires or goes unpaid, your workspace enters a **read-only window** (14 days after expiry of a paid plan, or 3 days if never paid) during which you may view and export records but cannot create new clinical records. After the read-only window, access is **locked** until payment is restored. Terminated accounts have an export window before permanent deletion within 90 days. Subscription and AI-credit fees are non-refundable except where required by law.",
           },
         ],
       },
       {
-        h: "8. Subscriptions, Billing, and Cancellation",
+        h: "8. Acceptable Use",
         blocks: [
+          { p: "You agree not to:" },
           {
-            p: "Paid plans are billed on a subscription basis (monthly or annually) according to the plan and number of users, hospitals, or modules you select. Subscriptions automatically renew unless you cancel before the renewal date.",
-          },
-          {
-            p: "Fees are non-refundable except where required by law. No refunds or credits are provided for partial billing periods, unused seats, or plan downgrades.",
+            ul: [
+              "Access, copy, or disclose patient records without a legitimate clinical or operational purpose",
+              "Upload unlawful, fraudulent, or infringing content, or submit false HMO/insurance claims",
+              "Reverse engineer, probe, bypass security controls/rate limits, or interfere with platform availability",
+              "Use Medicules Shop to sell counterfeit, expired, unapproved, or unlawfully dispensed controlled substances",
+            ],
           },
         ],
       },
       {
-        h: "9. Intellectual Property and Content",
+        h: "9. Intellectual Property",
         blocks: [
           {
-            p: "The Services, including all software, text, graphics, logos, and other content (“Medicules Content”), are owned by Medicules or its licensors and are protected by copyright, trademark, and other laws.",
-          },
-          {
-            p: "We grant you a limited, revocable, non-sublicensable license to access and use the Medicules Content solely as necessary to use the Services. You may not copy, modify, distribute, sell, or create derivative works from the Medicules Content except as expressly permitted.",
+            p: "All software, interfaces, designs, trademarks, logos, and documentation comprising the Services remain the exclusive property of **Medicules Technologies, Limited.** and its licensors. Nothing in these Terms transfers ownership of our intellectual property to you.",
           },
         ],
       },
       {
-        h: "10. Disclaimers",
+        h: "10. Disclaimers & Limitation of Liability",
         blocks: [
           {
-            caps: "THE SERVICES AND ALL CONTENT ARE PROVIDED ON AN “AS IS” AND “AS AVAILABLE” BASIS WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT, TO THE MAXIMUM EXTENT PERMITTED BY LAW.",
+            caps: "THE SERVICES ARE PROVIDED “AS IS” AND “AS AVAILABLE” WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.",
           },
           {
-            p: "We do not warrant that the Services will be uninterrupted, error-free, or completely secure, and we do not provide medical advice or guarantee any clinical outcome.",
+            caps: "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, MEDICULES TECHNOLOGIES, LIMITED. SHALL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR CLINICAL MALPRACTICE, DISPENSING ERRORS, OR THIRD-PARTY DELIVERY/PAYMENT FAILURES. OUR AGGREGATE LIABILITY FOR ANY CLAIM SHALL NOT EXCEED THE SUBSCRIPTION FEES PAID BY YOU TO MEDICULES IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM.",
           },
         ],
       },
       {
-        h: "11. Limitation of Liability",
+        h: "11. Governing Law, Updates & Contact",
         blocks: [
           {
-            caps: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, Medicules AND ITS AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES, INCLUDING LOSS OF PROFITS, REVENUE, DATA, OR BUSINESS OPPORTUNITIES, ARISING OUT OF OR RELATING TO YOUR USE OF (OR INABILITY TO USE) THE SERVICES.",
+            p: "These Terms are governed by the laws of the **Federal Republic of Nigeria**, and any dispute shall be subject to the exclusive jurisdiction of the competent courts of Nigeria. We may update these Terms from time to time; continued use after updates take effect constitutes acceptance.",
           },
           {
-            p: "Our total aggregate liability under these Terms shall not exceed the greater of (a) the amounts you paid us in the twelve (12) months preceding the claim, or (b) one hundred U.S. dollars ($100).",
+            p: "Questions about these Terms? Contact us at {email}.",
           },
-          {
-            p: "Nothing in these Terms excludes or limits liability that cannot be excluded or limited under applicable law.",
-          },
-        ],
-      },
-      {
-        h: "12. Indemnification",
-        blocks: [
-          {
-            p: "You agree to defend, indemnify, and hold harmless Medicules, its affiliates, and their respective officers, directors, employees, and agents from and against any claims, damages, losses, liabilities, and expenses (including reasonable legal fees) arising out of or related to your use of the Services, your Customer Data, the care you provide to patients, your violation of these Terms, or your violation of any law or third-party rights.",
-          },
-        ],
-      },
-      {
-        h: "13. Termination and Data Export",
-        blocks: [
-          {
-            p: "We may suspend or terminate your access to the Services immediately if you breach these Terms or if we believe it is necessary to protect the security or integrity of the platform.",
-          },
-          {
-            p: "Upon termination, your right to use the Services ceases. You may request an export of your Customer Data, including patient records, within thirty (30) days after termination. After that period we will permanently delete the data in accordance with our retention policy, except where we are required to retain it by law. You are responsible for meeting any record-keeping obligations that apply to your hospital, so please export your records before your account closes.",
-          },
-        ],
-      },
-      {
-        h: "14. Governing Law and Dispute Resolution",
-        blocks: [
-          {
-            p: "These Terms shall be governed by and construed in accordance with the laws of the Federal Republic of Nigeria. The parties will first try to resolve any dispute through good-faith discussion. If that fails, any legal action arising under these Terms shall be brought in the courts of competent jurisdiction in Nigeria, and you consent to personal jurisdiction there.",
-          },
-        ],
-      },
-      {
-        h: "15. Changes to These Terms",
-        blocks: [
-          {
-            p: "We may modify these Terms at any time by posting a revised version on the website. Continued use of the Services after the effective date of any changes constitutes acceptance of the updated Terms.",
-          },
-        ],
-      },
-      {
-        h: "16. Contact Us",
-        blocks: [
-          { p: "If you have any questions about these Terms, please contact us at:" },
-          { email: true },
         ],
       },
     ],
   },
 
   fr: {
-    metaTitle: "Conditions d'utilisation",
+    metaTitle: "Conditions générales d'utilisation",
     metaDescription:
-      "Les conditions qui régissent votre utilisation du site web, de la plateforme de dossiers médicaux électroniques et des services associés de Medicules.",
-    title: "Conditions d'utilisation",
-    updated: "Dernière mise à jour : 20 octobre 2026",
+      "Conditions générales régissant l'utilisation du DME Medicules, des modules hospitaliers, de la télémédecine, des outils IA, du Point de paiement et de Medicules Shop.",
+    title: "Conditions générales d'utilisation",
+    updated: "Dernière mise à jour : 15 décembre 2026",
     sections: [
       {
-        h: "1. Acceptation des Conditions",
+        h: "1. Acceptation des conditions",
         blocks: [
           {
-            p: "Veuillez lire attentivement les présentes Conditions d'utilisation (les « Conditions ») avant d'utiliser le site web, la plateforme de dossiers médicaux électroniques, l'API ou tout service associé de Medicules (collectivement, les « Services »).",
+            p: "Veuillez lire attentivement les présentes Conditions générales d'utilisation (« Conditions ») avant d'utiliser le site web **Medicules** (`medicules.com`), la plateforme DME et de gestion hospitalière, les consultations de télémédecine, les outils cliniques IA, le Point de paiement, **Medicules Shop** (`shop.medicules.com`), nos API ou tout service associé (les « Services »), exploités par **Medicules Technologies, Limited.**",
           },
           {
-            p: "En accédant aux Services ou en les utilisant, vous acceptez d'être juridiquement lié par les présentes Conditions. Si vous n'acceptez pas ces Conditions, n'utilisez pas les Services.",
-          },
-          {
-            p: "Vous déclarez avoir la capacité légale de conclure des contrats (vous n'êtes pas mineur). Si vous acceptez les présentes Conditions au nom d'un hôpital, d'une clinique, d'une pharmacie, d'un laboratoire ou de toute autre organisation, vous déclarez avoir le pouvoir d'engager cette organisation, et « vous » désigne à la fois vous-même à titre personnel et l'organisation que vous représentez.",
+            p: "En accédant aux Services ou en les utilisant, vous acceptez d'être lié par les présentes Conditions. Si vous les acceptez au nom d'un hôpital, d'une clinique, d'une pharmacie, d'un laboratoire ou d'un groupe de santé, vous déclarez être habilité à engager cet établissement.",
           },
         ],
       },
       {
-        h: "2. Relation avec le Contrat d'abonnement",
+        h: "2. Champ d'application et contrats-cadres",
         blocks: [
           {
-            p: "Les présentes Conditions régissent principalement l'utilisation du site web public et l'accès gratuit, de démonstration ou d'essai. L'utilisation payante de la plateforme Medicules est en outre régie par notre Contrat-cadre d'abonnement (ou tout autre contrat écrit signé entre vous et Medicules). En cas de conflit entre les présentes Conditions et un Contrat-cadre d'abonnement signé, le contrat signé prévaut.",
+            p: "Les présentes Conditions régissent la navigation sur le site public, les accès démo/essai, l'utilisation de Medicules Shop et les abonnements standards. Si votre établissement a signé un contrat d'abonnement Entreprise distinct avec Medicules, ce contrat prévaut en cas de divergence.",
           },
         ],
       },
       {
-        h: "3. Création de compte et sécurité",
+        h: "3. Comptes, rôles et sécurité des modules",
         blocks: [
           {
-            p: "Pour accéder à certaines fonctionnalités, vous devez créer un compte et vérifier votre adresse e-mail. Vous vous engagez à fournir des informations exactes, à jour et complètes, et à les tenir à jour. Vous êtes seul responsable de la protection de votre mot de passe et de toute activité effectuée depuis votre compte.",
+            p: "Les administrateurs d'établissement doivent attribuer à chaque membre du personnel un compte individuel doté des permissions adaptées à son rôle, activer la protection par code PIN/mot de passe par module si nécessaire et révoquer rapidement les accès lors d'un départ ou d'un changement de poste. Les identifiants ne doivent jamais être partagés.",
           },
           {
-            p: "Les comptes sont personnels à la personne qui les crée. Si vous êtes une organisation, il vous appartient d'attribuer à chaque membre du personnel son propre identifiant, d'attribuer les accès en fonction de son rôle et de supprimer rapidement les accès lorsqu'une personne part ou change de fonction. Ne partagez pas vos identifiants.",
-          },
-          {
-            p: "Vous devez nous informer immédiatement de toute utilisation non autorisée de votre compte. Nous déclinons toute responsabilité pour les pertes résultant de l'utilisation non autorisée de vos identifiants.",
+            p: "Vous êtes responsable de toute activité réalisée depuis les comptes de votre établissement et devez nous signaler immédiatement tout accès non autorisé à {email}.",
           },
         ],
       },
       {
-        h: "4. Vos données : propriété et licence",
+        h: "4. Propriété des données clients et confidentialité",
         blocks: [
           {
-            p: "Vous conservez tous les droits, titres et intérêts sur les données, contenus et informations que vous téléversez ou transmettez via les Services (les « Données du Client »), y compris les dossiers des patients, les données de facturation et de remboursement, ainsi que les dossiers de laboratoire et de pharmacie.",
+            p: "Les Clients conservent l'entière propriété de tous les dossiers patients, notes cliniques, examens de laboratoire et de radiologie, ordonnances, factures et fichiers hébergés sur les Services (« Données clients »). Vous accordez à Medicules une licence limitée uniquement pour héberger, sécuriser, transmettre et traiter ces données afin de fournir les Services conformément à notre Politique de confidentialité.",
           },
           {
-            p: "Vous accordez à Medicules une licence limitée et non exclusive pour héberger, traiter, transmettre et afficher les Données du Client uniquement dans la mesure nécessaire à la fourniture et à l'amélioration des Services, conformément à notre Déclaration de confidentialité et à tout Avenant relatif au traitement des données. Nous ne traitons les données des Patients que sur vos instructions.",
-          },
-          {
-            p: "En tant que prestataire de santé, vous êtes le responsable du traitement des données des Patients. Il vous appartient de disposer d'une base légale pour les collecter et les utiliser, de fournir aux patients les informations requises par la loi et de répondre à leurs demandes concernant leurs dossiers.",
+            p: "En tant qu'établissement de santé, vous agissez en qualité de **responsable du traitement** conformément au Nigeria Data Protection Act 2023 (NDPA) et êtes responsable du consentement des patients, de la conservation légale des dossiers et des réponses aux demandes de droits.",
           },
         ],
       },
       {
-        h: "5. Responsabilités en matière de santé et de pratique clinique",
+        h: "5. Responsabilité clinique, télémédecine et outils IA",
         blocks: [
           {
-            p: "Medicules est un outil logiciel destiné à gérer les dossiers de santé et les opérations de soins. Il ne fournit ni conseil médical, ni diagnostic, ni traitement, et ne remplace pas le jugement clinique d'un professionnel.",
+            p: "Medicules est un logiciel de gestion hospitalière et de dossiers médicaux. **Medicules n'exerce pas la médecine, ne fournit aucun avis médical, diagnostic ni traitement et ne remplace jamais le jugement clinique d'un professionnel de santé.**",
           },
           {
             ul: [
-              "Toutes les décisions cliniques demeurent sous la responsabilité de professionnels de santé qualifiés et autorisés à exercer",
-              "Il vous appartient de vérifier l'exactitude des données saisies dans la plateforme, notamment les ordonnances, les doses, les résultats de laboratoire et les montants de facturation, avant d'agir sur cette base",
-              "Il vous appartient de détenir toutes les licences, inscriptions et autorisations nécessaires au fonctionnement de votre établissement et de respecter les lois et règles professionnelles relatives à la confidentialité des patients et à la tenue des dossiers",
-              "Les fonctionnalités automatisées, les rapports et les alertes ne sont que des aides et peuvent contenir des erreurs",
-              "Ne vous reposez pas sur les Services comme unique système pour les situations d'urgence ou vitales, et prévoyez des procédures de secours appropriées en cas d'indisponibilité",
+              "**Soins cliniques agréés :** Tous les diagnostics, ordonnances, posologies, interprétations d'analyses ou d'imagerie, décisions d'hospitalisation ou de bloc opératoire relèvent exclusivement de la responsabilité des professionnels de santé qualifiés.",
+              "**Avertissement sur les outils IA :** Les fonctionnalités d'IA (Assistant de diagnostic IA, Vérification de sécurité médicamenteuse, Prédicteur de risque et Synthèse du dossier médical) sont uniquement des aides à la décision. Leurs résultats peuvent être incomplets ou inexacts et doivent toujours être vérifiés par un clinicien qualifié.",
+              "**Téléconsultations :** Les cliniciens réalisant des consultations vidéo/audio sur Medicules sont responsables de la vérification de l'identité du patient, du consentement éclairé et de la pertinence clinique de la téléconsultation.",
+              "**Urgences et continuité d'activité :** Ne comptez pas sur les Services comme unique système vital ; maintenez des procédures de secours hors ligne appropriées.",
             ],
           },
         ],
       },
       {
-        h: "6. Utilisation acceptable et restrictions",
+        h: "6. Medicules Shop (Boutiques de pharmacie en ligne)",
         blocks: [
-          { p: "Vous vous engagez à n'utiliser les Services qu'à des fins légales. Vous ne devez pas :" },
+          {
+            p: "**Medicules Shop** (`shop.medicules.com`) permet aux pharmacies agréées utilisant Medicules de publier leur boutique en ligne, d'accepter les paiements en ligne via Paystack, de vérifier l'identifiant des patients existants, de discuter avec les clients et d'expédier les commandes via leurs coursiers (ou partenaires de livraison).",
+          },
           {
             ul: [
-              "Procéder à de l'ingénierie inverse, décompiler, désassembler ou tenter d'extraire le code source de la plateforme",
-              "Accéder à des informations de patients, les consulter ou les divulguer sans motif professionnel ou opérationnel légitime",
-              "Téléverser des contenus illicites ou saisir des données sur des personnes sans base légale pour le faire",
-              "Utiliser les Services pour envoyer des messages en masse non sollicités (spam) ou enfreindre les lois contre le spam",
-              "Soumettre de fausses demandes de remboursement à des HMO ou à des assureurs, ou utiliser les Services pour commettre une fraude",
-              "Tenter de contourner les limites de débit ou les contrôles de sécurité, ou d'accéder à des comptes ou dossiers qui ne vous appartiennent pas",
-              "Utiliser les Services d'une manière susceptible d'endommager, de désactiver ou d'altérer la plateforme, ou de gêner l'utilisation par toute autre partie",
+              "**Pharmacies indépendantes :** Chaque boutique sur Medicules Shop appartient à une pharmacie agréée indépendante. Cette pharmacie — et non Medicules — est seule responsable de l'authenticité des produits, des prix, des stocks, du conseil pharmaceutique, de la vérification des ordonnances (Rx), de la délivrance, des remboursements et de la livraison.",
+              "**Médicaments sur ordonnance (Rx) :** Les produits marqués Rx nécessitent une ordonnance valide vérifiée par le pharmacien agréé avant confirmation ou délivrance.",
+              "**Paiement d'avance :** Les commandes sur Medicules Shop sont payées en ligne via Paystack avant confirmation et préparation. Les paniers impayés ne constituent pas des commandes.",
             ],
           },
         ],
       },
       {
-        h: "7. Services et intégrations tiers",
+        h: "7. Abonnements, crédits IA, Paystack et cycle de vie",
         blocks: [
           {
-            p: "Les Services peuvent vous permettre de connecter des outils tiers tels que des passerelles de paiement, des canaux de messagerie, des systèmes de HMO et des équipements de laboratoire. Lorsque vous utilisez une intégration tierce, vous interagissez avec ce tiers et non avec Medicules. Nous ne sommes pas responsables de la disponibilité, de l'exactitude, des pratiques de confidentialité ou du contenu de tout service tiers.",
+            p: "Les forfaits payants sont facturés mensuellement ou annuellement selon la formule choisie. Les **crédits IA** optionnels sont décomptés à l'utilisation et rechargeables via Paystack. Les paiements d'abonnements, factures hospitalières (Point de paiement / `/pay`) et commandes Medicules Shop sont traités par **Paystack** selon ses propres conditions.",
           },
           {
-            p: "Votre utilisation des services tiers est régie exclusivement par leurs propres conditions et politiques de confidentialité. Les paiements effectués via une passerelle de paiement sont traités par le prestataire concerné.",
+            p: "En cas d'expiration ou de non-paiement, l'espace passe en **mode lecture seule** (14 jours après l'expiration d'un forfait payé, ou 3 jours sans paiement initial) permettant la consultation et l'exportation des données sans nouvelle saisie clinique. À l'issue de cette période, l'accès est **verrouillé** jusqu'à régularisation. Les comptes résiliés disposent d'une fenêtre d'exportation avant suppression définitive sous 90 jours. Les frais d'abonnement et de crédits IA ne sont pas remboursables sauf obligation légale.",
           },
         ],
       },
       {
-        h: "8. Abonnements, facturation et résiliation",
+        h: "8. Utilisation acceptable",
         blocks: [
+          { p: "Vous vous engagez à ne pas :" },
           {
-            p: "Les formules payantes sont facturées sous forme d'abonnement (mensuel ou annuel) selon la formule et le nombre d'utilisateurs, d'établissements ou de modules que vous choisissez. Les abonnements sont reconduits automatiquement, sauf si vous les résiliez avant la date de renouvellement.",
-          },
-          {
-            p: "Les frais ne sont pas remboursables, sauf si la loi l'exige. Aucun remboursement ni crédit n'est accordé pour des périodes de facturation partielles, des postes inutilisés ou des rétrogradations de formule.",
+            ul: [
+              "Consulter, copier ou divulguer des dossiers patients sans motif clinique ou opérationnel légitime",
+              "Publier des contenus illicites ou frauduleux, ou soumettre de fausses demandes de remboursement HMO/assurance",
+              "Effectuer de l'ingénierie inverse, contourner les contrôles de sécurité ou perturber la disponibilité de la plateforme",
+              "Utiliser Medicules Shop pour vendre des médicaments contrefaits, périmés, non autorisés ou des substances contrôlées sans cadre légal",
+            ],
           },
         ],
       },
       {
-        h: "9. Propriété intellectuelle et contenu",
+        h: "9. Propriété intellectuelle",
         blocks: [
           {
-            p: "Les Services, y compris l'ensemble des logiciels, textes, graphismes, logos et autres contenus (le « Contenu Medicules »), appartiennent à Medicules ou à ses concédants de licence et sont protégés par le droit d'auteur, le droit des marques et d'autres lois.",
-          },
-          {
-            p: "Nous vous accordons une licence limitée, révocable et non sous-licenciable pour accéder au Contenu Medicules et l'utiliser uniquement dans la mesure nécessaire à l'utilisation des Services. Vous ne pouvez pas copier, modifier, distribuer, vendre ou créer des œuvres dérivées à partir du Contenu Medicules, sauf autorisation expresse.",
+            p: "L'ensemble des logiciels, interfaces, designs, marques, logos et documentations constituant les Services demeure la propriété exclusive de **Medicules Technologies, Limited.** et de ses concédants. Aucune disposition des présentes Conditions ne vous transfère de droits de propriété intellectuelle.",
           },
         ],
       },
       {
-        h: "10. Exclusions de garantie",
+        h: "10. Exclusions de garantie et limitation de responsabilité",
         blocks: [
           {
-            caps: "LES SERVICES ET L'ENSEMBLE DU CONTENU SONT FOURNIS « EN L'ÉTAT » ET « SELON LA DISPONIBILITÉ », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE, IMPLICITE, LÉGALE OU AUTRE, Y COMPRIS TOUTE GARANTIE IMPLICITE DE QUALITÉ MARCHANDE, D'ADÉQUATION À UN USAGE PARTICULIER OU DE NON-CONTREFAÇON, DANS TOUTE LA MESURE PERMISE PAR LA LOI.",
+            caps: "LES SERVICES SONT FOURNIS « EN L'ÉTAT » ET « SELON DISPONIBILITÉ », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU IMPLICITE, Y COMPRIS QUANT À LA QUALITÉ MARCHANDE, L'ADÉQUATION À UN USAGE PARTICULIER OU L'ABSENCE DE CONTREFAÇON.",
           },
           {
-            p: "Nous ne garantissons pas que les Services seront ininterrompus, exempts d'erreurs ou totalement sécurisés, et nous ne fournissons aucun conseil médical ni ne garantissons aucun résultat clinique.",
+            caps: "DANS TOUTE LA MESURE PERMISE PAR LA LOI, MEDICULES TECHNOLOGIES, LIMITED. NE SAURAIT ÊTRE TENUE RESPONSABLE DES DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX OU CONSÉCUTIFS, NI DES ERREURS CLINIQUES, DE DÉLIVRANCE, DE LIVRAISON OU DE PAIEMENT TIERS. NOTRE RESPONSABILITÉ GLOBALE EST LIMITÉE AUX FRAIS D'ABONNEMENT VERSÉS À MEDICULES AU COURS DES DOUZE (12) MOIS PRÉCÉDANT LA RÉCLAMATION.",
           },
         ],
       },
       {
-        h: "11. Limitation de responsabilité",
+        h: "11. Droit applicable, modifications et contact",
         blocks: [
           {
-            caps: "DANS TOUTE LA MESURE PERMISE PAR LA LOI APPLICABLE, Medicules ET SES AFFILIÉS NE SAURAIENT ÊTRE TENUS RESPONSABLES DE TOUT DOMMAGE INDIRECT, ACCESSOIRE, SPÉCIAL, CONSÉCUTIF, PUNITIF OU EXEMPLAIRE, Y COMPRIS LA PERTE DE BÉNÉFICES, DE REVENUS, DE DONNÉES OU D'OPPORTUNITÉS COMMERCIALES, DÉCOULANT DE VOTRE UTILISATION DES SERVICES (OU DE VOTRE IMPOSSIBILITÉ DE LES UTILISER) OU Y ÉTANT LIÉS.",
+            p: "Les présentes Conditions sont régies par les lois de la **République fédérale du Nigeria**, et tout litige relève de la compétence exclusive des tribunaux compétents du Nigeria. Nous pouvons mettre à jour ces Conditions ; votre utilisation continue après leur entrée en vigueur vaut acceptation.",
           },
           {
-            p: "Notre responsabilité totale cumulée au titre des présentes Conditions ne pourra excéder le plus élevé des montants suivants : (a) les sommes que vous nous avez versées au cours des douze (12) mois précédant la réclamation, ou (b) cent dollars américains (100 $ US).",
+            p: "Pour toute question relative aux présentes Conditions, écrivez-nous à {email}.",
           },
-          {
-            p: "Aucune disposition des présentes Conditions n'exclut ni ne limite une responsabilité qui ne peut être exclue ou limitée en vertu de la loi applicable.",
-          },
-        ],
-      },
-      {
-        h: "12. Indemnisation",
-        blocks: [
-          {
-            p: "Vous vous engagez à défendre, indemniser et dégager de toute responsabilité Medicules, ses affiliés ainsi que leurs dirigeants, administrateurs, employés et agents respectifs à l'égard de toute réclamation, tout dommage, toute perte, toute responsabilité et tous frais (y compris les honoraires juridiques raisonnables) découlant de votre utilisation des Services, de vos Données du Client, des soins que vous dispensez aux patients, de votre violation des présentes Conditions ou de votre violation de toute loi ou de tout droit de tiers, ou s'y rapportant.",
-          },
-        ],
-      },
-      {
-        h: "13. Résiliation et exportation des données",
-        blocks: [
-          {
-            p: "Nous pouvons suspendre ou résilier immédiatement votre accès aux Services si vous enfreignez les présentes Conditions ou si nous estimons que cela est nécessaire pour protéger la sécurité ou l'intégrité de la plateforme.",
-          },
-          {
-            p: "En cas de résiliation, votre droit d'utiliser les Services prend fin. Vous pouvez demander l'exportation de vos Données du Client, y compris les dossiers des patients, dans un délai de trente (30) jours après la résiliation. Passé ce délai, nous supprimerons définitivement les données conformément à notre politique de conservation, sauf lorsque la loi nous impose de les conserver. Il vous appartient de respecter les obligations de conservation des dossiers applicables à votre établissement ; veuillez donc exporter vos dossiers avant la fermeture de votre compte.",
-          },
-        ],
-      },
-      {
-        h: "14. Droit applicable et règlement des litiges",
-        blocks: [
-          {
-            p: "Les présentes Conditions sont régies et interprétées conformément aux lois de la République fédérale du Nigeria. Les parties tenteront d'abord de résoudre tout litige par une discussion de bonne foi. À défaut, toute action en justice découlant des présentes Conditions sera portée devant les tribunaux compétents du Nigeria, et vous consentez à leur compétence personnelle.",
-          },
-        ],
-      },
-      {
-        h: "15. Modifications des présentes Conditions",
-        blocks: [
-          {
-            p: "Nous pouvons modifier les présentes Conditions à tout moment en publiant une version révisée sur le site web. La poursuite de l'utilisation des Services après la date d'entrée en vigueur de toute modification vaut acceptation des Conditions mises à jour.",
-          },
-        ],
-      },
-      {
-        h: "16. Nous contacter",
-        blocks: [
-          { p: "Pour toute question concernant les présentes Conditions, veuillez nous écrire à :" },
-          { email: true },
         ],
       },
     ],
