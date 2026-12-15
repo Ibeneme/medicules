@@ -146,7 +146,7 @@ export default function LandingPageFooter() {
               <p className="max-w-[280px] text-[14px] leading-relaxed text-white/55 sm:text-[15px]">
                 <T>
                   Connected electronic medical records that make hospital
-                  workflows, billing, HMOs, and care management effortless.
+                  workflows, billing, and care management effortless.
                 </T>
               </p>
             </div>

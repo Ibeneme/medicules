@@ -49,7 +49,7 @@ export default async function Page({ params }: LangParams) {
         </div>
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-16">
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white/65 mb-4">
-            {productName} FAQ's
+            <T>{`${productName} FAQs`}</T>
             <span style={{ color: "var(--primary-color)" }}>.</span>
           </h1>
         </div>

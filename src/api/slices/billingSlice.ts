@@ -4,7 +4,7 @@ import api, { getErrorMessage, type ApiSuccess } from "../services";
 
 /* -------------------------------------------------------------------------- */
 /*  Billing, Cart, Discounts & Paystack — client for  /companies/:id/billing  */
-/*  Server contract: medbrainers-api  src/modules/billing  (README-BILLING.md) */
+/*  Server contract: medicules-server  src/modules/billing  (README-BILLING.md) */
 /*                                                                            */
 /*  • Every call is tenant-scoped by `facilityId` (= the server's companyId).   */
 /*  • Money is in MAJOR units (₦1,250.50 = 1250.5) with at most 2 decimals.    */

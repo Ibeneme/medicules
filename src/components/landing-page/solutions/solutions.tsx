@@ -1281,11 +1281,7 @@ export default function SolutionsPage() {
 
           <div className="flex flex-col items-start gap-5 md:pb-2">
             <p className="max-w-sm text-sm leading-relaxed text-white/60 md:text-base">
-              <T>
-                At {productName}, we help hospitals and clinics run
-                smarter with connected, reliable medical software that actually
-                performs.
-              </T>
+              <T>{`At ${productName}, we help hospitals and clinics run smarter with connected, reliable medical software that actually performs.`}</T>
             </p>
             <a
               href="#hospital-management"

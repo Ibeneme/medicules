@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: LangParams) {
     params,
     "/pricing",
     "Pricing & FAQs",
-    "Simple, transparent MedBrainers EMR pricing for clinics, hospitals, and multi-branch groups. Compare plans and read answers to common questions."
+    "Simple, transparent Medicules EMR pricing for clinics, hospitals, and multi-branch groups. Compare plans and read answers to common questions."
   );
 }
 

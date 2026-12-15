@@ -43,5 +43,9 @@ export function useT() {
 export function T({ children }: { children?: React.ReactNode }) {
   const { dict } = useContext(I18nContext);
   if (typeof children === "string") return <>{translate(dict, children)}</>;
+  // "At {productName}, we…" arrives as several text pieces: join them and translate as one sentence
+  if (Array.isArray(children) && children.every((c) => typeof c === "string" || typeof c === "number")) {
+    return <>{translate(dict, children.join(""))}</>;
+  }
   return <>{children}</>;
 }
