@@ -46,7 +46,8 @@ const frExtra: Dictionary = {
   "Encrypted Client & Patient Data": "Données clients et patients chiffrées",
   "AI Integration & Analysis": "Intégration et analyse par IA",
   "One software": "Un seul logiciel",
-  "Your Healthcare’s second brain.": "Le second cerveau de votre hôpital de santé.",
+  "Your Healthcare’s second brain.": "Le système d'exploitation des soins modernes.",
+  "The operating system for modern care.": "Le système d'exploitation des soins modernes.",
   "Designed for excellence across every clinical tier, bringing all patient records, histories, lab results, tests and prescriptions together in one place. Empowering healthcare providers and patients with reliable, connected infrastructure.": "Conçu pour l'excellence à tous les niveaux cliniques, il réunit en un seul endroit tous les dossiers patients, historiques, résultats de laboratoire, examens et ordonnances. Il donne aux professionnels de santé et aux patients une infrastructure fiable et connectée.",
 
   // ---- Home: EMR cards ----
