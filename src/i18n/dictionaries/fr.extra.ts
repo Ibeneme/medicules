@@ -7,6 +7,7 @@ import type { Dictionary } from "../translate";
  * Keys are the exact English text; a missing key falls back to English.
  */
 const frExtra: Dictionary = {
+  "Cookie settings": "Paramètres des cookies",
   // ---- Demo page ----
   "Book a demo": "Réserver une démo",
   "See": "Voyez",

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ShopView } from "@/components/shop/ShopView";
 import { DashboardI18nProvider } from "@/i18n/dashboard-provider";
+import CookieConsentBanner from "@/components/main/CookieConsentBanner";
 
 /* Storefront read straight from the address: /<store> or /<store>/<product> on the shop domain.
    On Vercel, shop.medicules.com/<store> lands on the marketing [lang] route, whose page is saved and
@@ -36,6 +37,7 @@ export function ShopFromPath() {
   return (
     <DashboardI18nProvider>
       <ShopView slug={slug} productId={productId} />
+      <CookieConsentBanner />
     </DashboardI18nProvider>
   );
 }

@@ -11,6 +11,7 @@ import PaymentLobbyModal from "@/components/billing/PaymentLobbyModal";
 import LifecycleBanner from "@/components/billing/LifecycleBanner";
 import AnnouncementBanner from "@/components/billing/AnnouncementBanner";
 import LockedOutScreen from "@/components/billing/LockedOutScreen";
+import CookieConsentBanner from "@/components/main/CookieConsentBanner";
 
 /**
  * Decides between the normal dashboard tree and the full-screen lockout per the "whenever the
@@ -70,6 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <Suspense fallback={null}>
                 <PaymentLobbyModal />
               </Suspense>
+              <CookieConsentBanner />
             </SubscriptionProvider>
           </ToastProvider>
         </ThemeProvider>
