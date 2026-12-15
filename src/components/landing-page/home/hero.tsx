@@ -9,7 +9,7 @@ import { StartLabel } from "@/components/atoms/StartLabel";
 import { PRIMARY_COLOR } from "@/constants/colors";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const IMAGE_SRC = "https://images.unsplash.com/photo-1769072610024-5b8a50f05c73?w=2400&q=80";
+const IMAGE_SRC = "/medbrainers-team.svg";
 
 /**
  * Framed, photo-led hero: a rounded photo panel with a giant brand word across the top,
@@ -46,12 +46,12 @@ export default function Hero() {
         >
           <Image
             src={IMAGE_SRC}
-            alt="A surgeon in blue scrubs standing in an operating theatre"
+            alt="A clinician in scrubs reviewing patient records at a workstation"
             fill
             priority
             sizes="100vw"
             className="object-cover"
-            style={{ objectPosition: "center 25%" }}
+            style={{ objectPosition: "65% 40%" }}
           />
           <div className="absolute inset-0 bg-black/55" />
           <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent" />
