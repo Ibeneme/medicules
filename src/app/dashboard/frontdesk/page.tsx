@@ -6,12 +6,12 @@ import { useCompanyFeatures } from "@/hooks/useCompanyFeatures";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { HeartPulse, Loader2, Search, Stethoscope, UserPlus, XCircle } from "lucide-react";
+import { HeartPulse, Loader2, Search, Stethoscope, UserPlus, X, XCircle } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/api/hooks";
 import { useFacilityId } from "@/hooks/useFacilityId";
 import { useToast } from "@/contexts/toast-context";
 import { useTheme } from "@/contexts/theme-context";
-import { fetchPatients } from "@/api/slices";
+import type { Patient } from "@/api/types";
 import {
   assignDoctors,
   checkInPatient,
@@ -67,11 +67,14 @@ export default function FrontDeskPage() {
   const staff = useStaff(facilityId);
 
   const checkingIn = useAppSelector((s) => s.visits.checkingIn);
-  const patients = useAppSelector((s) => s.patients.list);
   const { items: board, loading, reload } = useBoard(facilityId, "all");
 
   const [search, setSearch] = useState("");
+  const [cachedPatients, setCachedPatients] = useState<Patient[]>([]);
+  const [remotePatients, setRemotePatients] = useState<Patient[]>([]);
+  const [searchingPatients, setSearchingPatients] = useState(false);
   const [patientId, setPatientId] = useState("");
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [type, setType] = useState<VisitType>("outpatient");
   const [priority, setPriority] = useState<QueuePriority>("routine");
   const [payer, setPayer] = useState<"cash" | "hmo">("cash");
@@ -92,11 +95,90 @@ export default function FrontDeskPage() {
   const [confirmVisit, setConfirmVisit] = useState<BoardVisit | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Load an initial page of patients for instant client-side search
+  useEffect(() => {
+    if (!facilityId) {
+      setCachedPatients([]);
+      setRemotePatients([]);
+      return;
+    }
+    let cancelled = false;
+    setSearchingPatients(true);
+    api
+      .get(`/companies/${facilityId}/patients`, { params: { limit: 100 } })
+      .then((r) => {
+        if (!cancelled) {
+          const rows: Patient[] = r.data?.data ?? [];
+          setCachedPatients(rows);
+          setRemotePatients(rows);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCachedPatients([]);
+      })
+      .finally(() => {
+        if (!cancelled) setSearchingPatients(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [facilityId]);
+
+  // Debounced server-side search for large patient directories (>100 patients)
   useEffect(() => {
     if (!facilityId) return;
-    const t = setTimeout(() => void dispatch(fetchPatients({ facilityId, search: search || undefined, limit: 20 })), 300);
-    return () => clearTimeout(t);
-  }, [facilityId, search, dispatch]);
+    const term = search.trim();
+    if (!term) {
+      setRemotePatients(cachedPatients);
+      setSearchingPatients(false);
+      return;
+    }
+    let cancelled = false;
+    setSearchingPatients(true);
+    const timer = setTimeout(() => {
+      api
+        .get(`/companies/${facilityId}/patients`, { params: { search: term, limit: 50 } })
+        .then((r) => {
+          if (!cancelled) setRemotePatients(r.data?.data ?? []);
+        })
+        .catch(() => {
+          if (!cancelled) setRemotePatients([]);
+        })
+        .finally(() => {
+          if (!cancelled) setSearchingPatients(false);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [facilityId, search, cachedPatients]);
+
+  // Combine server results + local cache and filter immediately by name, Patient Card No. (MRN), phone, or email
+  const visiblePatients = useMemo(() => {
+    const byId = new Map<string, Patient>();
+    for (const p of remotePatients) if (p?._id) byId.set(p._id, p);
+    for (const p of cachedPatients) if (p?._id && !byId.has(p._id)) byId.set(p._id, p);
+    const merged = Array.from(byId.values());
+    const term = search.trim().toLowerCase();
+    if (!term) return merged.slice(0, 50);
+    const tokens = term.split(/\s+/).filter(Boolean);
+    return merged.filter((p) => {
+      const haystack = [
+        p.firstName,
+        p.middleName,
+        p.lastName,
+        p.mrn,
+        p.phone,
+        p.email,
+        p.nationalId,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return tokens.every((tok) => haystack.includes(tok));
+    });
+  }, [remotePatients, cachedPatients, search]);
 
   useEffect(() => {
     if (type === "emergency") setPriority("emergency");
@@ -119,7 +201,13 @@ export default function FrontDeskPage() {
   }, [facilityId, patientId, payer]);
   const chosenCover = covers.find((c) => c._id === coverId);
 
-  const selected = useMemo(() => patients.find((p) => p._id === patientId), [patients, patientId]);
+  const selected = useMemo(
+    () =>
+      selectedPatient?._id === patientId
+        ? selectedPatient
+        : visiblePatients.find((p) => p._id === patientId) ?? cachedPatients.find((p) => p._id === patientId),
+    [selectedPatient, visiblePatients, cachedPatients, patientId],
+  );
   const deptOptions = [
     { value: "", label: "Auto (Consultation)" },
     ...((departments as any[]) ?? []).map((d) => ({ value: d._id, label: d.name })),
@@ -149,6 +237,8 @@ export default function FrontDeskPage() {
       "success",
     );
     setPatientId("");
+    setSelectedPatient(null);
+    setSearch("");
     setComplaint("");
     setPaCode("");
     setDoctorIds([]);
@@ -199,30 +289,92 @@ export default function FrontDeskPage() {
 
           <label className="mb-1 block text-xs opacity-60">Find patient (name or Patient Card No.)</label>
           <div className="relative mb-2">
-            <Search size={15} className="absolute left-3 top-2.5 opacity-50" />
+            <Search size={15} className="pointer-events-none absolute left-3 top-2.5 opacity-50" />
             <input
-              className={`${input} pl-9`}
+              type="text"
+              className={`${input} pl-9 pr-9`}
               style={{ borderColor: colors.border }}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="e.g., Ada Okafor or MRN-0012"
+              aria-label="Find patient (name or Patient Card No.)"
             />
+            {searchingPatients ? (
+              <Loader2 size={15} className="absolute right-3 top-2.5 animate-spin opacity-50" />
+            ) : search ? (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-2 rounded-md p-0.5 opacity-60 hover:opacity-100"
+              >
+                <X size={15} />
+              </button>
+            ) : null}
           </div>
-          <div className="mb-4 max-h-40 overflow-auto rounded-xl border border-dashed p-1" style={{ borderColor: colors.border }}>
-            {patients.length === 0 ? (
+
+          {selected && (
+            <div
+              className="mb-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
+              style={{ borderColor: primaryColor, background: `${primaryColor}14` }}
+            >
+              <div className="min-w-0 truncate">
+                <span className="opacity-60">Selected patient: </span>
+                <span className="font-semibold" data-no-translate>
+                  {[selected.firstName, selected.middleName, selected.lastName].filter(Boolean).join(" ")}
+                </span>
+                {selected.mrn && (
+                  <span className="ml-1.5 font-mono opacity-75" data-no-translate>
+                    ({selected.mrn})
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPatientId("");
+                  setSelectedPatient(null);
+                }}
+                aria-label="Remove patient"
+                className="shrink-0 rounded-md p-0.5 opacity-70 hover:opacity-100"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
+          <div className="mb-4 max-h-44 overflow-auto rounded-xl border border-dashed p-1" style={{ borderColor: colors.border }}>
+            {searchingPatients && visiblePatients.length === 0 ? (
+              <div className="flex items-center justify-center gap-2 p-3 text-xs opacity-60">
+                <Loader2 size={14} className="animate-spin" /> Searching patients…
+              </div>
+            ) : visiblePatients.length === 0 ? (
               <div className="p-3 text-center text-xs opacity-50">No patients found</div>
             ) : (
-              patients.map((p) => (
-                <button
-                  key={p._id}
-                  onClick={() => setPatientId(p._id)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm ${patientId === p._id ? "text-white" : "hover:bg-neutral-500/10"}`}
-                  style={patientId === p._id ? { background: primaryColor } : undefined}
-                >
-                  <span>{p.firstName} {p.lastName}</span>
-                  <span className="text-xs opacity-70">{p.mrn}</span>
-                </button>
-              ))
+              visiblePatients.map((p) => {
+                const isPicked = patientId === p._id;
+                const displayName = [p.firstName, p.middleName, p.lastName].filter(Boolean).join(" ");
+                return (
+                  <button
+                    key={p._id}
+                    type="button"
+                    onClick={() => {
+                      setPatientId(p._id);
+                      setSelectedPatient(p);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${isPicked ? "text-white" : "hover:bg-neutral-500/10"}`}
+                    style={isPicked ? { background: primaryColor } : undefined}
+                  >
+                    <span className="min-w-0 truncate" data-no-translate>
+                      <span className="block truncate font-medium">{displayName}</span>
+                      {p.phone && <span className="block truncate text-[11px] opacity-70">{p.phone}</span>}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs opacity-75" data-no-translate>
+                      {p.mrn}
+                    </span>
+                  </button>
+                );
+              })
             )}
           </div>
 
