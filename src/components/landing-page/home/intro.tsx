@@ -13,7 +13,7 @@ import { productName } from "@/constants/site";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- Edit these ---------- */
-const IMAGE_SRC = "/assets/landing-page-images/home/vision-folder.jpg";
+const IMAGE_SRC = "https://images.unsplash.com/photo-1590611936760-eeb9bc598548?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
 
 // Placeholder numbers: replace with your real figures.
 const stats: {
