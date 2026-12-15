@@ -16,7 +16,7 @@ import { locales, isLocale, localizePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getT } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/provider";
-import { buildAlternates, ogLocales } from "@/i18n/seo";
+import { buildAlternates, googleVerification, ogLocales } from "@/i18n/seo";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -48,11 +48,14 @@ export async function generateMetadata({
   const title = `${productName} | ${t(SITE.tagline)}`;
   const description = t(SITE.description);
 
+  const verification = googleVerification();
+
   return {
     metadataBase: new URL(SITE.url),
     title: { default: title, template: `%s | ${productName}` },
     description,
     applicationName: productName,
+    ...(verification ? { verification } : {}),
     keywords: [
       t("EMR software Nigeria"),
       t("electronic medical records"),
@@ -60,6 +63,8 @@ export async function generateMetadata({
       t("clinic management software"),
       t("pharmacy management system"),
       t("lab management system"),
+      t("telemedicine software"),
+      t("hospital billing software"),
       SITE.name,
     ],
     icons: {
@@ -124,11 +129,13 @@ function buildJsonLd(lang: Locale) {
             "@type": "ContactPoint",
             contactType: "sales",
             email: EMAILS.sales,
+            availableLanguage: ["English", "French"],
           },
           {
             "@type": "ContactPoint",
             contactType: "customer support",
             email: EMAILS.support,
+            availableLanguage: ["English", "French"],
           },
         ],
       },
@@ -148,7 +155,7 @@ function buildJsonLd(lang: Locale) {
         operatingSystem: "Web",
         description: t(SITE.description),
         url: absoluteUrl(localizePath("/", lang)),
-        inLanguage: lang,
+        inLanguage: ["en", "fr"],
       },
     ],
   };

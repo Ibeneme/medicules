@@ -2,12 +2,14 @@ import type { Dictionary } from "../translate";
 import { productName } from "@/constants/site";
 import frExtra from "./fr.extra";
 import frBilling from "./fr.billing";
+import frDashboard from "./fr.dashboard";
 
 /**
 * French (fr). Keys are the exact English text used in the site; values are the French.
 * A missing key simply falls back to English. Keep this file as the template for new languages.
 */
 const fr: Dictionary = {
+  ...frDashboard,
   ...frExtra,
   ...frBilling,
   // ---- Blog ----

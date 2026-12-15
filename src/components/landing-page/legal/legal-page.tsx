@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SITE } from "@/constants/site";
+import { SITE, ogImages } from "@/constants/site";
 import { isLocale } from "@/i18n/config";
 import { buildAlternates, ogLocales } from "@/i18n/seo";
 import { localizePath } from "@/i18n/config";
@@ -15,15 +15,26 @@ export async function legalMetadata({ params }: Params, slug: LegalSlug): Promis
   if (!isLocale(lang)) return {};
   const doc = legalDocs(slug, lang);
   const path = `/legal/${slug}`;
+  const fullTitle = `${doc.metaTitle} | ${SITE.name}`;
+  const images = ogImages(fullTitle);
   return {
     title: doc.metaTitle,
     description: doc.metaDescription,
     alternates: buildAlternates(lang, path),
     openGraph: {
+      type: "website",
+      siteName: SITE.name,
       url: localizePath(path, lang),
-      title: `${doc.metaTitle} | ${SITE.name}`,
+      title: fullTitle,
       description: doc.metaDescription,
+      images,
       ...ogLocales(lang),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: doc.metaDescription,
+      images: images.map((i) => i.url),
     },
   };
 }

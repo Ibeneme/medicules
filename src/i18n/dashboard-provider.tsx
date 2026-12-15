@@ -35,10 +35,11 @@ export function DashboardI18nProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
+  const dict = useMemo(() => getDictionary(locale), [locale]);
 
   return (
     <DashboardLocaleContext.Provider value={value}>
-      <I18nProvider locale={locale} dict={getDictionary(locale)}>
+      <I18nProvider locale={locale} dict={dict}>
         {children}
       </I18nProvider>
     </DashboardLocaleContext.Provider>
@@ -60,6 +61,7 @@ export function DashboardLanguageToggle({
     <div
       role="group"
       aria-label="Language"
+      data-no-translate
       className="flex h-9 items-center rounded-lg border p-0.5"
       style={{ borderColor, backgroundColor, color }}
     >

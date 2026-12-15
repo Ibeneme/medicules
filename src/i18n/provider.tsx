@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { defaultLocale, type Locale } from "./config";
 import { translate, type Dictionary } from "./translate";
+import { AutoTranslateSubtree } from "./auto-translate";
 import { writeLocaleCookie } from "./locale-preference";
 
 type Ctx = { locale: Locale; dict?: Dictionary };
@@ -28,7 +29,11 @@ export function I18nProvider({
   }, [persist, locale]);
 
   const value = useMemo(() => ({ locale, dict }), [locale, dict]);
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider value={value}>
+      <AutoTranslateSubtree dict={dict}>{children}</AutoTranslateSubtree>
+    </I18nContext.Provider>
+  );
 }
 
 export const useLocale = () => useContext(I18nContext).locale;
