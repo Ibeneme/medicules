@@ -34,10 +34,9 @@ export default function Home() {
     <div>
       <Hero />
       <FeatureSlider />
+      <MedBrainersIntro />
       <EmrImportSection />
       <DnaSection />
-      <FeatureSlider />
-      <MedBrainersIntro />
       <EnterpriseSupportSection />
       <HealthMeetsAI />
       <Testimonials />
