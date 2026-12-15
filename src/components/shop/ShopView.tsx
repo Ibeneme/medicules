@@ -1,8 +1,10 @@
 "use client";
 
-import { use, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import {
+  Moon,
+  Sun,
   ChevronLeft,
   ArrowLeft,
   ArrowRight,
@@ -10,7 +12,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  LayoutGrid,
   Loader2,
   Mail,
   MapPin,
@@ -18,21 +19,17 @@ import {
   Minus,
   Package,
   Phone,
-  Pill,
   Plus,
   Search,
   Send,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
-  Tag,
   X,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { API_CONFIG } from "@/api/config";
-import { DrugArt } from "@/components/shop/DrugArt";
+import { ProductPack } from "@/components/shop/ProductPack";
 import { ShareButton } from "@/components/shop/ShareButton";
-import { DAY, getJsonCookie, removeCookie, setJsonCookie } from "@/utils/cookies";
+import { DAY, getCookie, getJsonCookie, removeCookie, setCookie, setJsonCookie } from "@/utils/cookies";
 
 /* Public pharmacy storefront — no login. Clean product-grid layout:
    floating nav over a hero, big title, category rail, product cards, recommendations,
@@ -80,7 +77,9 @@ const SHOP_THEME_CSS = `
 @media (max-width:400px){.shop-root h3{font-size:13px}.shop-root .grid-cols-2>div>.grid-cols-2{grid-template-columns:1fr}}
 .shop-dark{background:#0b0b0c!important;color:#f4f4f5!important;color-scheme:dark}
 .shop-dark .bg-white,.shop-dark .bg-white\\/95,.shop-dark .bg-white\\/90{background-color:#18181b!important}
-.shop-dark .bg-\\[\\#efefef\\],.shop-dark .bg-\\[\\#f4f4f4\\]{background-color:#0b0b0c!important}
+.shop-dark .bg-\\[\\#efefef\\],.shop-dark .bg-\\[\\#f4f4f4\\],.shop-dark .bg-\\[\\#f3f3f3\\].shop-root,.shop-dark.bg-\\[\\#f3f3f3\\],.shop-dark .bg-\\[\\#fafafa\\]{background-color:#0b0b0c!important}
+.shop-dark .bg-\\[\\#f3f3f3\\]{background-color:#161618!important}
+.shop-dark .text-neutral-400{color:#8b8b93!important}
 .shop-dark .bg-neutral-50,.shop-dark .bg-neutral-100{background-color:#27272a!important}
 .shop-dark .hover\\:bg-neutral-50:hover,.shop-dark .hover\\:bg-neutral-100:hover,.shop-dark .hover\\:bg-neutral-200:hover{background-color:#3f3f46!important}
 .shop-dark .text-neutral-900,.shop-dark .text-neutral-800,.shop-dark .text-neutral-700{color:#f4f4f5!important}
@@ -106,8 +105,16 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   const [qInput, setQInput] = useState("");
   const [cat, setCat] = useState("");
   const [filter, setFilter] = useState<"" | "instock" | "otc" | "few">("");
-  const [catsOpen, setCatsOpen] = useState(true);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1); // how many rows of PER_PAGE are shown ("Show more")
+  const [sort, setSort] = useState<"popular" | "price-asc" | "price-desc" | "name">("popular");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // light / dark: the visitor's own choice (cookie) wins over the store's default
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  useEffect(() => {
+    const saved = getCookie("shop-theme");
+    if (saved === "light" || saved === "dark") setTheme(saved);
+  }, []);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [checkout, setCheckout] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", note: "", fulfilment: "pickup" as "pickup" | "delivery" });
@@ -177,9 +184,17 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
         (filter !== "few" || p.lowStock),
     );
   }, [products, q, cat, filter]);
-  useEffect(() => setPage(1), [q, cat, filter]);
-  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
-  const pageRows = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  useEffect(() => setPage(1), [q, cat, filter, sort]);
+  const sorted = useMemo(() => {
+    const a = [...shown];
+    if (sort === "price-asc") a.sort((x, y) => x.price - y.price);
+    else if (sort === "price-desc") a.sort((x, y) => y.price - x.price);
+    else if (sort === "name") a.sort((x, y) => x.name.localeCompare(y.name));
+    else a.sort((x, y) => Number(y.available) - Number(x.available));
+    return a;
+  }, [shown, sort]);
+  const pageRows = sorted.slice(0, page * PER_PAGE);
+  const hasMore = sorted.length > pageRows.length;
   const recs = useMemo(() => products.filter((p) => p.available).sort((a, b) => Number(a.requiresPrescription) - Number(b.requiresPrescription)).slice(0, 10), [products]);
 
   const lines = products.filter((p) => cart[p.id] > 0).map((p) => ({ ...p, qty: cart[p.id] }));
@@ -281,65 +296,62 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   const pill = "rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700";
 
   return (
-    <div className={`shop-root min-h-screen bg-[#efefef] py-0 text-neutral-900 sm:py-6 ${store.themeMode === "dark" ? "shop-dark" : ""}`} style={{ ["--accent" as string]: accent }}>
+    <div className={`shop-root min-h-screen bg-[#f3f3f3] text-neutral-900 sm:py-8 ${(theme ?? store.themeMode) === "dark" ? "shop-dark" : ""}`} style={{ ["--accent" as string]: accent }}>
       <style>{SHOP_THEME_CSS}</style>
-      <div className="mx-auto max-w-6xl space-y-3 px-0 sm:space-y-4 sm:px-4">
-        {/* ── hero ─────────────────────────────────────────── */}
-        <section className={`relative overflow-hidden ${productId ? "h-[68px] sm:h-[64px]" : "h-[340px] bg-white sm:h-[380px] sm:rounded-[32px] lg:h-[420px]"}`}>
-          {productId ? null : store.bannerUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={store.bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <div className="absolute inset-0 bg-black" />
-          )}
-          {!productId && <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/10" />}
-
-          {/* floating nav */}
-          <nav className="absolute left-3 right-3 top-3 z-10 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:left-8 sm:right-8 sm:top-0 sm:rounded-t-none sm:rounded-b-2xl sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: accent }}><Plus size={18} strokeWidth={3} /></span>
-              <a href={base} className="truncate font-semibold">{store.name}</a>
-            </div>
-            <div className="mx-auto hidden gap-7 text-sm text-neutral-500 md:flex">
-              <a href={productId ? base : "#products"} className="font-semibold text-neutral-900">Shop</a>
-              <a href="#track" className="hover:text-neutral-900">Track order</a>
-              <a href="#contact" className="hover:text-neutral-900">Contact</a>
-            </div>
-            <div className="ml-auto flex items-center gap-1 md:ml-0">
-              <a href={productId ? `${base}#products` : "#products"} aria-label="Search" className="grid h-9 w-9 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50"><Search size={16} /></a>
-              <button onClick={() => setCheckout(true)} aria-label="Open cart" className="relative grid h-9 w-9 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-50">
-                <ShoppingBag size={16} />
-                {count > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{count}</span>}
+      <div className="mx-auto max-w-6xl space-y-3 bg-[#fafafa] pb-4 sm:space-y-4 sm:shadow-[0_1px_0_rgba(0,0,0,.03)]">
+        {/* ── header ─────────────────────────────────────── */}
+        <header className="sticky top-0 z-30 border-b border-neutral-100 bg-white/95 backdrop-blur">
+          <div className="flex h-16 items-center gap-6 px-4 sm:h-20 sm:px-10">
+            <a href={base} className="flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-white" style={{ background: accent }}><Plus size={17} strokeWidth={3} /></span>
+              <span className="truncate text-[15px] font-semibold tracking-tight">{store.name}</span>
+            </a>
+            <nav className="mx-auto hidden gap-7 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-800 xl:gap-9 lg:flex">
+              <a href={productId ? base : "#products"} className="hover:opacity-60">Shop</a>
+              {cats.slice(0, 2).map(([c]) => (
+                <button key={c} onClick={() => { setCat(c); gridRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="uppercase tracking-[0.14em] hover:opacity-60">{c}</button>
+              ))}
+              <a href="#track" className="hover:opacity-60">Track order</a>
+              <a href="#contact" className="hover:opacity-60">Contact</a>
+            </nav>
+            <div className="ml-auto flex shrink-0 items-center gap-4 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] lg:ml-0">
+              <button
+                onClick={() => {
+                  const next = (theme ?? store.themeMode) === "dark" ? "light" : "dark";
+                  setTheme(next);
+                  setCookie("shop-theme", next, { category: "preferences" });
+                }}
+                className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-100"
+                aria-label={(theme ?? store.themeMode) === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={(theme ?? store.themeMode) === "dark" ? "Light mode" : "Dark mode"}
+              >
+                {(theme ?? store.themeMode) === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+              </button>
+              <button onClick={() => setSearchOpen((o) => !o)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Search">
+                <Search size={15} className="sm:hidden" /><span className="hidden sm:inline">Search</span>
+              </button>
+              <button onClick={() => setCheckout(true)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Open cart">
+                <ShoppingBag size={15} className="sm:hidden" /><span className="hidden sm:inline">My cart</span> ({count})
               </button>
             </div>
-          </nav>
-
-          {!productId && (
-            <>
-          {/* giant title */}
-          <h1 aria-label="Shop" className="pointer-events-none absolute inset-x-0 bottom-[118px] select-none text-center text-[clamp(76px,27vw,210px)] font-black leading-[0.8] tracking-tighter text-white drop-shadow-sm sm:bottom-9">
-            Shop
-          </h1>
-
-          {/* title bar overlapping the hero */}
-          <div className="absolute inset-x-3 bottom-0 z-10 flex flex-col gap-2 rounded-t-2xl bg-white px-4 pb-1 pt-3 sm:inset-x-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-4">
-            <h2 className="truncate text-lg font-semibold sm:text-xl">{store.tagline || "Everything for your health"}</h2>
+          </div>
+          {searchOpen && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 setQ(qInput);
+                setSearchOpen(false);
+                if (productId) router.push(`${base}#products`);
                 gridRef.current?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="flex w-full items-center gap-2 rounded-full border border-neutral-200 py-1 pl-3 pr-1 sm:w-80"
+              className="flex items-center gap-3 border-t border-neutral-100 px-4 py-3 sm:px-10"
             >
-              <Search size={14} className="shrink-0 text-neutral-400" />
-              <input value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}...`} className="min-w-0 flex-1 bg-transparent text-xs outline-none" />
-              <button className="rounded-full px-4 py-1.5 text-xs font-semibold text-white" style={{ background: accent }}>Search</button>
+              <Search size={16} className="text-neutral-400" />
+              <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+              <button className="bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
             </form>
-          </div>
-            </>
           )}
-        </section>
+        </header>
 
         {payNote && (
           <div className="mx-3 flex flex-wrap items-center gap-3 rounded-[28px] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:mx-0 sm:p-5">
@@ -388,75 +400,73 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
           })()
         ) : (
           /* ── catalogue ── */
-          <section id="products" ref={gridRef} className="grid scroll-mt-4 grid-cols-1 gap-3 px-3 sm:gap-4 sm:px-0 md:grid-cols-[230px_minmax(0,1fr)] [&>*]:min-w-0">
-            <aside className="h-fit space-y-1 rounded-[28px] bg-white p-5 text-sm md:sticky md:top-4">
-              <h3 className="mb-3 text-base font-semibold">Category</h3>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden">
-                {[["", "All"], ...cats.map(([c]) => [c, c])].map(([k, l]) => (
-                  <button key={k || "all"} onClick={() => setCat(k)} className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs ${cat === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}>{l}</button>
-                ))}
+          <section id="products" ref={gridRef} className="scroll-mt-20 px-4 pb-14 pt-8 sm:px-10 sm:pt-12">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{cat || (q ? `Results for “${q}”` : "All medicines")}</h1>
+                {store.tagline && !q && !cat && <p className="mt-1 text-sm text-neutral-500">{store.tagline}</p>}
               </div>
-              <div className="hidden md:block">
-                <button onClick={() => { setCat(""); setCatsOpen((o) => !o); }} className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs ${!cat ? "bg-neutral-100 font-medium" : ""}`}>
-                  <LayoutGrid size={14} /> All products
-                  <span className="ml-auto rounded-md bg-red-500 px-1.5 text-[10px] font-bold text-white">{products.length}</span>
-                  <ChevronDown size={13} className={`transition ${catsOpen ? "" : "-rotate-90"}`} />
-                </button>
-                {catsOpen && (
-                  <ul className="ml-4 border-l border-neutral-200">
-                    {cats.map(([c, n]) => (
-                      <li key={c}>
-                        <button onClick={() => setCat(c)} className={`relative flex w-full items-center gap-2 py-2 pl-4 text-left text-xs before:absolute before:left-0 before:top-1/2 before:h-px before:w-3 before:bg-neutral-200 ${cat === c ? "font-semibold text-neutral-900" : "text-neutral-600 hover:text-neutral-900"}`}>
-                          <Pill size={12} /> {c} <span className="ml-auto text-[10px] text-neutral-400">{n}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="mt-2 space-y-0.5">
-                  {([["instock", "In stock", Package], ["otc", "No prescription needed", ShieldCheck], ["few", "Few left", Sparkles]] as const).map(([k, l, Icon]) => (
-                    <button key={k} onClick={() => setFilter(filter === k ? "" : k)} className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs ${filter === k ? "bg-neutral-100 font-medium" : "text-neutral-600 hover:text-neutral-900"}`}>
-                      <Icon size={14} /> {l}
-                      {filter === k && <X size={12} className="ml-auto" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2 overflow-x-auto pt-2 md:hidden">
-                {([["instock", "In stock"], ["otc", "No prescription"], ["few", "Few left"]] as const).map(([k, l]) => (
-                  <button key={k} onClick={() => setFilter(filter === k ? "" : k)} className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs ${filter === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200"}`}>{l}</button>
-                ))}
-              </div>
-            </aside>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-400">
+                <button onClick={() => { setCat(""); setQ(""); setQInput(""); }} className="text-neutral-600 hover:text-neutral-900">Home</button>
+                <span>›</span>
+                <span className={cat ? "" : "text-neutral-900"}>Shop</span>
+                {cat && (<><span>›</span><span className="text-neutral-900">{cat}</span></>)}
+              </nav>
+            </div>
 
-            <div className="rounded-[28px] bg-white p-4 sm:p-6">
-              {q && (
-                <div className="mb-4 flex items-center gap-2 text-sm text-neutral-500">
-                  Results for “{q}” <button onClick={() => { setQ(""); setQInput(""); }} className="rounded-full bg-neutral-100 p-1" aria-label="Clear search"><X size={12} /></button>
-                </div>
-              )}
-              {pageRows.length === 0 ? (
-                <p className="py-20 text-center text-sm text-neutral-500">No products match.</p>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-                  {pageRows.map((p) => (
-                    <ProductCard key={p.id} p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} />
-                  ))}
-                </div>
-              )}
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <button onClick={() => setFiltersOpen((o) => !o)} className="flex items-center gap-1.5 bg-neutral-900 px-4 py-2 text-xs font-medium text-white">
+                {filtersOpen ? <X size={12} /> : <Plus size={12} />} Filter{cat || filter ? " (on)" : ""}
+              </button>
+              <label className="flex items-center gap-1.5 text-xs text-neutral-400">
+                Sort by:
+                <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="cursor-pointer bg-transparent pr-1 font-medium text-neutral-900 outline-none">
+                  <option value="popular">Popular</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                  <option value="name">Name</option>
+                </select>
+              </label>
+            </div>
 
-              {pages > 1 && (
-                <div className="mt-10 flex items-center justify-between border-t border-neutral-100 pt-5 text-xs">
-                  <button disabled={page === 1} onClick={() => setPage(page - 1)} className="flex items-center gap-1 font-medium disabled:opacity-30"><ArrowLeft size={14} /> Previous</button>
-                  <div className="flex gap-1">
-                    {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                      <button key={n} onClick={() => setPage(n)} className={`h-7 w-7 rounded-md ${n === page ? "bg-neutral-100 font-semibold" : "text-neutral-500"}`}>{n}</button>
+            {filtersOpen && (
+              <div className="mt-4 grid gap-6 border border-neutral-200 p-5 text-sm sm:grid-cols-[2fr_1fr]">
+                <div>
+                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500">Category</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[["", `All (${products.length})`], ...cats.map(([c, n]) => [c, `${c} (${n})`])].map(([k, l]) => (
+                      <button key={k || "all"} onClick={() => setCat(k)} className={`border px-3 py-1.5 text-xs ${cat === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
                     ))}
                   </div>
-                  <button disabled={page === pages} onClick={() => setPage(page + 1)} className="flex items-center gap-1 font-medium disabled:opacity-30">Next <ArrowRight size={14} /></button>
                 </div>
-              )}
-            </div>
+                <div>
+                  <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500">Show only</p>
+                  <div className="flex flex-wrap gap-2">
+                    {([["instock", "In stock"], ["otc", "No prescription"], ["few", "Few left"]] as const).map(([k, l]) => (
+                      <button key={k} onClick={() => setFilter(filter === k ? "" : k)} className={`border px-3 py-1.5 text-xs ${filter === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {pageRows.length === 0 ? (
+              <p className="py-24 text-center text-sm text-neutral-500">No products match.</p>
+            ) : (
+              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-3">
+                {pageRows.map((p) => (
+                  <ProductCard key={p.id} p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} />
+                ))}
+              </div>
+            )}
+
+            {hasMore && (
+              <div className="mt-14 flex justify-center">
+                <button onClick={() => setPage(page + 1)} className="flex items-center gap-2 border border-neutral-900 px-5 py-2 text-xs font-medium hover:bg-neutral-900 hover:text-white">
+                  Show more <ChevronDown size={12} className="-rotate-90" />
+                </button>
+              </div>
+            )}
           </section>
         )}
 
@@ -595,7 +605,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
                   <ul className="space-y-3">
                     {lines.map((l) => (
                       <li key={l.id} className="flex items-center gap-3 text-sm">
-                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">{l.image ? <img src={l.image} alt="" className="h-full w-full object-cover" /> : <DrugArt name={l.genericName} form={l.form} size={0.4} />}</div>
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">{l.image ? <img src={l.image} alt="" className="h-full w-full object-cover" /> : <ProductPack compact name={l.name} genericName={l.genericName} category={l.category} />}</div>
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-medium">{l.name}</div>
                           <div className="text-xs text-neutral-500">{naira(l.price)}</div>
@@ -680,31 +690,36 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
 
 function ProductArt({ p, size = 1 }: { p: Product; size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return p.image ? <img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : <DrugArt name={p.genericName} form={p.form} size={size} />;
+  return p.image ? <img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : <ProductPack name={p.name} genericName={p.genericName} strength={p.strength} form={p.form} category={p.category} rx={p.requiresPrescription} />;
 }
 
-function ProductCard({ p, accent, pill, onAdd, onBuy, onOpen, inCart }: { p: Product; accent: string; pill: string; onAdd: () => void; onBuy: () => void; onOpen: () => void; inCart: number }) {
+function ProductCard({ p, accent, onAdd, onOpen, inCart }: { p: Product; accent: string; pill?: string; onAdd: () => void; onBuy?: () => void; onOpen: () => void; inCart: number }) {
+  const badge = !p.available ? "SOLD OUT" : p.lowStock ? "FEW LEFT" : p.requiresPrescription ? "RX" : null;
   return (
-    <div className="flex flex-col rounded-[24px] border border-neutral-100 bg-white p-2.5 transition hover:shadow-[0_8px_30px_rgba(0,0,0,.06)]">
-      <button type="button" onClick={onOpen} className="relative block aspect-[4/3] overflow-hidden rounded-[18px] text-left" aria-label={`View ${p.name}`}>
-        <ProductArt p={p} />
-        {p.category && <span className={`absolute right-2 top-2 hidden sm:inline-flex ${pill}`}>{p.category}</span>}
-        {p.requiresPrescription && <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-red-600">Rx</span>}
-        {!p.available && <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-neutral-500">Out of stock</span>}
-      </button>
-      <button type="button" onClick={onOpen} className="mt-3 flex items-start justify-between gap-2 px-1 text-left">
-        <h3 className="line-clamp-2 text-sm font-medium sm:text-base">{p.name}</h3>
-        <span className="shrink-0 text-sm font-semibold sm:text-base">{naira(p.price)}</span>
-      </button>
-      <div className="mt-0.5 flex items-center gap-1 px-1 text-[11px] text-neutral-500">
-        <Tag size={11} /> {p.form ?? "Medicine"}{p.lowStock ? <span className="ml-1 text-amber-600">· few left</span> : null}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button disabled={!p.available} onClick={onAdd} className="rounded-full border border-neutral-200 py-2 text-[11px] font-semibold hover:bg-neutral-50 disabled:opacity-40 sm:text-xs">
-          {inCart ? `In cart (${inCart})` : "Add to cart"}
+    <div className="group flex flex-col">
+      <div className="relative aspect-square overflow-hidden bg-[#f3f3f3]">
+        <button type="button" onClick={onOpen} className="block h-full w-full" aria-label={`View ${p.name}`}>
+          <div className="h-full w-full transition duration-500 group-hover:scale-[1.04]"><ProductArt p={p} /></div>
         </button>
-        <button disabled={!p.available} onClick={onBuy} className="rounded-full py-2 text-[11px] font-semibold text-white disabled:opacity-40 sm:text-xs" style={{ background: accent }}>Buy now</button>
+        {badge && <span className="absolute right-0 top-6 bg-neutral-900 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-white">{badge}</span>}
+        {p.available && (
+          <button
+            type="button"
+            onClick={onAdd}
+            className="absolute inset-x-3 bottom-3 py-2.5 text-xs font-medium text-white opacity-100 transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+            style={{ background: inCart ? accent : "#111" }}
+          >
+            {inCart ? `In cart (${inCart}) · add one more` : "Add to cart"}
+          </button>
+        )}
       </div>
+      <button type="button" onClick={onOpen} className="mt-4 text-left">
+        <h3 className="line-clamp-2 text-sm text-neutral-900">{p.name}</h3>
+        <p className="mt-1 text-xs text-neutral-400">
+          {naira(p.price)}
+          {p.form ? <span> · {p.form}</span> : null}
+        </p>
+      </button>
     </div>
   );
 }
