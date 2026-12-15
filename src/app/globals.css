@@ -1,17 +1,17 @@
 @import "tailwindcss";
 @import "./theme.css";
 
-/* Font test: body text in Stack Sans Text (uiFont stack as fallback), headings in Bricolage Grotesque.
+/* Font test: body text in Parkinsans (uiFont stack as fallback), headings in Bricolage Grotesque.
    To go back to Lufga: set --font-lufga to var(--font-lufga-file), sans-serif and delete the heading rule. */
 @theme {
-  --font-lufga: "Stack Sans Text", "Stack Sans Text Fallback", uiFont, "uiFont Fallback", system-ui, sans-serif;
+  --font-lufga: var(--font-body-file), "Parkinsans", uiFont, "uiFont Fallback", system-ui, sans-serif;
   --font-heading: var(--font-heading-file), system-ui, sans-serif;
 }
 
 body {
   background-color: #000000;
   color: #ffffff;
-  font-family: "Stack Sans Text", "Stack Sans Text Fallback", uiFont, "uiFont Fallback", system-ui, sans-serif;
+  font-family: var(--font-body-file), "Parkinsans", uiFont, "uiFont Fallback", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
