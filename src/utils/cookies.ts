@@ -90,7 +90,7 @@ export function openCookieSettings() {
 }
 
 /** Cookies that only remember how you like things laid out (category "preferences"). */
-const PREFERENCE_COOKIES: Array<string | { prefix: string }> = ["help-btn-pos", { prefix: "emr_floating_carts_pos_" }];
+const PREFERENCE_COOKIES: Array<string | { prefix: string }> = ["help-btn-pos", "shop-theme", { prefix: "emr_floating_carts_pos_" }];
 
 function clearByPrefix(prefix: string) {
   if (!isBrowser()) return;
