@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: LangParams) {
   return pageMetadata(
     params,
     "/faqs",
-    "Frequently Asked Questions | Medicules",
+    "Frequently Asked Questions",
     "Find answers to common questions about Medicules EMR, clinical modules, telemedicine, pharmacy inventory, and hospital workflows."
   );
 }

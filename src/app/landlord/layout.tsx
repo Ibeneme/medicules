@@ -30,6 +30,7 @@ import {
   landlordApi,
 } from "@/lib/landlord/landlord-api";
 import { ThemeProvider, useTheme } from "@/contexts/theme-context";
+import { DashboardI18nProvider, DashboardLanguageToggle } from "@/i18n/dashboard-provider";
 
 const SECTIONS: { title: string; items: { href: string; label: string; icon: typeof LayoutDashboard }[] }[] = [
   {
@@ -231,6 +232,11 @@ function LandlordChrome({ children }: { children: React.ReactNode }) {
                   </ul>
                 )}
               </div>
+              <DashboardLanguageToggle
+                borderColor={colors.border}
+                backgroundColor={activeBg}
+                color={colors.text}
+              />
               <button onClick={(e) => toggleTheme({ clientX: e.clientX, clientY: e.clientY })} className={`grid h-8 w-8 place-items-center rounded-md ${hover}`} aria-label="Toggle theme">
                 {dark ? <Sun size={16} /> : <Moon size={16} />}
               </button>
@@ -334,10 +340,12 @@ export default function LandlordLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ThemeProvider>
-      <Suspense fallback={null}>
-        <LandlordChrome>{children}</LandlordChrome>
-      </Suspense>
-    </ThemeProvider>
+    <DashboardI18nProvider>
+      <ThemeProvider>
+        <Suspense fallback={null}>
+          <LandlordChrome>{children}</LandlordChrome>
+        </Suspense>
+      </ThemeProvider>
+    </DashboardI18nProvider>
   );
 }
