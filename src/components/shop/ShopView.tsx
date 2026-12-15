@@ -9,7 +9,6 @@ import {
   Moon,
   Sun,
   ChevronLeft,
-  ArrowLeft,
   ArrowRight,
   Bike,
   CheckCircle2,
@@ -56,6 +55,7 @@ type StoreInfo = {
   about?: string;
   contacts?: { emails: string[]; phones: string[]; addresses: string[] };
   paymentsReady?: boolean;
+  logoUrl?: string;
 };
 type ChatMsg = { from: "customer" | "store"; body: string; at: string; authorName?: string };
 
@@ -149,7 +149,6 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   const [payNote, setPayNote] = useState<string | null>(null);
   const [trackCode, setTrackCode] = useState("");
   const [tracked, setTracked] = useState<any>(null);
-  const recRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -199,7 +198,6 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   }, [shown, sort]);
   const pageRows = sorted.slice(0, page * PER_PAGE);
   const hasMore = sorted.length > pageRows.length;
-  const recs = useMemo(() => products.filter((p) => p.available).sort((a, b) => Number(a.requiresPrescription) - Number(b.requiresPrescription)).slice(0, 10), [products]);
 
   const lines = products.filter((p) => cart[p.id] > 0).map((p) => ({ ...p, qty: cart[p.id] }));
   const count = lines.reduce((t, l) => t + l.qty, 0);
@@ -300,62 +298,67 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   const pill = "rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700";
 
   return (
-    <div className={`shop-root min-h-screen bg-[#f3f3f3] text-neutral-900 sm:py-8 ${(theme ?? store.themeMode) === "dark" ? "shop-dark" : ""}`} style={{ ["--accent" as string]: accent }}>
+    <div className={`shop-root min-h-screen bg-[#fafafa] text-neutral-900 ${(theme ?? store.themeMode) === "dark" ? "shop-dark" : ""}`} style={{ ["--accent" as string]: accent }}>
       <style>{SHOP_THEME_CSS}</style>
-      <div className="mx-auto max-w-6xl space-y-3 bg-[#fafafa] pb-4 sm:space-y-4 sm:shadow-[0_1px_0_rgba(0,0,0,.03)]">
-        {/* ── header ─────────────────────────────────────── */}
-        <header className="sticky top-0 z-30 border-b border-neutral-100 bg-white/95 backdrop-blur">
-          <div className="flex h-16 items-center gap-6 px-4 sm:h-20 sm:px-10">
-            <a href={base} className="flex min-w-0 items-center gap-2">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-white" style={{ background: accent }}><Plus size={17} strokeWidth={3} /></span>
-              <span className="truncate text-[15px] font-semibold tracking-tight">{store.name}</span>
-            </a>
-            <nav className="mx-auto hidden gap-7 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-800 xl:gap-9 lg:flex">
-              <a href={productId ? base : "#products"} className="hover:opacity-60">Shop</a>
-              {cats.slice(0, 2).map(([c]) => (
-                <button key={c} onClick={() => { setCat(c); gridRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="uppercase tracking-[0.14em] hover:opacity-60">{c}</button>
-              ))}
-              <a href="#track" className="hover:opacity-60">Track order</a>
-              <a href="#contact" className="hover:opacity-60">Contact</a>
-            </nav>
-            <div className="ml-auto flex shrink-0 items-center gap-4 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] lg:ml-0">
-              <button
-                onClick={() => {
-                  const next = (theme ?? store.themeMode) === "dark" ? "light" : "dark";
-                  setTheme(next);
-                  setCookie("shop-theme", next, { category: "preferences" });
-                }}
-                className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-100"
-                aria-label={(theme ?? store.themeMode) === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                title={(theme ?? store.themeMode) === "dark" ? "Light mode" : "Dark mode"}
-              >
-                {(theme ?? store.themeMode) === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-              </button>
-              <button onClick={() => setSearchOpen((o) => !o)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Search">
-                <Search size={15} className="sm:hidden" /><span className="hidden sm:inline">Search</span>
-              </button>
-              <button onClick={() => setCheckout(true)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Open cart">
-                <ShoppingBag size={15} className="sm:hidden" /><span className="hidden sm:inline">My cart</span> ({count})
-              </button>
-            </div>
-          </div>
-          {searchOpen && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setQ(qInput);
-                setSearchOpen(false);
-                if (productId) router.push(`${base}#products`);
-                gridRef.current?.scrollIntoView({ behavior: "smooth" });
+      {/* ── header ─────────────────────────────────────── */}
+      <header className="sticky top-0 z-30 w-full border-b border-neutral-200/70 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:h-[72px] sm:px-10">
+          <a href={base} className="flex min-w-0 items-center gap-2">
+            {store.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={store.logoUrl} alt={`${store.name} logo`} className="h-9 w-9 shrink-0 rounded-lg border border-neutral-100 bg-white object-contain p-0.5" />
+            ) : (
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white" style={{ background: accent }}><Plus size={17} strokeWidth={3} /></span>
+            )}
+            <span className="truncate text-[15px] font-semibold tracking-tight">{store.name}</span>
+          </a>
+          <nav className="mx-auto hidden gap-7 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-800 xl:gap-9 lg:flex">
+            <a href={productId ? base : "#products"} className="hover:opacity-60">Shop</a>
+            {cats.slice(0, 2).map(([c]) => (
+              <button key={c} onClick={() => { setCat(c); gridRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="uppercase tracking-[0.14em] hover:opacity-60">{c}</button>
+            ))}
+            <a href="#track" className="hover:opacity-60">Track order</a>
+            <a href="#contact" className="hover:opacity-60">Contact</a>
+          </nav>
+          <div className="ml-auto flex shrink-0 items-center gap-4 whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.14em] lg:ml-0">
+            <button
+              onClick={() => {
+                const next = (theme ?? store.themeMode) === "dark" ? "light" : "dark";
+                setTheme(next);
+                setCookie("shop-theme", next, { category: "preferences" });
               }}
-              className="flex items-center gap-3 border-t border-neutral-100 px-4 py-3 sm:px-10"
+              className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200 hover:bg-neutral-100"
+              aria-label={(theme ?? store.themeMode) === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={(theme ?? store.themeMode) === "dark" ? "Light mode" : "Dark mode"}
             >
-              <Search size={16} className="text-neutral-400" />
-              <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-              <button className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
-            </form>
-          )}
-        </header>
+              {(theme ?? store.themeMode) === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+            <button onClick={() => setSearchOpen((o) => !o)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Search">
+              <Search size={15} className="sm:hidden" /><span className="hidden sm:inline">Search</span>
+            </button>
+            <button onClick={() => setCheckout(true)} className="flex items-center gap-1.5 hover:opacity-60" aria-label="Open cart">
+              <ShoppingBag size={15} className="sm:hidden" /><span className="hidden sm:inline">My cart</span> ({count})
+            </button>
+          </div>
+        </div>
+        {searchOpen && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setQ(qInput);
+              setSearchOpen(false);
+              if (productId) router.push(`${base}#products`);
+              gridRef.current?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="mx-auto flex max-w-6xl items-center gap-3 border-t border-neutral-100 px-4 py-3 sm:px-10"
+          >
+            <Search size={16} className="text-neutral-400" />
+            <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            <button className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
+          </form>
+        )}
+      </header>
+      <div className="mx-auto max-w-6xl space-y-3 pb-10 pt-3 sm:space-y-4 sm:pt-4">
 
         {store.paymentsReady === false && (
           <div className="mx-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:mx-10">
@@ -479,124 +482,106 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
           </section>
         )}
 
-        {/* ── recommendations ─────────────────────────────── */}
-        {recs.length > 2 && (
-          <section className="mx-3 overflow-hidden rounded-[28px] bg-white px-4 py-6 sm:mx-0 sm:px-6">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Explore our recommendations</h2>
-              <div className="flex gap-3">
-                <button aria-label="Scroll left" onClick={() => recRef.current?.scrollBy({ left: -300, behavior: "smooth" })}><ArrowLeft size={20} /></button>
-                <button aria-label="Scroll right" onClick={() => recRef.current?.scrollBy({ left: 300, behavior: "smooth" })}><ArrowRight size={20} /></button>
-              </div>
-            </div>
-            <div ref={recRef} className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6">
-              {recs.map((p) => (
-                <div key={p.id} className="w-[220px] shrink-0 snap-start sm:w-[260px]">
-                  <ProductCard p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} canBuy={store.paymentsReady !== false} />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* ── dark CTA with order tracking ────────────────── */}
-        <section id="track" className="mx-3 scroll-mt-4 rounded-[28px] bg-gradient-to-br from-neutral-800 to-neutral-950 p-6 text-white sm:mx-0 sm:p-8">
-          <div className="grid gap-6 md:grid-cols-2 md:items-end">
-            <div>
-              <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">Already ordered?<br />Track it here.</h2>
-              <form onSubmit={(e) => { e.preventDefault(); void track(); }} className="mt-5 flex max-w-sm items-center gap-2 rounded-full border-2 border-white/80 bg-white py-1 pl-4 pr-1">
-                <input value={trackCode} onChange={(e) => setTrackCode(e.target.value.toUpperCase())} placeholder="Tracking code, e.g., 3F9A1C2B7D" className="min-w-0 flex-1 bg-transparent text-xs text-neutral-900 outline-none" />
-                <button className="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold">Track</button>
+        <section id="track" className="mx-3 scroll-mt-24 overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:mx-0">
+          <div className="grid md:grid-cols-[1.3fr_1fr]">
+            <div className="p-6 sm:p-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Order tracking</p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Already ordered? Track it here.</h2>
+              <form onSubmit={(e) => { e.preventDefault(); void track(); }} className="mt-5 flex max-w-md items-center gap-2 rounded-xl border border-neutral-300 bg-white p-1.5 pl-4 focus-within:border-neutral-900">
+                <input value={trackCode} onChange={(e) => setTrackCode(e.target.value.toUpperCase())} placeholder="Tracking code, e.g., 3F9A1C2B7D" className="min-w-0 flex-1 bg-transparent text-sm text-neutral-900 outline-none" />
+                <button className="rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white">Track</button>
               </form>
               {tracked && (
-                <div className="mt-3 max-w-sm rounded-xl bg-white/10 p-3 text-sm">
+                <div className="mt-3 max-w-md rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-sm">
                   <div className="font-semibold">{tracked.orderNumber} · {naira(tracked.total)}</div>
-                  <div className={tracked.status === "cancelled" ? "text-red-300" : tracked.status === "pending_payment" ? "text-amber-300" : "text-green-300"}>{STATUS_TEXT[tracked.status] ?? tracked.status}</div>
+                  <div className={tracked.status === "cancelled" ? "text-red-600" : tracked.status === "pending_payment" ? "text-amber-600" : "text-green-700"}>{STATUS_TEXT[tracked.status] ?? tracked.status}</div>
                   {tracked.status === "out_for_delivery" && tracked.dispatch?.riderName && (
-                    <div className="mt-2 rounded-lg bg-white/10 p-2 text-xs">
+                    <div className="mt-2 rounded-lg bg-white p-2 text-xs">
                       Rider: <b>{tracked.dispatch.riderName}</b>{tracked.dispatch.vehicle ? ` · ${tracked.dispatch.vehicle}` : ""}{tracked.dispatch.plateNumber ? ` (${tracked.dispatch.plateNumber})` : ""}
                       {tracked.dispatch.riderPhone && <a href={`tel:${tracked.dispatch.riderPhone}`} className="ml-1 font-semibold underline">Call {tracked.dispatch.riderPhone}</a>}
                     </div>
                   )}
                   {tracked.status === "pending_payment" && (
-                    <button onClick={() => payNow(trackCode.trim())} className="mt-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-neutral-900">Pay now</button>
+                    <button onClick={() => payNow(trackCode.trim())} className="mt-2 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">Pay now</button>
                   )}
                 </div>
               )}
-              {error && !checkout && <p className="mt-2 text-sm text-red-300">{error}</p>}
+              {error && !checkout && <p className="mt-2 text-sm text-red-600">{error}</p>}
             </div>
-            <div className="text-xs leading-relaxed text-white/70 md:justify-self-end md:text-right">
-              <div className="mb-2 text-sm font-semibold text-white">{store.name}</div>
-              Genuine medicines from a licensed pharmacy.{store.delivery ? ` Delivery ${naira(store.deliveryFee)}${store.deliveryAreas ? ` to ${store.deliveryAreas}` : ""}.` : ""}
-              {store.pickup ? " Or pick up in store." : ""} Pay securely online with card, transfer or USSD.
-            </div>
-          </div>
-        </section>
-
-        {/* ── contact us ─────────────────────────────────── */}
-        <section id="contact" className="mx-3 scroll-mt-4 grid gap-3 sm:mx-0 sm:gap-4 md:grid-cols-3">
-          <div className="rounded-[28px] bg-white p-6 md:col-span-1">
-            <div className="text-xs text-neutral-400">Contact us</div>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight">{store.name}</h2>
-            {store.about && <p className="mt-2 text-sm leading-relaxed text-neutral-600">{store.about}</p>}
-            {store.openingHours && <div className="mt-4 flex items-center gap-2 rounded-2xl bg-neutral-100 px-3 py-2.5 text-sm"><Clock size={15} className="text-neutral-500" /> {store.openingHours}</div>}
-            <div className="mt-4 flex gap-2">
-              {(contactPhones[0]) && <a href={`tel:${contactPhones[0].replace(/\s/g, "")}`} aria-label="Call" className="grid h-10 w-10 place-items-center rounded-full bg-neutral-900 text-white"><Phone size={16} /></a>}
-              {store.whatsapp && <a href={`https://wa.me/${store.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full bg-neutral-900 text-white"><MessageCircle size={16} /></a>}
-              {(store.contacts?.emails?.[0]) && <a href={`mailto:${store.contacts.emails[0]}`} aria-label="Email" className="grid h-10 w-10 place-items-center rounded-full bg-neutral-900 text-white"><Mail size={16} /></a>}
-              <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} aria-label="Chat" className="grid h-10 w-10 place-items-center rounded-full bg-neutral-900 text-white"><Send size={15} /></button>
-            </div>
-            <ShareButton className="mt-4 [&>button]:bg-neutral-100" url={typeof window !== "undefined" ? window.location.origin + base : ""} title={store.name} text={`${store.name} — order medicines online:`} accent={accent} label="Share this store" />
-          </div>
-          <div className="grid gap-3 sm:gap-4 md:col-span-2 md:grid-cols-2">
-            {contactAddresses.length > 0 && (
-              <div className="rounded-[28px] bg-white p-5 md:col-span-2">
-                <div className="mb-2 text-sm font-semibold">Visit us</div>
-                <ul className="space-y-2">
-                  {contactAddresses.map((a) => (
-                    <li key={a}>
-                      <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl bg-neutral-100 px-3 py-3 text-sm hover:bg-neutral-200">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white"><MapPin size={15} /></span>
-                        <span className="min-w-0 flex-1">{a}</span>
-                        <ArrowRight size={14} className="text-neutral-400" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="rounded-[28px] bg-white p-5">
-              <div className="mb-2 text-sm font-semibold">Call us</div>
-              {contactPhones.length ? (
-                <ul className="space-y-1">
-                  {contactPhones.map((ph) => (
-                    <li key={ph}><a href={`tel:${ph.replace(/\s/g, "")}`} className="flex items-center gap-3 rounded-2xl px-2 py-2 text-sm hover:bg-neutral-100"><span className="grid h-9 w-9 place-items-center rounded-full bg-neutral-100"><Phone size={14} /></span>{ph}</a></li>
-                  ))}
-                </ul>
-              ) : <p className="text-sm text-neutral-400">Chat with us instead.</p>}
-            </div>
-            <div className="rounded-[28px] bg-white p-5">
-              <div className="mb-2 text-sm font-semibold">Email us</div>
-              {store.contacts?.emails?.length ? (
-                <ul className="space-y-1">
-                  {store.contacts.emails.map((em) => (
-                    <li key={em}><a href={`mailto:${em}`} className="flex items-center gap-3 rounded-2xl px-2 py-2 text-sm hover:bg-neutral-100"><span className="grid h-9 w-9 place-items-center rounded-full bg-neutral-100"><Mail size={14} /></span><span className="truncate">{em}</span></a></li>
-                  ))}
-                </ul>
-              ) : <p className="text-sm text-neutral-400">Chat with us instead.</p>}
+            <div className="space-y-3 border-t border-neutral-200 bg-[#f6f6f6] p-6 text-sm sm:p-8 md:border-l md:border-t-0">
+              <p className="font-semibold">{store.name}</p>
+              <p className="flex gap-2 text-neutral-600"><ShieldCheck size={16} className="mt-0.5 shrink-0" /> Genuine medicines from a licensed pharmacy.</p>
+              {store.delivery && <p className="flex gap-2 text-neutral-600"><Bike size={16} className="mt-0.5 shrink-0" /> Delivery {naira(store.deliveryFee)}{store.deliveryAreas ? ` to ${store.deliveryAreas}` : ""}.</p>}
+              {store.pickup && <p className="flex gap-2 text-neutral-600"><Package size={16} className="mt-0.5 shrink-0" /> Or pick up in store, free.</p>}
+              <p className="flex gap-2 text-neutral-600"><Lock size={16} className="mt-0.5 shrink-0" /> Pay securely online with card, transfer or USSD.</p>
             </div>
           </div>
         </section>
 
-        <footer className="flex flex-wrap justify-between gap-2 px-5 pb-6 pt-2 text-[11px] text-neutral-500 sm:px-2">
-          <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
-          <span className="flex gap-4">
-            <a href="#track" className="hover:text-neutral-900">Track order</a>
-            <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} className="hover:text-neutral-900">Ask a pharmacist</button>
-            <span>Powered by Medicules</span>
-          </span>
-        </footer>
       </div>
+
+      {/* ── footer: full width, like the top bar ───────────── */}
+      <footer id="contact" className="scroll-mt-24 w-full bg-neutral-950 text-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-2.5">
+              {store.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={store.logoUrl} alt="" className="h-9 w-9 rounded-lg bg-white object-contain p-0.5" />
+              ) : (
+                <span className="grid h-9 w-9 place-items-center rounded-lg text-white" style={{ background: accent }}><Plus size={17} strokeWidth={3} /></span>
+              )}
+              <span className="font-semibold">{store.name}</span>
+            </div>
+            {store.about && <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{store.about}</p>}
+            {store.openingHours && <p className="mt-4 flex items-center gap-2 text-sm text-white/70"><Clock size={15} /> {store.openingHours}</p>}
+            <div className="mt-5 flex gap-2">
+              {contactPhones[0] && <a href={`tel:${contactPhones[0].replace(/\s/g, "")}`} aria-label="Call" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 hover:bg-white/10"><Phone size={15} /></a>}
+              {store.whatsapp && <a href={`https://wa.me/${store.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 hover:bg-white/10"><MessageCircle size={15} /></a>}
+              {store.contacts?.emails?.[0] && <a href={`mailto:${store.contacts.emails[0]}`} aria-label="Email" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 hover:bg-white/10"><Mail size={15} /></a>}
+              <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} aria-label="Chat" className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 hover:bg-white/10"><Send size={14} /></button>
+            </div>
+            <ShareButton className="mt-4 [&>button]:bg-white/10 [&>button]:text-white" url={typeof window !== "undefined" ? window.location.origin + base : ""} title={store.name} text={`${store.name} — order medicines online:`} accent={accent} label="Share this store" />
+          </div>
+          <div>
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Visit us</p>
+            {contactAddresses.length ? (
+              <ul className="space-y-2">
+                {contactAddresses.map((a) => (
+                  <li key={a}><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" className="flex gap-2 text-sm text-white/70 hover:text-white"><MapPin size={15} className="mt-0.5 shrink-0" />{a}</a></li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-white/40">Ask us for directions.</p>}
+          </div>
+          <div>
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Call us</p>
+            {contactPhones.length ? (
+              <ul className="space-y-2">
+                {contactPhones.map((ph) => <li key={ph}><a href={`tel:${ph.replace(/\s/g, "")}`} className="flex items-center gap-2 text-sm text-white/70 hover:text-white"><Phone size={14} />{ph}</a></li>)}
+              </ul>
+            ) : <p className="text-sm text-white/40">Chat with us instead.</p>}
+          </div>
+          <div>
+            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Email us</p>
+            {store.contacts?.emails?.length ? (
+              <ul className="space-y-2">
+                {store.contacts.emails.map((em) => <li key={em}><a href={`mailto:${em}`} className="flex items-center gap-2 break-all text-sm text-white/70 hover:text-white"><Mail size={14} className="shrink-0" />{em}</a></li>)}
+              </ul>
+            ) : <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} className="text-left text-sm text-white/70 hover:text-white">Chat with us instead.</button>}
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-white/50 sm:px-10">
+            <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
+            <span className="flex flex-wrap gap-5">
+              <a href="#track" className="hover:text-white">Track order</a>
+              <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} className="hover:text-white">Ask a pharmacist</button>
+              <span>Powered by Medicules</span>
+            </span>
+          </div>
+        </div>
+      </footer>
 
       {/* ── cart drawer ───────────────────────────────────── */}
       {checkout && (
