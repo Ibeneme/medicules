@@ -5,6 +5,7 @@ import { defaultLocale, locales, localeMeta, type Locale } from "./config";
 import { getDictionary } from "./dictionaries";
 import { I18nProvider } from "./provider";
 import { readLocaleCookie, writeLocaleCookie } from "./locale-preference";
+import { Flag } from "./flags";
 
 /**
  * The dashboard lives at /dashboard (outside /[lang]), so its language is not in the URL.
@@ -46,15 +47,15 @@ export function DashboardI18nProvider({ children }: { children: React.ReactNode 
   );
 }
 
-/** Compact EN | FR switch for the dashboard header. */
+/** Compact EN | FR switch with flags for dashboard, landlord, shop, and pay headers. */
 export function DashboardLanguageToggle({
-  borderColor,
-  backgroundColor,
-  color,
+  borderColor = "rgba(128,128,128,0.28)",
+  backgroundColor = "transparent",
+  color = "inherit",
 }: {
-  borderColor: string;
-  backgroundColor: string;
-  color: string;
+  borderColor?: string;
+  backgroundColor?: string;
+  color?: string;
 }) {
   const { locale, setLocale } = useDashboardLocale();
   return (
@@ -62,7 +63,7 @@ export function DashboardLanguageToggle({
       role="group"
       aria-label="Language"
       data-no-translate
-      className="flex h-9 items-center rounded-lg border p-0.5"
+      className="flex h-9 shrink-0 items-center rounded-lg border p-0.5"
       style={{ borderColor, backgroundColor, color }}
     >
       {locales.map((l) => {
@@ -76,13 +77,14 @@ export function DashboardLanguageToggle({
             title={localeMeta[l].name}
             aria-label={localeMeta[l].name}
             aria-pressed={active}
-            className="h-full rounded-md px-2 text-[11px] font-semibold tracking-wide transition-colors"
+            className="flex h-full items-center gap-1.5 rounded-md px-2 text-[11px] font-semibold tracking-wide transition-colors"
             style={{
               backgroundColor: active ? "rgba(128,128,128,0.22)" : "transparent",
-              opacity: active ? 1 : 0.6,
+              opacity: active ? 1 : 0.65,
             }}
           >
-            {localeMeta[l].label}
+            <Flag locale={l} className="h-3.5 w-3.5 shrink-0 rounded-full shadow-sm" />
+            <span>{localeMeta[l].label}</span>
           </button>
         );
       })}

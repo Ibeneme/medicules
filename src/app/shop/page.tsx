@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowUpRight, Bike, Clock, Compass, CreditCard, Plus, ShieldCheck, Sun } from "lucide-react";
 import { DrugArt } from "@/components/shop/DrugArt";
 import { SHOP_BASE, SITE_URL } from "@/lib/shop/seo";
+import { DashboardLanguageToggle } from "@/i18n/dashboard-provider";
 
 /* shop.medicules.com — landing page for pharmacies: open an online store on Medicules.
    The buttons go to medicules.com/start-store, which knows the sign-in: signed in → store setup, else → sign up. */
@@ -75,6 +76,11 @@ export default function ShopLanding() {
               <a href="#about" className="hidden text-white/80 hover:text-white sm:inline">About</a>
               <a href="#why" className="hidden text-white/80 hover:text-white sm:inline">Why us</a>
               <a href="#faq" className="hidden text-white/80 hover:text-white sm:inline">FAQ</a>
+              <DashboardLanguageToggle
+                borderColor="rgba(255,255,255,0.25)"
+                backgroundColor="rgba(255,255,255,0.06)"
+                color="#ffffff"
+              />
               <a href={START} className="rounded-full border border-white/30 px-4 py-1.5 hover:bg-white/10">Get started</a>
             </nav>
            </div>

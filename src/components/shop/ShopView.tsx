@@ -35,6 +35,8 @@ import { API_CONFIG } from "@/api/config";
 import { ProductPack } from "@/components/shop/ProductPack";
 import { ShareButton } from "@/components/shop/ShareButton";
 import { DAY, getCookie, getJsonCookie, removeCookie, setCookie, setJsonCookie } from "@/utils/cookies";
+import { DashboardLanguageToggle } from "@/i18n/dashboard-provider";
+import { useLocale } from "@/i18n/provider";
 
 /* Public pharmacy storefront — no login. Clean product-grid layout:
    floating nav over a hero, big title, category rail, product cards, recommendations,
@@ -102,6 +104,8 @@ const SHOP_THEME_CSS = `
 export function ShopView({ slug, productId }: { slug: string; productId?: string }) {
   const router = useRouter();
   const pathname = usePathname() ?? "";
+  const locale = useLocale();
+  const isFr = locale === "fr";
   // on shop.medicules.com the URL is /<slug>/…, on the main site it is /shop/<slug>/…
   const base = pathname.startsWith("/shop/") ? `/shop/${slug}` : `/${slug}`;
   const openProduct = (p: Product) => router.push(`${base}/${p.id}`);
@@ -328,6 +332,9 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             <a href="#contact" className="hover:opacity-60">Contact</a>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+            <div className="hidden sm:block">
+              <DashboardLanguageToggle />
+            </div>
             <button
               onClick={() => {
                 const next = (theme ?? store.themeMode) === "dark" ? "light" : "dark";
@@ -362,6 +369,9 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             ))}
             <a href="#track" onClick={() => setMenuOpen(false)} className="py-3">Track order</a>
             <a href="#contact" onClick={() => setMenuOpen(false)} className="py-3">Contact</a>
+            <div className="py-2 sm:hidden">
+              <DashboardLanguageToggle />
+            </div>
           </nav>
         )}
         {searchOpen && (
@@ -376,7 +386,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             className="mx-auto flex max-w-6xl items-center gap-3 border-t border-neutral-100 px-4 py-3 sm:px-10"
           >
             <Search size={16} className="text-neutral-400" />
-            <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={isFr ? `Rechercher dans ${store.name}` : `Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
             <button className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
           </form>
         )}
@@ -385,23 +395,23 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
 
         {store.paymentsReady === false && (
           <div className="mx-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:mx-10">
-            {store.name} isn&apos;t taking online orders yet. You can browse, or contact the pharmacy to order.
+            {store.name} {isFr ? "n'accepte pas encore les commandes en ligne. Vous pouvez parcourir le catalogue ou contacter la pharmacie pour commander." : "isn't taking online orders yet. You can browse, or contact the pharmacy to order."}
           </div>
         )}
         {payNote && (
           <div className="mx-3 flex flex-wrap items-center gap-3 rounded-[28px] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:mx-0 sm:p-5">
             <span className="min-w-0 flex-1">{payNote}</span>
             {placed && !placed.paid && (
-              <button onClick={() => payNow(placed.trackingCode)} className="rounded-full px-4 py-2 text-xs font-semibold text-white" style={{ background: store.accentColor || "#111" }}>Pay {naira(placed.total)} now</button>
+              <button onClick={() => payNow(placed.trackingCode)} className="rounded-full px-4 py-2 text-xs font-semibold text-white" style={{ background: store.accentColor || "#111" }}>{isFr ? `Payer ${naira(placed.total)} maintenant` : `Pay ${naira(placed.total)} now`}</button>
             )}
           </div>
         )}
         {placed?.paid && (
           <div className="mx-3 rounded-[28px] border border-green-200 bg-green-50 p-4 sm:mx-0 sm:p-5">
-            <div className="flex items-center gap-2 font-semibold text-green-700"><CheckCircle2 size={18} /> Paid — order {placed.orderNumber} placed ({naira(placed.total)})</div>
+            <div className="flex items-center gap-2 font-semibold text-green-700"><CheckCircle2 size={18} /> {isFr ? `Payé — commande ${placed.orderNumber} confirmée (${naira(placed.total)})` : `Paid — order ${placed.orderNumber} placed (${naira(placed.total)})`}</div>
             <p className="mt-1 text-sm text-green-800">
-              Keep your tracking code: <b className="font-mono">{placed.trackingCode}</b>. The pharmacy will confirm and send it out.
-              {placed.needsPrescription ? " Some items need a prescription — have it ready." : ""}
+              {isFr ? "Conservez votre code de suivi : " : "Keep your tracking code: "}<b className="font-mono">{placed.trackingCode}</b>{isFr ? ". La pharmacie va confirmer et expédier votre commande." : ". The pharmacy will confirm and send it out."}
+              {placed.needsPrescription ? (isFr ? " Certains articles nécessitent une ordonnance — préparez-la." : " Some items need a prescription — have it ready.") : ""}
             </p>
             <button className="mt-2 text-sm font-semibold text-green-700 underline" onClick={() => { setTrackCode(placed.trackingCode); void track(placed.trackingCode); document.getElementById("track")?.scrollIntoView({ behavior: "smooth" }); }}>
               Track this order
@@ -438,7 +448,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
           <section id="products" ref={gridRef} className="scroll-mt-20 px-4 pb-14 pt-8 sm:px-10 sm:pt-12">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{cat || (q ? `Results for “${q}”` : "All medicines")}</h1>
+                <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{cat || (q ? (isFr ? `Résultats pour « ${q} »` : `Results for “${q}”`) : "All medicines")}</h1>
                 {store.tagline && !q && !cat && <p className="mt-1 text-sm text-neutral-500">{store.tagline}</p>}
               </div>
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-400">
@@ -607,7 +617,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-white/50 sm:px-10">
-            <span>© {new Date().getFullYear()} {store.name}. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} {store.name}. {isFr ? "Tous droits réservés." : "All rights reserved."}</span>
             <span className="flex flex-wrap gap-5">
               <a href="#track" className="hover:text-white">Track order</a>
               <button onClick={() => window.dispatchEvent(new Event("shop:open-chat"))} className="hover:text-white">Ask a pharmacist</button>
@@ -624,7 +634,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-5">
               <div>
                 <h2 className="text-lg font-bold tracking-tight">Your cart</h2>
-                <p className="text-xs text-neutral-500">{count === 0 ? "No items yet" : `${count} item${count === 1 ? "" : "s"} · ${store.name}`}</p>
+                <p className="text-xs text-neutral-500">{count === 0 ? "No items yet" : isFr ? `${count} article${count === 1 ? "" : "s"} · ${store.name}` : `${count} item${count === 1 ? "" : "s"} · ${store.name}`}</p>
               </div>
               <button onClick={() => setCheckout(false)} aria-label="Close cart" className="grid h-9 w-9 place-items-center rounded-lg border border-neutral-200 hover:border-neutral-900"><X size={15} /></button>
             </div>
@@ -657,7 +667,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-medium">{l.name}</p>
                                 <p className="mt-0.5 text-xs text-neutral-500">
-                                  {naira(l.price)} each{l.form ? ` · ${l.form}` : ""}
+                                  {isFr ? `${naira(l.price)} l'unité` : `${naira(l.price)} each`}{l.form ? ` · ${l.form}` : ""}
                                   {l.requiresPrescription && <span className="ml-1.5 font-semibold text-red-600">Rx</span>}
                                 </p>
                               </div>
@@ -687,12 +697,12 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
                           return (
                             <button key={f} onClick={() => setForm({ ...form, fulfilment: f })} className={`rounded-xl border p-3 text-left transition ${on ? "border-neutral-900 ring-1 ring-neutral-900" : "border-neutral-200 hover:border-neutral-400"}`}>
                               <span className="flex items-center gap-2 text-sm font-semibold">{f === "pickup" ? <Package size={15} /> : <Bike size={15} />}{f === "pickup" ? "Pickup" : "Delivery"}</span>
-                              <span className="mt-1 block text-xs text-neutral-500">{f === "pickup" ? "Collect at the pharmacy · Free" : store.deliveryFee ? `To your door · ${naira(store.deliveryFee)}` : "To your door"}</span>
+                              <span className="mt-1 block text-xs text-neutral-500">{f === "pickup" ? "Collect at the pharmacy · Free" : store.deliveryFee ? (isFr ? `Livré chez vous · ${naira(store.deliveryFee)}` : `To your door · ${naira(store.deliveryFee)}`) : "To your door"}</span>
                             </button>
                           );
                         })}
                       </div>
-                      {form.fulfilment === "delivery" && store.deliveryAreas && <p className="mt-2 text-xs text-neutral-500">Delivers to: {store.deliveryAreas}</p>}
+                      {form.fulfilment === "delivery" && store.deliveryAreas && <p className="mt-2 text-xs text-neutral-500">{isFr ? "Zones de livraison : " : "Delivers to: "}{store.deliveryAreas}</p>}
                     </section>
                   )}
 
@@ -754,13 +764,13 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
                   <p className="mb-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"><ShieldCheck size={14} className="mt-px shrink-0" /> Some items need a prescription. Have it ready when you collect or receive your order.</p>
                 )}
                 <dl className="space-y-1.5 text-sm">
-                  <div className="flex justify-between text-neutral-500"><dt>Subtotal ({count} item{count === 1 ? "" : "s"})</dt><dd className="tabular-nums">{naira(subtotal)}</dd></div>
+                  <div className="flex justify-between text-neutral-500"><dt>{isFr ? `Sous-total (${count} article${count === 1 ? "" : "s"})` : `Subtotal (${count} item${count === 1 ? "" : "s"})`}</dt><dd className="tabular-nums">{naira(subtotal)}</dd></div>
                   <div className="flex justify-between text-neutral-500"><dt>{form.fulfilment === "delivery" ? "Delivery" : "Pickup"}</dt><dd className="tabular-nums">{fee > 0 ? naira(fee) : "Free"}</dd></div>
                   <div className="flex justify-between border-t border-neutral-100 pt-2 text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{naira(subtotal + fee)}</dd></div>
                 </dl>
                 {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
                 <button onClick={place} disabled={placing || store.paymentsReady === false} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60" style={{ background: accent }}>
-                  {placing ? <Loader2 size={15} className="animate-spin" /> : <Lock size={14} />} Pay {naira(subtotal + fee)}
+                  {placing ? <Loader2 size={15} className="animate-spin" /> : <Lock size={14} />} {isFr ? `Payer ${naira(subtotal + fee)}` : `Pay ${naira(subtotal + fee)}`}
                 </button>
                 <p className="mt-2 text-center text-[11px] text-neutral-500">Secure payment by Paystack · card, bank transfer or USSD. Your order goes to the pharmacy once paid.</p>
               </div>
@@ -781,6 +791,7 @@ function ProductArt({ p, size = 1 }: { p: Product; size?: number }) {
 }
 
 function ProductCard({ p, accent, onAdd, onOpen, inCart, canBuy = true }: { p: Product; accent: string; pill?: string; onAdd: () => void; onBuy?: () => void; onOpen: () => void; inCart: number; canBuy?: boolean }) {
+  const isFr = useLocale() === "fr";
   const badge = !p.available ? "SOLD OUT" : p.lowStock ? "FEW LEFT" : p.requiresPrescription ? "RX" : null;
   return (
     <div className="group flex flex-col">
@@ -796,7 +807,7 @@ function ProductCard({ p, accent, onAdd, onOpen, inCart, canBuy = true }: { p: P
             className="absolute inset-x-3 bottom-3 rounded-lg py-2.5 text-xs font-medium text-white opacity-100 transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
             style={{ background: inCart ? accent : "#111" }}
           >
-            {inCart ? `In cart (${inCart}) · add one more` : "Add to cart"}
+            {inCart ? (isFr ? `Dans le panier (${inCart}) · ajouter un autre` : `In cart (${inCart}) · add one more`) : "Add to cart"}
           </button>
         )}
       </div>
@@ -813,6 +824,7 @@ function ProductCard({ p, accent, onAdd, onOpen, inCart, canBuy = true }: { p: P
 
 /** Drug details: big artwork/photo, description, prescription note, quantity, related items. */
 function ProductDetail({ p, base, accent, inCart, onSet, onCheckout, related, onOpen }: { p: Product; base: string; accent: string; inCart: number; onSet: (n: number) => void; onCheckout: () => void; related: Product[]; onOpen: (p: Product) => void }) {
+  const isFr = useLocale() === "fr";
   useEffect(() => {
     const prev = document.title;
     document.title = `${p.name} · ${naira(p.price)}`;
@@ -840,7 +852,7 @@ function ProductDetail({ p, base, accent, inCart, onSet, onCheckout, related, on
           <div className="rounded-[28px] bg-white p-5 sm:p-7">
             <div className="text-xs text-neutral-400">{p.form ?? "Medicine"}{p.strength ? ` · ${p.strength}` : ""}</div>
             <h1 className="mt-1 text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">{p.name}</h1>
-            {p.brandName && p.brandName !== p.genericName && <div className="mt-1 text-sm text-neutral-500">Generic: {p.genericName}</div>}
+            {p.brandName && p.brandName !== p.genericName && <div className="mt-1 text-sm text-neutral-500">{isFr ? "Générique : " : "Generic: "}{p.genericName}</div>}
             <div className="mt-4 text-3xl font-bold sm:text-4xl">{naira(p.price)}</div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${p.available ? "bg-green-50 text-green-700" : "bg-neutral-100 text-neutral-500"}`}>{p.available ? (p.lowStock ? "Few left" : "In stock") : "Out of stock"}</span>
@@ -853,7 +865,7 @@ function ProductDetail({ p, base, accent, inCart, onSet, onCheckout, related, on
                 <button disabled={!p.available} onClick={() => onSet(inCart + 1)} aria-label="More" className="grid h-10 w-10 place-items-center rounded-full bg-white text-neutral-900 disabled:opacity-40"><Plus size={14} /></button>
               </div>
               <button disabled={!p.available} onClick={() => { if (!inCart) onSet(1); onCheckout(); }} className="flex-1 rounded-full py-3.5 text-sm font-semibold text-white disabled:opacity-40" style={{ background: accent }}>
-                {inCart ? `Checkout · ${naira(p.price * inCart)}` : "Buy now"}
+                {inCart ? `${isFr ? "Commander" : "Checkout"} · ${naira(p.price * inCart)}` : "Buy now"}
               </button>
             </div>
             {!inCart && p.available && <button onClick={() => onSet(1)} className="mt-2 w-full rounded-full border border-neutral-200 py-3 text-sm font-semibold hover:bg-neutral-50">Add to cart</button>}
@@ -872,7 +884,7 @@ function ProductDetail({ p, base, accent, inCart, onSet, onCheckout, related, on
       </div>
       {related.length > 0 && (
         <div className="rounded-[28px] bg-white p-4 sm:p-6">
-          <div className="mb-3 text-sm font-semibold">More in {p.category}</div>
+          <div className="mb-3 text-sm font-semibold">{isFr ? `Plus dans ${p.category}` : `More in ${p.category}`}</div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {related.map((r) => (
               <a key={r.id} href={`${base}/${r.id}`} onClick={(e) => { e.preventDefault(); onOpen(r); }} className="text-left">

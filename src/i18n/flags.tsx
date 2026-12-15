@@ -35,6 +35,6 @@ export function FRFlag({ className = base }: { className?: string }) {
   );
 }
 
-export function Flag({ locale }: { locale: Locale }) {
-  return locale === "fr" ? <FRFlag /> : <UKFlag />;
+export function Flag({ locale, className }: { locale: Locale; className?: string }) {
+  return locale === "fr" ? <FRFlag className={className} /> : <UKFlag className={className} />;
 }

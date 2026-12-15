@@ -7,6 +7,7 @@ import frAtomsLandlordShop from "./fr.atoms-landlord-shop";
 import frComponents from "./fr.components";
 import frDashboardPart1 from "./fr.dashboard.part1";
 import frDashboardPart2 from "./fr.dashboard.part2";
+import frShop from "./fr.shop";
 
 /**
 * French (fr). Keys are the exact English text used in the site; values are the French.
@@ -18,6 +19,7 @@ const fr: Dictionary = {
   ...frComponents,
   ...frAtomsLandlordShop,
   ...frDashboard,
+  ...frShop,
   ...frExtra,
   ...frBilling,
   // ---- Blog ----
