@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import api, { accessTokenTtl, forceLogout, getRefreshToken } from "@/api/services";
+import { accessTokenTtl, forceLogout, getRefreshToken, refreshSession } from "@/api/services";
+import axios from "axios";
 
 /* Keeps the dashboard honest about the session:
    - no tokens at all → sign out immediately
    - access token expired and no refresh token → sign out immediately
-   - access token expired but refresh token present → one quick API call lets the interceptor refresh,
-     or sign out if the refresh is rejected
+   - access token (1 day) within 10 minutes of expiring and a refresh token present → renew it quietly
+     in the background, so nobody ever sees a failed request; sign out only if the server says no
    Runs on load, every 30 s, when the tab regains focus, and when another tab signs out. */
 export function SessionGuard() {
   useEffect(() => {
@@ -18,12 +19,13 @@ export function SessionGuard() {
       const refresh = getRefreshToken();
       if (ttl === null && !refresh) return forceLogout();
       if ((ttl === null || ttl <= 5) && !refresh) return forceLogout();
-      if (ttl === null || ttl <= 5) {
+      if (ttl === null || ttl <= 10 * 60) {
         busy = true;
         try {
-          await api.get("/users/me"); // 401 → interceptor refreshes, or signs out
-        } catch {
-          /* the interceptor already handled it */
+          await refreshSession();
+        } catch (e) {
+          // offline or server unreachable: keep the session and try again on the next check
+          if (!(axios.isAxiosError(e) && !e.response)) forceLogout();
         } finally {
           busy = false;
         }
