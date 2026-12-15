@@ -1,4 +1,4 @@
-# MedBrainers update: how to install (2 minutes)
+# Medicules update: how to install (2 minutes)
 
 1. Stop the dev server (Ctrl+C).
 2. In your project, DELETE the whole `src` folder (this removes the old files that cause the errors).

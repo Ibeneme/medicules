@@ -13,7 +13,7 @@ import { productName } from "@/constants/site";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- Edit these ---------- */
-const IMAGE_SRC = "/medbrainers-team.svg"; // put your photo in /public
+const IMAGE_SRC = "https://images.unsplash.com/photo-1769072610024-5b8a50f05c73?w=2400&q=80";
 
 // Placeholder numbers: replace with your real figures.
 const stats: {
@@ -206,11 +206,7 @@ export default function MedBrainersIntro() {
 
           <div className="flex flex-col items-start gap-5 md:pb-2">
             <p className="max-w-sm text-sm leading-relaxed text-black/60 md:text-base">
-              <T>
-                At {productName}, we help hospitals and clinics run
-                smarter with connected, reliable medical software that actually
-                performs.
-              </T>
+              <T>{`At ${productName}, we help hospitals and clinics run smarter with connected, reliable medical software that actually performs.`}</T>
             </p>
             <Link
               href="#hospital-management"
@@ -247,7 +243,7 @@ export default function MedBrainersIntro() {
           >
             <Image
               src={IMAGE_SRC}
-              alt={t("MedBrainers team at work")}
+              alt={t("Medicules team at work")}
               fill
               sizes="(min-width: 1280px) 1216px, 100vw"
               className="object-cover"

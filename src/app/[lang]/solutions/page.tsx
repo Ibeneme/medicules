@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: LangParams) {
     params,
     "/solutions",
     "EMR, Hospital & Clinic Management Solutions",
-    "Explore MedBrainers solutions: hospital management, clinic information system, EMR, dental clinic, pharmacy, hospital records, and operating theatre management."
+    "Explore Medicules solutions: hospital management, clinic information system, EMR, dental clinic, pharmacy, hospital records, and operating theatre management."
   );
 }
 

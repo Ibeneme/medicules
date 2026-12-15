@@ -1,4 +1,3 @@
-///Users/macbook/Downloads/CodesDoc/medbrainers/src/components/ui/Filedropzone.tsx
 
 "use client";
 

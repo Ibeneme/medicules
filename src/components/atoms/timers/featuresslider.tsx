@@ -98,7 +98,7 @@ export default function FeatureSlider({
   /* ---------- locale detected inside the component ---------- */
   const params = useParams();
   const routeLocale =
-    typeof params?.locale === "string" ? params.locale : undefined;
+    typeof params?.locale === "string" ? params.locale : typeof params?.lang === "string" ? params.lang : undefined;
 
   const [htmlLang, setHtmlLang] = useState<string | undefined>(undefined);
 

@@ -2,9 +2,9 @@ import React, { useId } from "react";
 import { PRIMARY_COLOR } from "@/constants/colors";
 
 export interface MedbrainersLoaderProps {
-  /** Show the "medbrainers" wordmark under the logo. Default: true */
+  /** Show the "medicules" wordmark under the logo. Default: true */
   showText?: boolean;
-  /** Wordmark text. Default: "medbrainers" */
+  /** Wordmark text. Default: "medicules" */
   text?: string;
   /** Width in px (height follows the aspect ratio). Default: 160 */
   size?: number;
@@ -25,7 +25,7 @@ export interface MedbrainersLoaderProps {
 
 export default function MedbrainersLoader({
   showText = true,
-  text = "medbrainers",
+  text = "medicules",
   size = 160,
   tileColor = PRIMARY_COLOR,
   markColor = "#ffffff",
@@ -82,7 +82,7 @@ ${
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Medbrainers loading"
+      aria-label="Medicules loading"
     >
       <style>{css}</style>
       <defs>
