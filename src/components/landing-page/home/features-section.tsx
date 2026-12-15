@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { T, useT } from "@/i18n/provider";
 import { productName } from "@/constants/site";
-import Link from "next/link";
+import Link from "@/i18n/link";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -80,7 +80,6 @@ export default function EnterpriseSupportSection() {
   const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -96,7 +95,7 @@ export default function EnterpriseSupportSection() {
     const el = scrollRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-card]");
-    const amount = card ? card.offsetWidth + 16 : el.clientWidth * 0.85;
+    const amount = card ? card.offsetWidth + 20 : el.clientWidth * 0.85;
     el.scrollBy({ left: dir * amount, behavior: "smooth" });
   };
 
@@ -130,7 +129,7 @@ export default function EnterpriseSupportSection() {
       );
 
       gsap.fromTo(
-        gridRef.current?.children || [],
+        scrollRef.current?.children || [],
         { opacity: 0, y: 20 },
         {
           opacity: 1,
@@ -139,7 +138,7 @@ export default function EnterpriseSupportSection() {
           stagger: 0.08,
           ease: "power3.out",
           scrollTrigger: {
-            trigger: gridRef.current,
+            trigger: scrollRef.current,
             start: "top 85%",
           },
         }
@@ -155,81 +154,44 @@ export default function EnterpriseSupportSection() {
       className="relative w-full overflow-hidden border-b border-white/5 bg-black pb-[6rem] pt-24 text-white"
     >
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start px-6 md:px-12">
-        {/* Header */}
-        <div ref={headerRef} className="mb-[5rem] max-w-4xl text-left">
-          <h2 className=" font-semibold leading-[1.1] tracking-tight text-[#f3f4f6] text-4xl  sm:text-6xl md:text-7xl">
-            <T>
-              Built for every niche for modern
-              healthcare
-            </T>
-            <span style={{ color: PRIMARY_COLOR }}>.</span>
-          </h2>
+        {/* Header + desktop scroll arrows */}
+        <div ref={headerRef} className="mb-12 flex w-full flex-col justify-between gap-8 md:mb-16 md:flex-row md:items-end">
+          <div className="max-w-4xl text-left">
+            <h2 className=" font-semibold leading-[1.1] tracking-tight text-[#f3f4f6] text-4xl  sm:text-6xl md:text-7xl">
+              <T>
+                Built for every niche for modern
+                healthcare
+              </T>
+              <span style={{ color: PRIMARY_COLOR }}>.</span>
+            </h2>
 
-          <p className="mt-6 max-w-3xl text-lg font-light leading-relaxed text-neutral-300 md:text-xl">
-            <T>
-              From patient admission and electronic clinical records to
-              specialized dental charting, theatre scheduling, and pharmacy
-              dispensing, {productName} connects your entire care ecosystem into
-              a single unified platform.
-            </T>
-          </p>
+            <p className="mt-6 max-w-3xl text-lg font-light leading-relaxed text-neutral-300 md:text-xl">
+              <T>
+                From patient admission and electronic clinical records to
+                specialized dental charting, theatre scheduling, and pharmacy
+                dispensing, {productName} connects your entire care ecosystem into
+                a single unified platform.
+              </T>
+            </p>
 
-          <Link
-            href="/solutions"
-            className="mt-8 inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
-            style={{ color: PRIMARY_COLOR }}
-          >
-            <T>View all solutions</T>
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
-        </div>
-
-        {/* Mobile: horizontal scroll + arrows */}
-        <div className="w-full md:hidden">
-          <div
-            ref={scrollRef}
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {emrFeatures.map((card, index) => (
-              <div
-                key={index}
-                data-card
-                className="flex w-[85vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-white/10 bg-neutral-950 p-[2rem] shadow-none transition-all duration-300"
-              >
-                <div>
-                  <div
-                    className="mb-[1.5rem] flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-lg border border-white/10 bg-white/5 font-mono text-sm"
-                    style={{ color: PRIMARY_COLOR }}
-                  >
-                    {card.number}
-                  </div>
-                  <h3 className="mb-[0.75rem] text-xl font-bold tracking-tight text-white">
-                    <T>{card.title}</T>
-                  </h3>
-                  <p className="text-sm font-light leading-relaxed text-neutral-400">
-                    <T>{card.description}</T>
-                  </p>
-                </div>
-                <div className="mt-[2rem] flex items-center justify-between border-t border-white/5 pt-[1rem] text-xs text-neutral-400">
-                  <span>
-                    <T>{card.actionText}</T>
-                  </span>
-                  <span className="font-mono" style={{ color: PRIMARY_COLOR }}>
-                    &rarr;
-                  </span>
-                </div>
-              </div>
-            ))}
+            <Link
+              href="/solutions"
+              className="mt-8 inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
+              style={{ color: PRIMARY_COLOR }}
+            >
+              <T>View all solutions</T>
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
           </div>
 
-          {/* arrows */}
-          <div className="mt-4 flex items-center gap-3">
+          {/* Left / Right scroll arrows */}
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => scrollByCard(-1)}
               disabled={!canScrollLeft}
               aria-label={t("Previous")}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition enabled:hover:border-white/30 enabled:hover:bg-white/10 disabled:opacity-30"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition enabled:cursor-pointer enabled:hover:border-white/35 enabled:hover:bg-white/10 disabled:opacity-30"
             >
               <svg
                 width="18"
@@ -249,7 +211,7 @@ export default function EnterpriseSupportSection() {
               onClick={() => scrollByCard(1)}
               disabled={!canScrollRight}
               aria-label={t("Next")}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition enabled:hover:border-white/30 enabled:hover:bg-white/10 disabled:opacity-30"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition enabled:cursor-pointer enabled:hover:border-white/35 enabled:hover:bg-white/10 disabled:opacity-30"
             >
               <svg
                 width="18"
@@ -267,40 +229,44 @@ export default function EnterpriseSupportSection() {
           </div>
         </div>
 
-        {/* Desktop: grid */}
-        <div
-          ref={gridRef}
-          className="hidden w-full grid-cols-1 gap-6 py-[1.5rem] md:grid md:grid-cols-2 lg:grid-cols-3"
-        >
-          {emrFeatures.map((card, index) => (
-            <div
-              key={index}
-              className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-neutral-950 p-[2rem] shadow-none transition-all duration-300 hover:border-white/20"
-            >
-              <div>
-                <div
-                  className="mb-[1.5rem] flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-lg border border-white/10 bg-white/5 font-mono text-sm"
-                  style={{ color: PRIMARY_COLOR }}
-                >
-                  {card.number}
+        {/* Horizontal overflow carousel (all viewports) */}
+        <div className="w-full">
+          <div
+            ref={scrollRef}
+            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {emrFeatures.map((card, index) => (
+              <Link
+                key={index}
+                href="/solutions"
+                data-card
+                className="group flex w-[85vw] max-w-[360px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-white/10 bg-neutral-950 p-[2rem] shadow-none transition-all duration-300 hover:border-white/25 sm:w-[340px] lg:w-[360px]"
+              >
+                <div>
+                  <div
+                    className="mb-[1.5rem] flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-lg border border-white/10 bg-white/5 font-mono text-sm"
+                    style={{ color: PRIMARY_COLOR }}
+                  >
+                    {card.number}
+                  </div>
+                  <h3 className="mb-[0.75rem] text-xl font-bold tracking-tight text-white">
+                    <T>{card.title}</T>
+                  </h3>
+                  <p className="text-sm font-light leading-relaxed text-neutral-400">
+                    <T>{card.description}</T>
+                  </p>
                 </div>
-                <h3 className="mb-[0.75rem] text-xl font-bold tracking-tight text-white">
-                  <T>{card.title}</T>
-                </h3>
-                <p className="text-sm font-light leading-relaxed text-neutral-400">
-                  <T>{card.description}</T>
-                </p>
-              </div>
-              <div className="mt-[2rem] flex items-center justify-between border-t border-white/5 pt-[1rem] text-xs text-neutral-400 transition-colors group-hover:text-white">
-                <span>
-                  <T>{card.actionText}</T>
-                </span>
-                <span className="font-mono" style={{ color: PRIMARY_COLOR }}>
-                  &rarr;
-                </span>
-              </div>
-            </div>
-          ))}
+                <div className="mt-[2rem] flex items-center justify-between border-t border-white/5 pt-[1rem] text-xs text-neutral-400 transition-colors group-hover:text-white">
+                  <span>
+                    <T>{card.actionText}</T>
+                  </span>
+                  <span className="font-mono transition-transform duration-200 group-hover:translate-x-1" style={{ color: PRIMARY_COLOR }}>
+                    &rarr;
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
