@@ -23,6 +23,7 @@ import {
   PanelLeft,
   Search,
   Star,
+  CalendarCheck,
 } from "lucide-react";
 import {
   getLandlordToken,
@@ -46,6 +47,7 @@ const SECTIONS: { title: string; items: { href: string; label: string; icon: typ
     title: "Engage",
     items: [
       { href: "/landlord/support", label: "Support Inbox", icon: LifeBuoy },
+      { href: "/landlord/demo-requests", label: "Demo Requests", icon: CalendarCheck },
       { href: "/landlord/announcements", label: "Announcements", icon: Megaphone },
       { href: "/landlord/mail-groups", label: "Mail Groups", icon: Mail },
     ],

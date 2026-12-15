@@ -5,6 +5,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "@/i18n/link";
 import { T, useT } from "@/i18n/provider";
 import { productName } from "@/constants/site";
+import { API_CONFIG } from "@/api/config";
 import { ChevronDown, Check } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -268,10 +269,13 @@ export default function DemoPage() {
           : form.solutions,
       };
 
-      const res = await fetch("/api/demo", {
+      const body: Partial<Form> = { ...payload };
+      delete body.otherSolution;
+      const lang = window.location.pathname.split("/")[1] === "fr" ? "fr" : "en";
+      const res = await fetch(`${API_CONFIG.BASE_URL}/demo-requests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...body, lang }),
       });
       if (!res.ok) throw new Error("Request failed");
       setStatus("success");
