@@ -210,27 +210,10 @@ export default function MedBrainersMosaic() {
       className="relative w-full bg-black text-white overflow-hidden"
     >
       <div className="relative z-10">
-        <div className="flex mb-16 mt-24 w-full items-center justify-center gap-4 px-4">
-          <span className="text-[17vw] text-center font-semibold leading-none tracking-tighter text-white md:text-[10vw]">
-            <T>Your Healthcare’s second brain.</T>
-          </span>{" "}
-          {/* */}
-          {/* Lock Icon */}
-          {/* <div className="flex items-center justify-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="w-[8vw] h-[8vw] md:w-[7vw] md:h-[7vw] text-white"
-            >
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-          </div> */}
+        <div className="mx-auto mb-10 mt-16 flex w-full max-w-6xl items-center justify-center px-4 sm:mb-14 sm:mt-20 sm:px-6 md:mb-16 md:mt-24 lg:px-10">
+          <h2 className="text-balance text-center text-[clamp(2.1rem,6.5vw,5.75rem)] font-semibold leading-[1.06] tracking-tight text-white">
+            <T>The operating system for modern care.</T>
+          </h2>
         </div>
         {/* ---------- Mosaic hero ---------- */}
         <div
