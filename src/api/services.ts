@@ -29,12 +29,51 @@ export function getRefreshToken(): string | null {
   return Cookies.get(API_CONFIG.REFRESH_TOKEN_KEY) || null;
 }
 
+/** When a JWT expires (from its "exp"), so its cookie lives exactly as long as the token. */
+function jwtExpiry(t: string): Date | undefined {
+  try {
+    const p = JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof p.exp === "number" ? new Date(p.exp * 1000) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function setTokens(access: string, refresh?: string) {
   if (typeof window === "undefined") return;
-  Cookies.set(API_CONFIG.ACCESS_TOKEN_KEY, access, { secure: true, sameSite: "strict" });
+  const secure = window.location.protocol === "https:";
+  // Persistent cookies: the sign-in survives closing the browser, until the refresh token's 120 days run out.
+  Cookies.set(API_CONFIG.ACCESS_TOKEN_KEY, access, { secure, sameSite: "strict", expires: jwtExpiry(access) });
   if (refresh) {
-    Cookies.set(API_CONFIG.REFRESH_TOKEN_KEY, refresh, { secure: true, sameSite: "strict" });
+    Cookies.set(API_CONFIG.REFRESH_TOKEN_KEY, refresh, { secure, sameSite: "strict", expires: jwtExpiry(refresh) });
   }
+}
+
+/**
+ * Get a new daily access token from the refresh token. One at a time across ALL tabs (Web Locks),
+ * so tabs never race each other; a tab that waited just picks up the token the other tab saved.
+ * Resolves to the new access token, or rejects when the sign-in is over.
+ */
+let refreshing: Promise<string> | null = null;
+export function refreshSession(): Promise<string> {
+  if (refreshing) return refreshing;
+  const startedWith = getRefreshToken();
+  const run = async () => {
+    const current = getRefreshToken();
+    const ttl = accessTokenTtl();
+    // another tab already refreshed while we waited
+    if (current && current !== startedWith && ttl !== null && ttl > 60) return getAccessToken() as string;
+    if (!current) throw new Error("No refresh token");
+    const { data } = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, { refreshToken: current });
+    const access = data?.data?.accessToken as string;
+    setTokens(access, data?.data?.refreshToken as string | undefined);
+    return access;
+  };
+  const locks = typeof navigator !== "undefined" ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+  refreshing = (locks ? (locks.request("mb-auth-refresh", run) as unknown as Promise<string>) : run()).finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
 }
 
 /** Seconds until the access token expires (JWT "exp"); null if missing/unreadable. */
@@ -92,21 +131,6 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
   return config;
 });
-
-/* auto-refresh on 401 once */
-let isRefreshing = false;
-let pendingQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (err: unknown) => void;
-}> = [];
-
-function processQueue(error: unknown, token: string | null) {
-  pendingQueue.forEach((p) => {
-    if (error) p.reject(error);
-    else if (token) p.resolve(token);
-  });
-  pendingQueue = [];
-}
 
 /* Broadcast after any successful write to a consultation/pharmacy/labs/radiology endpoint — the
    floating carts hook listens for this to refresh instantly. This exists because the server's
@@ -173,38 +197,17 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (isRefreshing) {
-      return new Promise((resolve, reject) => {
-        pendingQueue.push({
-          resolve: (token: string) => {
-            original.headers.Authorization = `Bearer ${token}`;
-            resolve(api(original));
-          },
-          reject,
-        });
-      });
-    }
-
     original._retry = true;
-    isRefreshing = true;
-
     try {
-      const { data } = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, {
-        refreshToken,
-      });
-      const newAccess = data?.data?.accessToken as string;
-      const newRefresh = data?.data?.refreshToken as string | undefined;
-      setTokens(newAccess, newRefresh);
-      processQueue(null, newAccess);
+      const newAccess = await refreshSession();
       original.headers.Authorization = `Bearer ${newAccess}`;
       return api(original);
     } catch (refreshErr) {
-      processQueue(refreshErr, null);
+      // only a real "no" from the server ends the sign-in; a network blip just fails this request
+      if (axios.isAxiosError(refreshErr) && !refreshErr.response) return Promise.reject(refreshErr);
       clearTokens();
       redirectToLogin();
       return Promise.reject(refreshErr);
-    } finally {
-      isRefreshing = false;
     }
   },
 );
