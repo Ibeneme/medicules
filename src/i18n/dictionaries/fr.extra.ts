@@ -489,6 +489,8 @@ const frExtra: Dictionary = {
   "See how Medicules fits your hospital with a personalised walkthrough of records, billing, lab, pharmacy and wards.": "Découvrez comment Medicules s'adapte à votre hôpital grâce à une présentation personnalisée des dossiers, de la facturation, du laboratoire, de la pharmacie et des services.",
   "Why choose us": "Pourquoi nous choisir",
   "Security, onboarding, support and data migration built around the people who use Medicules every day.": "Sécurité, prise en main, assistance et migration des données, pensées pour ceux qui utilisent Medicules au quotidien.",
+  "Built with": "Conçu avec",
+  by: "par",
 };
 
 export default frExtra;

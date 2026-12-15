@@ -212,6 +212,18 @@ export default function LandingPageFooter() {
             <p className="text-center text-[12px] text-white/40 sm:text-[13px] md:text-left">
               © <CurrentYear /> {SITE.legalName.replace(/\.$/, "")}.{" "}
               <T>All rights reserved.</T>
+              <span className="mt-1.5 block">
+                <T>Built with</T> <span className="text-red-500" aria-label="love">♥</span>{" "}
+                <T>by</T>{" "}
+                <a
+                  href="https://www.boringthinkers.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  Boring Thinkers Limited
+                </a>
+              </span>
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px] text-white/40 sm:text-[13px] md:justify-end">
