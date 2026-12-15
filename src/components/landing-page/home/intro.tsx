@@ -13,8 +13,7 @@ import { productName } from "@/constants/site";
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- Edit these ---------- */
-const IMAGE_SRC = "https://images.unsplash.com/photo-1504439468489-c8920d796a29?q=80&w=1742&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
-
+const IMAGE_SRC = "/medbrainers-team.svg";
 // Placeholder numbers: replace with your real figures.
 const stats: {
   value: number;
