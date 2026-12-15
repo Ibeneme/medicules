@@ -79,7 +79,7 @@ const STATUS_TEXT: Record<string, string> = {
 
 /* Dark storefront theme: remaps the light palette inside .shop-dark (scoped, so the rest of the app is untouched). */
 const SHOP_THEME_CSS = `
-.shop-root{overflow-x:hidden}
+.shop-root{overflow-x:clip}
 .shop-root .overflow-x-auto{scrollbar-width:none}.shop-root .overflow-x-auto::-webkit-scrollbar{display:none}
 @media (max-width:400px){.shop-root h3{font-size:13px}.shop-root .grid-cols-2>div>.grid-cols-2{grid-template-columns:1fr}}
 .shop-dark{background:#0b0b0c!important;color:#f4f4f5!important;color-scheme:dark}
