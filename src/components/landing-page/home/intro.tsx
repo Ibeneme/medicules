@@ -207,7 +207,7 @@ export default function MedBrainersIntro() {
           <div className="flex flex-col items-start gap-5 md:pb-2">
             <p className="max-w-sm text-sm leading-relaxed text-black/60 md:text-base">
               <T>
-                At {productName}, we help hospitals, clinics and HMOs run
+                At {productName}, we help hospitals and clinics run
                 smarter with connected, reliable medical software that actually
                 performs.
               </T>
@@ -268,8 +268,8 @@ export default function MedBrainersIntro() {
           <div>
             <h3 className="text-2xl font-semibold leading-tight tracking-tight md:text-4xl text-black">
               <T>
-                Whether it&apos;s a hospital, a clinic, or a full HMO network,
-                we build software that works.
+                Whether it&apos;s a hospital, a clinic, or a group of
+                facilities, we build software that works.
               </T>
             </h3>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-black/60">

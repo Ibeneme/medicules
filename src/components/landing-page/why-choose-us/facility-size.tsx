@@ -28,7 +28,7 @@ const items: FeatureItem[] = [
     features: [
       "Live patient queue and triage status",
       "Scheduling across multiple practitioners",
-      "Pay Point and HMO claims built in",
+      "Pay Point billing built in",
       "Reports on visits and revenue",
     ],
     art: "clinic",

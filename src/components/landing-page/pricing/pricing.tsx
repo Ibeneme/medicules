@@ -262,7 +262,7 @@ export default function PricingPage() {
           <p className="text-base sm:text-lg text-white/60 font-light max-w-2xl mx-auto leading-relaxed">
             <T>
               Unify records, speed up consultations, eliminate drug stockouts,
-              and automate HMO claims with zero hidden operational fees.
+              and speed up billing with zero hidden operational fees.
             </T>
           </p>
         </div>
@@ -665,7 +665,7 @@ export default function PricingPage() {
               <T>
                 All prices are in Nigerian Naira (₦). No upfront setup fees.
               </T>{" "}
-              <T>Need help migrating paper patient files or HMO contracts?</T>{" "}
+              <T>Need help migrating paper patient files?</T>{" "}
               <a
                 href={buildCustomMailto(t)}
                 style={{ color: PRIMARY_COLOR }}

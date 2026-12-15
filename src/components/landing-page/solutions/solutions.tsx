@@ -43,7 +43,7 @@ const solutions: {
     intro:
       "Run the whole hospital from one connected platform, from the front desk and wards to Pay Point, labs and pharmacy, with every department working from the same live data.",
     features: [
-      "Patient registration, Pay Point and HMO claims",
+      "Patient registration and Pay Point billing",
       "Wards, beds and admissions in a single view",
       "Lab, pharmacy and Pay Point connected end to end",
       "Role-based dashboards for admins and department heads",
@@ -1282,7 +1282,7 @@ export default function SolutionsPage() {
           <div className="flex flex-col items-start gap-5 md:pb-2">
             <p className="max-w-sm text-sm leading-relaxed text-white/60 md:text-base">
               <T>
-                At {productName}, we help hospitals, clinics and HMOs run
+                At {productName}, we help hospitals and clinics run
                 smarter with connected, reliable medical software that actually
                 performs.
               </T>
@@ -1351,8 +1351,8 @@ export default function SolutionsPage() {
                     />
                   </span>{" "}
                   <T>
-                    Whether it&apos;s a hospital, a clinic, or a full HMO
-                    network, we build software that works.
+                    Whether it&apos;s a hospital, a clinic, or a group of
+                    facilities, we build software that works.
                   </T>
                   <span className="text-black/40 ml-1">
                     <T>

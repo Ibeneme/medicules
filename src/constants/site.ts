@@ -7,7 +7,7 @@ export const SITE = {
   legalName: `${productName} Technologies, Limited.`,
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${domainName}.com`).replace(/\/$/, ""),
   tagline: "Connected Electronic Medical Records (EMR)",
-  description: `${productName} is a next-generation EMR and hospital management platform for clinical notes, billing, HMO claims, lab, pharmacy, and ward workflows.`,
+  description: `${productName} is a next-generation EMR and hospital management platform for clinical notes, billing, lab, pharmacy, and ward workflows.`,
   locale: "en_NG",
   logo: "/medbrainers-logo.svg",
   ogImage: "/medbrainers-logo.svg",
