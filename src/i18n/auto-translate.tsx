@@ -14,7 +14,7 @@ const SKIP_TAGS = new Set([
   "IFRAME",
 ]);
 
-const ATTRS = ["placeholder", "title", "aria-label"] as const;
+const ATTRS = ["placeholder", "title", "aria-label", "alt"] as const;
 
 type Tracked = { orig: string; written: string };
 
@@ -30,8 +30,9 @@ function isSkippedElement(el: Element | null): boolean {
 }
 
 /**
- * React-safe client subtree translator for routes that don't wrap every
- * individual string in <T>/useT() (e.g. /dashboard, /landlord, /shop, /pay).
+ * React-safe client DOM translator that ensures EVERY component, atom, modal,
+ * toast, dropdown, and React portal (mounted on document.body) translates
+ * seamlessly between English and French.
  *
  * - Runs strictly in useEffect so SSR and initial hydration HTML always match.
  * - Mutates Text.nodeValue and UI attributes in-place (never alters DOM structure).
@@ -44,12 +45,11 @@ export function AutoTranslateSubtree({
   dict?: Dictionary;
   children: React.ReactNode;
 }) {
-  const rootRef = useRef<HTMLDivElement>(null);
   const textMapRef = useRef<WeakMap<Text, Tracked>>(new WeakMap());
   const attrMapRef = useRef<WeakMap<Element, Map<string, Tracked>>>(new WeakMap());
 
   useEffect(() => {
-    const root = rootRef.current;
+    const root = document.body;
     if (!root) return;
 
     const textMap = textMapRef.current;
@@ -71,7 +71,6 @@ export function AutoTranslateSubtree({
         return;
       }
 
-      // If React updated the node's text since we last wrote it, refresh orig.
       const orig = prev && current === prev.written ? prev.orig : current;
       const next = translate(dict, orig);
       if (next !== orig || prev) {
@@ -87,7 +86,16 @@ export function AutoTranslateSubtree({
     const processAttrs = (el: Element) => {
       if (isSkippedElement(el)) return;
       let map = attrMap.get(el);
-      for (const attr of ATTRS) {
+
+      const attrsToCheck: string[] = [...ATTRS];
+      if (
+        el.tagName === "INPUT" &&
+        (el.getAttribute("type") === "submit" || el.getAttribute("type") === "button")
+      ) {
+        attrsToCheck.push("value");
+      }
+
+      for (const attr of attrsToCheck) {
         const current = el.getAttribute(attr);
         if (!current) continue;
         const prev = map?.get(attr);
@@ -163,15 +171,11 @@ export function AutoTranslateSubtree({
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: [...ATTRS],
+      attributeFilter: [...ATTRS, "value"],
     });
 
     return () => observer.disconnect();
   }, [dict]);
 
-  return (
-    <div ref={rootRef} className="contents">
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }
