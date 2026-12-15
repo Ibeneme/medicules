@@ -536,10 +536,9 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
               {error && !checkout && <p className="mt-2 text-sm text-white">{error}</p>}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
               { icon: <ShieldCheck size={18} />, title: "Licensed pharmacy", text: "Genuine medicines only" },
-              ...(store.delivery ? [{ icon: <Bike size={18} />, title: `Delivery ${naira(store.deliveryFee)}`, text: store.deliveryAreas || "To your door" }] : []),
               ...(store.pickup ? [{ icon: <Package size={18} />, title: "Free pickup", text: "Collect in store" }] : []),
               { icon: <Lock size={18} />, title: "Secure payment", text: "Card, transfer or USSD" },
             ].map((f) => (

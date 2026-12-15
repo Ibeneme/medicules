@@ -136,6 +136,20 @@ export function proxy(request: NextRequest) {
         return withSecurityHeaders(NextResponse.redirect(new URL(`${shopUrl}${pathname.replace(/^\/shop/, "") || "/"}${request.nextUrl.search}`), 308));
     }
 
+    // Already signed in → the sign-in, sign-up and reset pages go straight to the dashboard (or to ?next= inside it).
+    // (Reactivate stays open: a deactivated account has no session.) A failed session clears these cookies first, so no loop.
+    const authPage = (isLocale(first) ? pathname.slice(first.length + 1) : pathname).replace(/\/$/, "");
+    if (["/login", "/get-started", "/forgot-password"].includes(authPage)) {
+        const hasSession = request.cookies.has("mb_access_token") || request.cookies.has("mb_refresh_token");
+        if (hasSession) {
+            const next = request.nextUrl.searchParams.get("next") ?? "";
+            const url = request.nextUrl.clone();
+            url.search = "";
+            url.pathname = /^\/dashboard(\/|$)/.test(next) ? next : "/dashboard";
+            return withSecurityHeaders(NextResponse.redirect(url));
+        }
+    }
+
     // Dashboard needs a session: with no tokens at all, go to sign-in before rendering anything.
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
         const hasSession = request.cookies.has("mb_access_token") || request.cookies.has("mb_refresh_token");

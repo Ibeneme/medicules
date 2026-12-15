@@ -25,7 +25,7 @@ type CatalogDrug = {
   isControlled: boolean;
   inStock: number;
 };
-type Product = { drug: string; price: number; visible: boolean; image?: string; description?: string };
+type Product = { drug: string; price: number; visible: boolean; requiresPrescription?: boolean; image?: string; description?: string };
 type Contacts = { emails: string[]; phones: string[]; addresses: string[] };
 type Settings = {
   enabled: boolean;
@@ -180,7 +180,7 @@ export function StoreSetup() {
         phone: contacts.phones[0] ?? "",
         address: contacts.addresses[0] ?? "",
         contacts,
-        products: s.products.map((p) => ({ drug: p.drug, price: Number(p.price) || 0, visible: p.visible, image: p.image ?? "", description: p.description ?? "" })),
+        products: s.products.map((p) => ({ drug: p.drug, price: Number(p.price) || 0, visible: p.visible, ...(p.requiresPrescription !== undefined ? { requiresPrescription: p.requiresPrescription } : {}), image: p.image ?? "", description: p.description ?? "" })),
       });
       setS((x) => (x ? { ...x, ...r.data.settings, contacts } : x));
       showToast(s.enabled ? "Saved — your store is open" : "Saved — store is closed to the public", "success");
@@ -390,7 +390,7 @@ export function StoreSetup() {
                           <div className="truncate text-sm font-medium">{d.brandName || d.genericName} {d.strength}</div>
                           <div className="truncate text-xs text-neutral-500">
                             {d.category ?? d.form} · {d.inStock > 0 ? `${d.inStock} in stock` : <span className="text-red-500">out of stock</span>}
-                            {d.requiresPrescription ? " · Rx" : ""}
+                            {(selected.get(d._id)?.requiresPrescription ?? d.requiresPrescription) ? " · Rx" : ""}
                             {d.isControlled ? " · controlled (can't sell online)" : ""}
                           </div>
                         </button>
@@ -423,6 +423,12 @@ export function StoreSetup() {
                           <div className="space-y-2">
                             <label className="block"><span className={label}>Description for customers</span><textarea className={input} rows={4} value={p.description ?? ""} onChange={(e) => patchProduct(d._id, { description: e.target.value })} placeholder="e.g., Fast relief from fever and mild pain. Adults: 1–2 tablets every 6 hours. Do not exceed 8 tablets a day." /></label>
                             <ToggleSwitch checked={p.visible} onChange={(v) => patchProduct(d._id, { visible: v })} label="Show in shop" />
+                            <ToggleSwitch
+                              checked={p.requiresPrescription ?? d.requiresPrescription}
+                              onChange={(v) => patchProduct(d._id, { requiresPrescription: v })}
+                              label="Needs a prescription"
+                              description={(p.requiresPrescription ?? d.requiresPrescription) ? "Customers are asked to show a prescription when they collect or receive it." : "Customers can buy this without a prescription."}
+                            />
                           </div>
                         </div>
                       )}
