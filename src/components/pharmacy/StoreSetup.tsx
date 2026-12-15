@@ -86,6 +86,15 @@ function ListEditor({ icon, items, onChange, placeholder, add }: { icon: React.R
   );
 }
 
+/** A plain, safe first draft from the catalogue details. The pharmacist edits it before saving. */
+function draftDescription(d: CatalogDrug, rx: boolean) {
+  const name = [d.brandName || d.genericName, d.strength].filter(Boolean).join(" ");
+  const what = d.brandName && d.brandName !== d.genericName ? ` (${d.genericName})` : "";
+  const form = d.form ? ` ${d.form.toLowerCase()}` : "";
+  const use = d.category ? ` It is used as ${/^[aeiou]/i.test(d.category) ? "an" : "a"} ${d.category.toLowerCase()}.` : "";
+  return `${name}${what}${form}.${use} Take it exactly as your doctor or pharmacist tells you, and read the leaflet in the pack. ${rx ? "A valid prescription is needed for this medicine." : "Ask our pharmacist if you are unsure it is right for you."}`.replace(/\s+/g, " ").trim();
+}
+
 export function StoreSetup() {
   const { facilityId } = useFacilityId();
   const { showToast } = useToast();
@@ -122,6 +131,7 @@ export function StoreSetup() {
     return catalog.filter((d) => !t || [d.genericName, d.brandName, d.code, d.category].some((x) => x?.toLowerCase().includes(t)));
   }, [catalog, q]);
   const link = s ? shopUrl(s.slug) : "";
+  const missingDesc = (s?.products ?? []).filter((p) => p.visible && !p.description?.trim()).length;
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((x) => (x ? { ...x, [k]: v } : x));
   const setContacts = (k: keyof Contacts, v: string[]) => setS((x) => (x ? { ...x, contacts: { ...(x.contacts as Contacts), [k]: v } } : x));
   const patchProduct = (id: string, p: Partial<Product>) => setS((x) => (x ? { ...x, products: x.products.map((pp) => (pp.drug === id ? { ...pp, ...p } : pp)) } : x));
@@ -155,6 +165,11 @@ export function StoreSetup() {
   async function save() {
     if (!s || !facilityId) return;
     if (s.enabled && payments && !payments.ready) return showToast("Set up Paystack first, so store payments go to your own account", "error");
+    const bare = s.products.filter((p) => p.visible && !p.description?.trim());
+    if (bare.length) {
+      setExpanded(bare[0].drug);
+      return showToast(`Add a description to ${bare.length} product${bare.length === 1 ? "" : "s"} before saving (or hide ${bare.length === 1 ? "it" : "them"}).`, "error");
+    }
     if (s.enabled && s.products.length === 0) return showToast("Pick at least one product before opening the store", "error");
     if (s.enabled && !s.pickup && !s.delivery) return showToast("Turn on pickup, delivery or both", "error");
     const c = s.contacts as Contacts;
@@ -362,6 +377,17 @@ export function StoreSetup() {
                 <p className="text-xs text-neutral-500">{s.products.length} selling · tap a product to add a photo and description</p>
               </div>
               <button onClick={addAllInStock} className={`${pillBtn} bg-neutral-100 text-neutral-900 hover:bg-neutral-200 dark:bg-white/5 dark:text-white`}><Plus size={14} /> Add all in stock</button>
+              {missingDesc > 0 && (
+                <button
+                  onClick={() => {
+                    setS((x) => x ? { ...x, products: x.products.map((p) => { const d = catalog.find((c) => c._id === p.drug); return p.description?.trim() || !d ? p : { ...p, description: draftDescription(d, p.requiresPrescription ?? d.requiresPrescription) }; }) } : x);
+                    showToast(`Drafted ${missingDesc} description${missingDesc === 1 ? "" : "s"}. Check them, then save.`, "success");
+                  }}
+                  className={`${pillBtn} bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-200`}
+                >
+                  Draft {missingDesc} missing description{missingDesc === 1 ? "" : "s"}
+                </button>
+              )}
             </div>
             <label className="relative mb-3 block">
               <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
@@ -392,6 +418,7 @@ export function StoreSetup() {
                             {d.category ?? d.form} · {d.inStock > 0 ? `${d.inStock} in stock` : <span className="text-red-500">out of stock</span>}
                             {(selected.get(d._id)?.requiresPrescription ?? d.requiresPrescription) ? " · Rx" : ""}
                             {d.isControlled ? " · controlled (can't sell online)" : ""}
+                            {p && p.visible && !p.description?.trim() && <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">needs description</span>}
                           </div>
                         </button>
                         {p ? (
@@ -421,7 +448,8 @@ export function StoreSetup() {
                             {p.image && <button type="button" onClick={() => patchProduct(d._id, { image: "" })} className="mt-1 flex items-center gap-1 text-[11px] text-neutral-500 hover:text-red-500"><X size={11} /> Remove photo</button>}
                           </div>
                           <div className="space-y-2">
-                            <label className="block"><span className={label}>Description for customers</span><textarea className={input} rows={4} value={p.description ?? ""} onChange={(e) => patchProduct(d._id, { description: e.target.value })} placeholder="e.g., Fast relief from fever and mild pain. Adults: 1–2 tablets every 6 hours. Do not exceed 8 tablets a day." /></label>
+                            <div className="flex items-center justify-between gap-2"><span className={label}>Description for customers <span className="text-red-500">*</span></span>{!p.description?.trim() && <button type="button" onClick={() => patchProduct(d._id, { description: draftDescription(d, p.requiresPrescription ?? d.requiresPrescription) })} className="text-[11px] font-semibold underline">Start from a template</button>}</div>
+                            <label className="block"><textarea className={input} rows={4} value={p.description ?? ""} onChange={(e) => patchProduct(d._id, { description: e.target.value })} placeholder="e.g., Fast relief from fever and mild pain. Adults: 1–2 tablets every 6 hours. Do not exceed 8 tablets a day." /></label>
                             <ToggleSwitch checked={p.visible} onChange={(v) => patchProduct(d._id, { visible: v })} label="Show in shop" />
                             <ToggleSwitch
                               checked={p.requiresPrescription ?? d.requiresPrescription}
