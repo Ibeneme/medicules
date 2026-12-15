@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import {
+  Check,
+  ShieldCheck,
+  Lock,
   Moon,
   Sun,
   ChevronLeft,
@@ -52,6 +55,7 @@ type StoreInfo = {
   themeMode?: "light" | "dark";
   about?: string;
   contacts?: { emails: string[]; phones: string[]; addresses: string[] };
+  paymentsReady?: boolean;
 };
 type ChatMsg = { from: "customer" | "store"; body: string; at: string; authorName?: string };
 
@@ -201,7 +205,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
   const count = lines.reduce((t, l) => t + l.qty, 0);
   const subtotal = lines.reduce((t, l) => t + l.qty * l.price, 0);
   const fee = form.fulfilment === "delivery" ? store?.deliveryFee ?? 0 : 0;
-  const add = (id: string, d: number) => setCart((c) => ({ ...c, [id]: Math.max(0, Math.min(100, (c[id] ?? 0) + d)) }));
+  const add = (id: string, d: number) => store?.paymentsReady !== false && setCart((c) => ({ ...c, [id]: Math.max(0, Math.min(100, (c[id] ?? 0) + d)) }));
   const buyNow = (id: string) => {
     if (!cart[id]) add(id, 1);
     setCheckout(true);
@@ -348,11 +352,16 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             >
               <Search size={16} className="text-neutral-400" />
               <input autoFocus value={qInput} onChange={(e) => { setQInput(e.target.value); if (!e.target.value) setQ(""); }} placeholder={`Search ${store.name}`} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-              <button className="bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
+              <button className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white">Search</button>
             </form>
           )}
         </header>
 
+        {store.paymentsReady === false && (
+          <div className="mx-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:mx-10">
+            {store.name} isn&apos;t taking online orders yet. You can browse, or contact the pharmacy to order.
+          </div>
+        )}
         {payNote && (
           <div className="mx-3 flex flex-wrap items-center gap-3 rounded-[28px] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:mx-0 sm:p-5">
             <span className="min-w-0 flex-1">{payNote}</span>
@@ -387,11 +396,11 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
               );
             return (
               <ProductDetail
-                p={p}
+                p={store.paymentsReady === false ? { ...p, available: false } : p}
                 base={base}
                 accent={accent}
                 inCart={cart[p.id] ?? 0}
-                onSet={(n) => setCart((c) => ({ ...c, [p.id]: Math.max(0, Math.min(100, n)) }))}
+                onSet={(n) => { if (store.paymentsReady !== false) setCart((c) => ({ ...c, [p.id]: Math.max(0, Math.min(100, n)) })); }}
                 onCheckout={() => setCheckout(true)}
                 related={products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4)}
                 onOpen={openProduct}
@@ -415,7 +424,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-3">
-              <button onClick={() => setFiltersOpen((o) => !o)} className="flex items-center gap-1.5 bg-neutral-900 px-4 py-2 text-xs font-medium text-white">
+              <button onClick={() => setFiltersOpen((o) => !o)} className="flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white">
                 {filtersOpen ? <X size={12} /> : <Plus size={12} />} Filter{cat || filter ? " (on)" : ""}
               </button>
               <label className="flex items-center gap-1.5 text-xs text-neutral-400">
@@ -430,12 +439,12 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             </div>
 
             {filtersOpen && (
-              <div className="mt-4 grid gap-6 border border-neutral-200 p-5 text-sm sm:grid-cols-[2fr_1fr]">
+              <div className="mt-4 grid gap-6 rounded-xl border border-neutral-200 p-5 text-sm sm:grid-cols-[2fr_1fr]">
                 <div>
                   <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500">Category</p>
                   <div className="flex flex-wrap gap-2">
                     {[["", `All (${products.length})`], ...cats.map(([c, n]) => [c, `${c} (${n})`])].map(([k, l]) => (
-                      <button key={k || "all"} onClick={() => setCat(k)} className={`border px-3 py-1.5 text-xs ${cat === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
+                      <button key={k || "all"} onClick={() => setCat(k)} className={`rounded-lg border px-3 py-1.5 text-xs ${cat === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
                     ))}
                   </div>
                 </div>
@@ -443,7 +452,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
                   <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500">Show only</p>
                   <div className="flex flex-wrap gap-2">
                     {([["instock", "In stock"], ["otc", "No prescription"], ["few", "Few left"]] as const).map(([k, l]) => (
-                      <button key={k} onClick={() => setFilter(filter === k ? "" : k)} className={`border px-3 py-1.5 text-xs ${filter === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
+                      <button key={k} onClick={() => setFilter(filter === k ? "" : k)} className={`rounded-lg border px-3 py-1.5 text-xs ${filter === k ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 hover:border-neutral-900"}`}>{l}</button>
                     ))}
                   </div>
                 </div>
@@ -455,14 +464,14 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             ) : (
               <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-3">
                 {pageRows.map((p) => (
-                  <ProductCard key={p.id} p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} />
+                  <ProductCard key={p.id} p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} canBuy={store.paymentsReady !== false} />
                 ))}
               </div>
             )}
 
             {hasMore && (
               <div className="mt-14 flex justify-center">
-                <button onClick={() => setPage(page + 1)} className="flex items-center gap-2 border border-neutral-900 px-5 py-2 text-xs font-medium hover:bg-neutral-900 hover:text-white">
+                <button onClick={() => setPage(page + 1)} className="flex items-center gap-2 rounded-lg border border-neutral-900 px-5 py-2 text-xs font-medium hover:bg-neutral-900 hover:text-white">
                   Show more <ChevronDown size={12} className="-rotate-90" />
                 </button>
               </div>
@@ -483,7 +492,7 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
             <div ref={recRef} className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6">
               {recs.map((p) => (
                 <div key={p.id} className="w-[220px] shrink-0 snap-start sm:w-[260px]">
-                  <ProductCard p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} />
+                  <ProductCard p={p} accent={accent} pill={pill} onAdd={() => add(p.id, 1)} onBuy={() => buyNow(p.id)} onOpen={() => openProduct(p)} inCart={cart[p.id] ?? 0} canBuy={store.paymentsReady !== false} />
                 </div>
               ))}
             </div>
@@ -591,91 +600,150 @@ export function ShopView({ slug, productId }: { slug: string; productId?: string
 
       {/* ── cart drawer ───────────────────────────────────── */}
       {checkout && (
-        <div className="fixed inset-0 z-30 flex justify-end bg-black/40" onClick={() => setCheckout(false)}>
-          <aside className="flex h-full w-full max-w-md flex-col bg-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
-              <h2 className="text-lg font-semibold">Your cart</h2>
-              <button onClick={() => setCheckout(false)} aria-label="Close cart" className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200"><X size={15} /></button>
+        <div className="fixed inset-0 z-40 flex justify-end bg-black/30 backdrop-blur-md" onClick={() => setCheckout(false)}>
+          <aside className="flex h-full w-full max-w-[440px] flex-col bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-5">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight">Your cart</h2>
+                <p className="text-xs text-neutral-500">{count === 0 ? "No items yet" : `${count} item${count === 1 ? "" : "s"} · ${store.name}`}</p>
+              </div>
+              <button onClick={() => setCheckout(false)} aria-label="Close cart" className="grid h-9 w-9 place-items-center rounded-lg border border-neutral-200 hover:border-neutral-900"><X size={15} /></button>
             </div>
-            <div className="flex-1 space-y-5 overflow-y-auto p-5">
+
+            <div className="flex-1 overflow-y-auto">
               {lines.length === 0 ? (
-                <p className="py-10 text-center text-sm text-neutral-500">Your cart is empty.</p>
+                <div className="flex h-full flex-col items-center justify-center px-8 text-center">
+                  <div className="grid h-16 w-16 place-items-center rounded-2xl bg-[#f3f3f3]"><ShoppingBag size={22} className="text-neutral-400" /></div>
+                  <p className="mt-4 font-semibold">Your cart is empty</p>
+                  <p className="mt-1 text-sm text-neutral-500">Add medicines from the shop and they&apos;ll appear here.</p>
+                  <button onClick={() => setCheckout(false)} className="mt-6 rounded-lg bg-neutral-900 px-5 py-2.5 text-xs font-medium text-white">Continue shopping</button>
+                </div>
               ) : (
-                <>
-                  <ul className="space-y-3">
-                    {lines.map((l) => (
-                      <li key={l.id} className="flex items-center gap-3 text-sm">
-                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">{l.image ? <img src={l.image} alt="" className="h-full w-full object-cover" /> : <ProductPack compact name={l.name} genericName={l.genericName} category={l.category} />}</div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-medium">{l.name}</div>
-                          <div className="text-xs text-neutral-500">{naira(l.price)}</div>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <button onClick={() => add(l.id, -1)} className="grid h-7 w-7 place-items-center rounded-full border border-neutral-200" aria-label="Less"><Minus size={12} /></button>
-                          <span className="w-5 text-center">{l.qty}</span>
-                          <button onClick={() => add(l.id, 1)} className="grid h-7 w-7 place-items-center rounded-full border border-neutral-200" aria-label="More"><Plus size={12} /></button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  {store.pickup && store.delivery && (
-                    <div className="grid grid-cols-2 gap-2 rounded-full bg-neutral-100 p-1">
-                      {(["pickup", "delivery"] as const).map((f) => (
-                        <button key={f} onClick={() => setForm({ ...form, fulfilment: f })} className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-medium ${form.fulfilment === f ? "bg-white shadow-sm" : "text-neutral-500"}`}>
-                          {f === "pickup" ? <Package size={14} /> : <Bike size={14} />} {f === "pickup" ? "Pickup" : "Delivery"}
-                        </button>
-                      ))}
+                <div className="divide-y divide-neutral-100">
+                  {/* items */}
+                  <section className="px-6 py-5">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Items</h3>
+                      <button onClick={() => setCart({})} className="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">Clear cart</button>
                     </div>
-                  )}
-                  <div className="rounded-2xl border border-neutral-200 p-3">
-                    <label className="flex cursor-pointer items-center justify-between gap-3">
-                      <span>
-                        <span className="block text-sm font-semibold">I&apos;m a patient here</span>
-                        <span className="block text-xs text-neutral-500">Use your patient ID to fill in your details and keep this order on your record.</span>
-                      </span>
-                      <input type="checkbox" className="h-5 w-5 shrink-0" style={{ accentColor: accent }} checked={asPatient} onChange={(e) => { setAsPatient(e.target.checked); setVerified(null); setPidError(null); }} />
-                    </label>
-                    {asPatient && (
-                      verified ? (
-                        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-sm text-green-800">
-                          <span className="min-w-0 truncate">✓ {verified.name} · {verified.patientId}</span>
-                          <button className="shrink-0 text-xs font-semibold underline" onClick={() => { setVerified(null); setPid(""); }}>Change</button>
-                        </div>
-                      ) : (
-                        <div className="mt-3 space-y-2">
-                          <div className="grid gap-2 sm:grid-cols-2">
-                            <input value={pid} onChange={(e) => setPid(e.target.value.toUpperCase())} placeholder="Patient ID, e.g., MRN-0002" className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
-                            <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone on your file, e.g., 0803..." inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
+                    <ul className="space-y-4">
+                      {lines.map((l) => (
+                        <li key={l.id} className="flex gap-4">
+                          <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f3f3]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {l.image ? <img src={l.image} alt="" className="h-full w-full object-cover" /> : <ProductPack name={l.name} genericName={l.genericName} strength={l.strength} form={l.form} category={l.category} rx={l.requiresPrescription} />}
                           </div>
-                          {pidError && <p className="text-xs text-red-600">{pidError}</p>}
-                          <button onClick={findPatient} disabled={checking} className="w-full rounded-full py-2.5 text-sm font-semibold text-white disabled:opacity-50" style={{ background: accent }}>{checking ? "Checking..." : "Find my details"}</button>
-                          <p className="text-[11px] text-neutral-500">Your patient ID is on your clinic card or receipt. We only show your details when the phone number matches our records.</p>
-                        </div>
-                      )
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name, e.g., Ada Okafor" className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
-                    <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone, e.g., +234 803 000 0000" inputMode="tel" className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
-                    <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email for your receipt (optional)" type="email" inputMode="email" className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
+                          <div className="flex min-w-0 flex-1 flex-col">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium">{l.name}</p>
+                                <p className="mt-0.5 text-xs text-neutral-500">
+                                  {naira(l.price)} each{l.form ? ` · ${l.form}` : ""}
+                                  {l.requiresPrescription && <span className="ml-1.5 font-semibold text-red-600">Rx</span>}
+                                </p>
+                              </div>
+                              <p className="shrink-0 text-sm font-semibold">{naira(l.price * l.qty)}</p>
+                            </div>
+                            <div className="mt-auto flex items-center justify-between pt-2">
+                              <div className="flex items-center overflow-hidden rounded-lg border border-neutral-200">
+                                <button onClick={() => add(l.id, -1)} className="grid h-8 w-8 place-items-center hover:bg-neutral-100" aria-label={`One less ${l.name}`}><Minus size={12} /></button>
+                                <span className="w-8 text-center text-sm tabular-nums">{l.qty}</span>
+                                <button onClick={() => add(l.id, 1)} className="grid h-8 w-8 place-items-center hover:bg-neutral-100" aria-label={`One more ${l.name}`}><Plus size={12} /></button>
+                              </div>
+                              <button onClick={() => setCart((c) => ({ ...c, [l.id]: 0 }))} className="text-xs text-neutral-500 hover:text-red-600">Remove</button>
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+
+                  {/* how you get it */}
+                  {(store.pickup || store.delivery) && (
+                    <section className="px-6 py-5">
+                      <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">How you get it</h3>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(["pickup", "delivery"] as const).filter((f) => (f === "pickup" ? store.pickup : store.delivery)).map((f) => {
+                          const on = form.fulfilment === f;
+                          return (
+                            <button key={f} onClick={() => setForm({ ...form, fulfilment: f })} className={`rounded-xl border p-3 text-left transition ${on ? "border-neutral-900 ring-1 ring-neutral-900" : "border-neutral-200 hover:border-neutral-400"}`}>
+                              <span className="flex items-center gap-2 text-sm font-semibold">{f === "pickup" ? <Package size={15} /> : <Bike size={15} />}{f === "pickup" ? "Pickup" : "Delivery"}</span>
+                              <span className="mt-1 block text-xs text-neutral-500">{f === "pickup" ? "Collect at the pharmacy · Free" : store.deliveryFee ? `To your door · ${naira(store.deliveryFee)}` : "To your door"}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {form.fulfilment === "delivery" && store.deliveryAreas && <p className="mt-2 text-xs text-neutral-500">Delivers to: {store.deliveryAreas}</p>}
+                    </section>
+                  )}
+
+                  {/* details */}
+                  <section className="space-y-3 px-6 py-5">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">Your details</h3>
+                    <div className="rounded-xl bg-[#f6f6f6] p-3">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <span className="order-2">
+                          <span className="block text-sm font-medium">I&apos;m a patient here</span>
+                          <span className="block text-xs text-neutral-500">Fill in your details from your record and keep this order on file.</span>
+                        </span>
+                        <span className="relative order-1 mt-0.5 grid h-5 w-5 shrink-0 place-items-center">
+                          <input
+                            type="checkbox"
+                            checked={asPatient}
+                            onChange={(e) => { setAsPatient(e.target.checked); setVerified(null); setPidError(null); }}
+                            className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border-2 border-neutral-300 bg-white transition checked:border-[var(--accent)] checked:bg-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                          />
+                          <Check size={13} strokeWidth={3} className="pointer-events-none absolute text-white opacity-0 transition peer-checked:opacity-100" />
+                        </span>
+                      </label>
+                      {asPatient && (
+                        verified ? (
+                          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2.5 text-sm text-green-800">
+                            <span className="flex min-w-0 items-center gap-1.5 truncate"><CheckCircle2 size={15} /> {verified.name} · {verified.patientId}</span>
+                            <button className="shrink-0 text-xs font-semibold underline" onClick={() => { setVerified(null); setPid(""); }}>Change</button>
+                          </div>
+                        ) : (
+                          <div className="mt-3 space-y-2">
+                            <div className="grid gap-2 sm:grid-cols-2">
+                              <input value={pid} onChange={(e) => setPid(e.target.value.toUpperCase())} placeholder="Patient ID, e.g., MRN-0002" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900" />
+                              <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone on your file" inputMode="tel" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900" />
+                            </div>
+                            {pidError && <p className="text-xs text-red-600">{pidError}</p>}
+                            <button onClick={findPatient} disabled={checking} className="w-full rounded-lg bg-neutral-900 py-2.5 text-xs font-medium text-white disabled:opacity-50">{checking ? "Checking..." : "Find my details"}</button>
+                            <p className="text-[11px] text-neutral-500">Your patient ID is on your clinic card or receipt. We only show your details when the phone number matches our records.</p>
+                          </div>
+                        )
+                      )}
+                    </div>
+                    <label className="block"><span className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">Full name</span><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., Ada Okafor" autoComplete="name" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900" /></label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block"><span className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">Phone</span><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+234 803 000 0000" inputMode="tel" autoComplete="tel" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900" /></label>
+                      <label className="block"><span className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">Email <span className="normal-case tracking-normal text-neutral-400">(optional)</span></span><input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="For your receipt" type="email" inputMode="email" autoComplete="email" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900" /></label>
+                    </div>
                     {form.fulfilment === "delivery" && (
-                      <textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Delivery address, e.g., 5 Allen Avenue, Ikeja" rows={2} className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
+                      <label className="block"><span className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">Delivery address</span><textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="e.g., 5 Allen Avenue, Ikeja" rows={2} autoComplete="street-address" className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900 resize-none" /></label>
                     )}
-                    <textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Note for the pharmacist (optional), e.g., I have a prescription" rows={2} className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm outline-none focus:border-neutral-400" />
-                  </div>
-                </>
+                    <label className="block"><span className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">Note for the pharmacist <span className="normal-case tracking-normal text-neutral-400">(optional)</span></span><textarea value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="e.g., I have a prescription" rows={2} className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-neutral-900 resize-none" /></label>
+                  </section>
+                </div>
               )}
             </div>
+
             {lines.length > 0 && (
-              <div className="border-t border-neutral-100 p-5">
-                <div className="flex justify-between text-sm text-neutral-500"><span>Subtotal</span><span>{naira(subtotal)}</span></div>
-                {fee > 0 && <div className="flex justify-between text-sm text-neutral-500"><span>Delivery</span><span>{naira(fee)}</span></div>}
-                <div className="mt-1 flex justify-between text-lg font-bold"><span>Total</span><span>{naira(subtotal + fee)}</span></div>
-                <p className="mt-1 text-xs text-neutral-500">You pay now with card, bank transfer or USSD (Paystack). Your order goes to the pharmacy once paid.</p>
+              <div className="border-t border-neutral-200 bg-white px-6 py-5">
+                {lines.some((l) => l.requiresPrescription) && (
+                  <p className="mb-3 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700"><ShieldCheck size={14} className="mt-px shrink-0" /> Some items need a prescription. Have it ready when you collect or receive your order.</p>
+                )}
+                <dl className="space-y-1.5 text-sm">
+                  <div className="flex justify-between text-neutral-500"><dt>Subtotal ({count} item{count === 1 ? "" : "s"})</dt><dd className="tabular-nums">{naira(subtotal)}</dd></div>
+                  <div className="flex justify-between text-neutral-500"><dt>{form.fulfilment === "delivery" ? "Delivery" : "Pickup"}</dt><dd className="tabular-nums">{fee > 0 ? naira(fee) : "Free"}</dd></div>
+                  <div className="flex justify-between border-t border-neutral-100 pt-2 text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{naira(subtotal + fee)}</dd></div>
+                </dl>
                 {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-                <button onClick={place} disabled={placing} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-white disabled:opacity-60" style={{ background: accent }}>
-                  {placing && <Loader2 size={15} className="animate-spin" />} Pay {naira(subtotal + fee)} &amp; place order
+                <button onClick={place} disabled={placing || store.paymentsReady === false} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60" style={{ background: accent }}>
+                  {placing ? <Loader2 size={15} className="animate-spin" /> : <Lock size={14} />} Pay {naira(subtotal + fee)}
                 </button>
+                <p className="mt-2 text-center text-[11px] text-neutral-500">Secure payment by Paystack · card, bank transfer or USSD. Your order goes to the pharmacy once paid.</p>
               </div>
             )}
           </aside>
@@ -693,20 +761,20 @@ function ProductArt({ p, size = 1 }: { p: Product; size?: number }) {
   return p.image ? <img src={p.image} alt={p.name} className="h-full w-full object-cover" loading="lazy" /> : <ProductPack name={p.name} genericName={p.genericName} strength={p.strength} form={p.form} category={p.category} rx={p.requiresPrescription} />;
 }
 
-function ProductCard({ p, accent, onAdd, onOpen, inCart }: { p: Product; accent: string; pill?: string; onAdd: () => void; onBuy?: () => void; onOpen: () => void; inCart: number }) {
+function ProductCard({ p, accent, onAdd, onOpen, inCart, canBuy = true }: { p: Product; accent: string; pill?: string; onAdd: () => void; onBuy?: () => void; onOpen: () => void; inCart: number; canBuy?: boolean }) {
   const badge = !p.available ? "SOLD OUT" : p.lowStock ? "FEW LEFT" : p.requiresPrescription ? "RX" : null;
   return (
     <div className="group flex flex-col">
-      <div className="relative aspect-square overflow-hidden bg-[#f3f3f3]">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f3f3f3]">
         <button type="button" onClick={onOpen} className="block h-full w-full" aria-label={`View ${p.name}`}>
           <div className="h-full w-full transition duration-500 group-hover:scale-[1.04]"><ProductArt p={p} /></div>
         </button>
-        {badge && <span className="absolute right-0 top-6 bg-neutral-900 px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-white">{badge}</span>}
-        {p.available && (
+        {badge && <span className="absolute right-3 top-3 rounded-md bg-neutral-900 px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-white">{badge}</span>}
+        {p.available && canBuy && (
           <button
             type="button"
             onClick={onAdd}
-            className="absolute inset-x-3 bottom-3 py-2.5 text-xs font-medium text-white opacity-100 transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+            className="absolute inset-x-3 bottom-3 rounded-lg py-2.5 text-xs font-medium text-white opacity-100 transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
             style={{ background: inCart ? accent : "#111" }}
           >
             {inCart ? `In cart (${inCart}) · add one more` : "Add to cart"}

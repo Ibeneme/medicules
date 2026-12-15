@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Bike, Camera, ChevronDown, Copy, ExternalLink, ImagePlus, Loader2, Mail, MapPin, Package, Phone, Plus, Save, Search, Store, Trash2, X } from "lucide-react";
+import { Bike, Camera, ChevronDown, Copy, ExternalLink, ImagePlus, Loader2, Mail, MapPin, Package, Phone, Plus, Save, Search, Store, Trash2, X, CreditCard } from "lucide-react";
 import api, { getErrorMessage } from "@/api/services";
 import { useFacilityId } from "@/hooks/useFacilityId";
 import { useToast } from "@/contexts/toast-context";
@@ -95,6 +95,8 @@ export function StoreSetup() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+  // the store can only open once the hospital's own Paystack keys are saved (money goes to their account)
+  const [payments, setPayments] = useState<{ ready: boolean; mode: "test" | "live" | null } | null>(null);
   const coverInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -109,6 +111,7 @@ export function StoreSetup() {
         if (!c.addresses?.length && st.address) c.addresses = [st.address];
         setS({ ...st, contacts: { emails: c.emails ?? [], phones: c.phones ?? [], addresses: c.addresses ?? [] } });
         setCatalog(r.data.catalog);
+        setPayments(r.data.payments ?? { ready: false, mode: null });
       })
       .catch((e) => showToast(getErrorMessage(e, "Could not load the store"), "error"));
   }, [facilityId, showToast]);
@@ -151,6 +154,7 @@ export function StoreSetup() {
 
   async function save() {
     if (!s || !facilityId) return;
+    if (s.enabled && payments && !payments.ready) return showToast("Set up Paystack first, so store payments go to your own account", "error");
     if (s.enabled && s.products.length === 0) return showToast("Pick at least one product before opening the store", "error");
     if (s.enabled && !s.pickup && !s.delivery) return showToast("Turn on pickup, delivery or both", "error");
     const c = s.contacts as Contacts;
@@ -216,8 +220,24 @@ export function StoreSetup() {
           {/* ── left column ── */}
           <div className="space-y-3 sm:space-y-4">
             {/* status + link */}
+            {payments && !payments.ready && (
+              <section className="rounded-[28px] border border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 sm:p-5">
+                <p className="flex items-center gap-2 text-sm font-semibold"><CreditCard size={16} /> Set up Paystack to open your store</p>
+                <p className="mt-1 text-xs leading-relaxed opacity-90">
+                  Customers pay online when they order, and the money goes straight to your own Paystack account. Add your Paystack keys first; until then the store stays closed.
+                </p>
+                <Link href="/dashboard/billing/gateway" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-900 px-4 py-2 text-xs font-semibold text-white dark:bg-amber-200 dark:text-amber-950">
+                  Set up Paystack <ExternalLink size={12} />
+                </Link>
+              </section>
+            )}
+            {payments?.ready && payments.mode === "test" && (
+              <p className="rounded-2xl bg-sky-50 px-4 py-2.5 text-xs text-sky-900 dark:bg-sky-500/10 dark:text-sky-200">
+                Paystack is in <b>test mode</b>: orders work, but no real money is taken. Switch to live keys in <Link href="/dashboard/billing/gateway" className="underline">Payment gateway</Link> before you share your link.
+              </p>
+            )}
             <section className={card}>
-              <ToggleSwitch checked={s.enabled} onChange={(v) => set("enabled", v)} label={s.enabled ? "Store is open" : "Store is closed"} description="When open, anyone with your link can browse and order. Stock is only taken when you confirm an order." />
+              <ToggleSwitch checked={s.enabled} onChange={(v) => { if (v && payments && !payments.ready) return showToast("Set up Paystack first, so store payments go to your own account", "error"); set("enabled", v); }} label={s.enabled ? "Store is open" : "Store is closed"} description="When open, anyone with your link can browse and order. Stock is only taken when you confirm an order." />
               <div className="mt-4 flex items-center gap-2 rounded-2xl bg-neutral-100 px-3 py-2.5 dark:bg-white/5">
                 <span className="min-w-0 flex-1 truncate font-mono text-xs">{link}</span>
                 <button className="flex items-center gap-1 text-xs font-semibold" onClick={() => navigator.clipboard.writeText(link).then(() => showToast("Link copied", "success"))}><Copy size={13} /> Copy</button>
