@@ -58,7 +58,6 @@ export async function generateMetadata({
       t("electronic medical records"),
       t("hospital management system"),
       t("clinic management software"),
-      t("HMO billing software"),
       t("pharmacy management system"),
       t("lab management system"),
       SITE.name,
