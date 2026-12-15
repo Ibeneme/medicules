@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Bricolage_Grotesque, Stack_Sans_Text } from "next/font/google";
+import { Bricolage_Grotesque, Parkinsans } from "next/font/google";
 import "./globals.css";
 import { PRIMARY_CSS_VARS } from "@/constants/colors";
 import { defaultSiteMetadata } from "@/i18n/seo";
@@ -19,9 +19,9 @@ const lufga = localFont({
   display: "swap",
 });
 
-// Font test: Bricolage Grotesque for headings, Stack Sans Text (then the uiFont stack) for everything else. Lufga kept for an easy switch back.
+// Font test: Bricolage Grotesque for headings, Parkinsans (then the uiFont stack) for everything else. Lufga kept for an easy switch back.
 const heading = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-heading-file", display: "swap" });
-const bodyFont = Stack_Sans_Text({ subsets: ["latin"], variable: "--font-body-file", display: "swap" });
+const bodyFont = Parkinsans({ subsets: ["latin"], variable: "--font-body-file", display: "swap" });
 
 export const viewport: Viewport = {
   width: "device-width",
